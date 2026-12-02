@@ -1,0 +1,102 @@
+import type {
+  ExpansionPackId,
+  ExpansionPackMetadata,
+  ShanHaiEntity,
+} from '../types/atlas';
+import { computeNestedSatelliteCoords } from '../world/terrainMath';
+import { CORE_ATLAS_ENTITIES } from './shanhaijing';
+import { SACRED_WATERS_ENTITIES } from './packs/sacredWatersPack';
+import { WILDERNESS_LEGENDS_RAW_ENTITIES } from './packs/wildernessLegendsPack';
+
+/**
+ * Declarative Expansion Pack Registry.
+ * Adding a new future pack requires only creating a pack data module and registering
+ * its metadata & entries here—progress tracking, Index filters, 3D rendering, and
+ * hub-nested satellite geometry adapt automatically.
+ */
+export const EXPANSION_PACKS: readonly ExpansionPackMetadata[] = [
+  {
+    id: 'core-atlas',
+    nameEn: 'Core Atlas',
+    nameZh: '山海经基础志',
+    shortLabel: 'Core Atlas',
+    description:
+      'The 40 foundational peaks, sacred groves, sovereign spirits, and auspicious or ominous beasts across the Five Cardinal Realms.',
+    order: 1,
+  },
+  {
+    id: 'sacred-waters',
+    nameEn: 'Sacred Waters & Four Seas',
+    nameZh: '四海名川',
+    shortLabel: 'Sacred Waters',
+    description:
+      'Four flowing directional rivers carved through mountain valleys, three Inland Seas (Bohai, Youze, Great Marsh), the Four Seas ring, and outer cosmic horizons.',
+    order: 2,
+  },
+  {
+    id: 'wilderness-legends',
+    nameEn: 'Great Wilderness & Nested Realms',
+    nameZh: '大荒秘录',
+    shortLabel: 'Wilderness Legends',
+    description:
+      'Fifteen deities, sacred trees, and overseas kingdoms nested inside eight major landmark hubs—revealed when zooming or diving in.',
+    order: 3,
+  },
+];
+
+export const PACK_LOOKUP: Readonly<Record<ExpansionPackId, ExpansionPackMetadata>> =
+  Object.fromEntries(EXPANSION_PACKS.map((p) => [p.id, p])) as Record<
+    ExpansionPackId,
+    ExpansionPackMetadata
+  >;
+
+// Resolve nested satellite coordinates deterministically around their parent hub
+const baseEntities: ShanHaiEntity[] = [...CORE_ATLAS_ENTITIES, ...SACRED_WATERS_ENTITIES];
+const baseById = new Map<string, ShanHaiEntity>(baseEntities.map((e) => [e.id, e]));
+
+const rawGroupedByHub = new Map<string, ShanHaiEntity[]>();
+for (const raw of WILDERNESS_LEGENDS_RAW_ENTITIES) {
+  if (!raw.parentHubId) continue;
+  const list = rawGroupedByHub.get(raw.parentHubId) ?? [];
+  list.push(raw);
+  rawGroupedByHub.set(raw.parentHubId, list);
+}
+
+const resolvedNestedEntities: ShanHaiEntity[] = WILDERNESS_LEGENDS_RAW_ENTITIES.map((raw) => {
+  if (!raw.parentHubId) return raw;
+  const hub = baseById.get(raw.parentHubId);
+  if (!hub) return raw;
+  const siblings = rawGroupedByHub.get(raw.parentHubId) ?? [raw];
+  const idx = siblings.findIndex((s) => s.id === raw.id);
+  const coords = computeNestedSatelliteCoords(hub.coordinates, Math.max(0, idx), siblings.length);
+  return {
+    ...raw,
+    coordinates: coords,
+  };
+});
+
+export const ALL_ATLAS_ENTITIES: readonly ShanHaiEntity[] = [
+  ...baseEntities,
+  ...resolvedNestedEntities,
+];
+
+export const SHAN_HAI_ENTITIES: readonly ShanHaiEntity[] = ALL_ATLAS_ENTITIES;
+
+export const ENTITY_BY_ID: Readonly<Record<string, ShanHaiEntity>> = Object.fromEntries(
+  ALL_ATLAS_ENTITIES.map((e) => [e.id, e]),
+);
+
+const hubChildrenRecord: Record<string, ShanHaiEntity[]> = {};
+for (const entity of ALL_ATLAS_ENTITIES) {
+  if (entity.placementMode === 'nested' && entity.parentHubId) {
+    if (!hubChildrenRecord[entity.parentHubId]) {
+      hubChildrenRecord[entity.parentHubId] = [];
+    }
+    hubChildrenRecord[entity.parentHubId].push(entity);
+  }
+}
+
+export const HUB_CHILDREN_MAP: Readonly<Record<string, readonly ShanHaiEntity[]>> =
+  hubChildrenRecord;
+
+export const HUB_IDS: ReadonlySet<string> = new Set(Object.keys(hubChildrenRecord));

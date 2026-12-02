@@ -1,0 +1,620 @@
+import { useState } from 'react';
+import {
+  Bookmark,
+  BookmarkCheck,
+  Check,
+  Compass,
+  Layers,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
+import type {
+  AtlasFilterState,
+  AtlasProgressSummary,
+  DrawerTab,
+  EntityCategory,
+  ExpansionPackId,
+  RealmId,
+  ShanHaiEntity,
+} from '../types/atlas';
+import { REALM_LOOKUP, REALM_METADATA } from '../data/shanhaijing';
+import { ENTITY_BY_ID, EXPANSION_PACKS } from '../data/expansionRegistry';
+
+interface AtlasDrawerProps {
+  activeTab: DrawerTab;
+  allEntities: readonly ShanHaiEntity[];
+  filteredEntities: readonly ShanHaiEntity[];
+  filters: AtlasFilterState;
+  discoveredIds: ReadonlySet<string>;
+  favoriteIds: ReadonlySet<string>;
+  notes: Record<string, string>;
+  progress: AtlasProgressSummary;
+  onChangeTab: (tab: DrawerTab) => void;
+  onClose: () => void;
+  onUpdateFilters: (patch: Partial<AtlasFilterState>) => void;
+  onSelectEntity: (entityId: string) => void;
+  onToggleFavorite: (entityId: string) => void;
+  onFlyToRealm: (realm: RealmId) => void;
+  onFilterByPack: (packId: ExpansionPackId) => void;
+  onResetProgress: () => void;
+}
+
+function getCategoryLabel(category: EntityCategory): string {
+  if (category === 'creature') return 'Creature';
+  if (category === 'water') return 'Water';
+  return 'Location';
+}
+
+/**
+ * Slide-over archival drawer housing the interactive Entity Index,
+ * Personal Library of saved discoveries, and Exploration Progress breakdown
+ * separated by both Expansion Pack and Cardinal Realm.
+ * Solid archival silk surface (no backdrop-blur over WebGL).
+ */
+export function AtlasDrawer({
+  activeTab,
+  allEntities,
+  filteredEntities,
+  filters,
+  discoveredIds,
+  favoriteIds,
+  notes,
+  progress,
+  onChangeTab,
+  onClose,
+  onUpdateFilters,
+  onSelectEntity,
+  onToggleFavorite,
+  onFlyToRealm,
+  onFilterByPack,
+  onResetProgress,
+}: AtlasDrawerProps) {
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  const favoriteEntities = allEntities.filter((e) => favoriteIds.has(e.id));
+
+  return (
+    <aside
+      aria-label="Shan Hai Jing Archive Panel"
+      className="fixed top-14 right-0 bottom-0 z-30 flex w-full max-w-[440px] flex-col border-l border-[#D8CEBC] bg-[#F7F3EA] shadow-2xl"
+    >
+      {/* Drawer Header & Segmented View Switcher */}
+      <div className="border-b border-[#D8CEBC] bg-[#EFE8D8] px-5 pt-4 pb-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-2xl font-semibold text-[#1A1815]">
+            {activeTab === 'index' && 'Entity Index'}
+            {activeTab === 'library' && 'Personal Library'}
+            {activeTab === 'progress' && 'Exploration Progress'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close archive panel"
+            className="flex h-8 w-8 items-center justify-center rounded border border-[#D8CEBC] bg-[#F7F3EA] text-[#4A433A] transition-colors hover:border-[#1A1815] hover:text-[#1A1815] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22]"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div
+          className="mt-3 grid grid-cols-3 gap-1 rounded-md bg-[#E3DAC6] p-1"
+          role="tablist"
+          aria-label="Archive sections"
+        >
+          {(
+            [
+              { id: 'index', label: `Index (${allEntities.length})` },
+              { id: 'library', label: `Library (${favoriteEntities.length})` },
+              { id: 'progress', label: `Progress (${progress.percentage}%)` },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              onClick={() => {
+                setConfirmReset(false);
+                onChangeTab(tab.id);
+              }}
+              className={`rounded px-2 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22] ${
+                activeTab === tab.id
+                  ? 'bg-[#FBF8F1] text-[#1A1815] shadow-xs'
+                  : 'text-[#5A5247] hover:text-[#1A1815]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* TAB 1: Interactive Entity Index */}
+      {activeTab === 'index' && (
+        <div className="flex min-h-0 flex-1 flex-col">
+          {/* Search & Filter Toolbar */}
+          <div className="space-y-2.5 border-b border-[#D8CEBC] px-5 py-4">
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#7A7164]"
+                aria-hidden="true"
+              />
+              <label htmlFor="atlas-entity-search" className="sr-only">
+                Search creatures, realms, waters, Chinese names, or texts
+              </label>
+              <input
+                id="atlas-entity-search"
+                type="search"
+                value={filters.searchQuery}
+                onChange={(e) => onUpdateFilters({ searchQuery: e.target.value })}
+                placeholder="Search name, 中文, pinyin, or lore..."
+                className="w-full rounded-md border border-[#CFC4AE] bg-[#FBF8F1] py-2 pr-3 pl-9 text-sm text-[#1A1815] placeholder:text-[#8A8070] focus:border-[#A62B22] focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="atlas-realm-select" className="sr-only">
+                  Filter by realm
+                </label>
+                <select
+                  id="atlas-realm-select"
+                  value={filters.realm}
+                  onChange={(e) => onUpdateFilters({ realm: e.target.value as RealmId | 'all' })}
+                  className="w-full rounded-md border border-[#CFC4AE] bg-[#FBF8F1] px-2.5 py-1.5 text-xs font-medium text-[#2A2520] focus:border-[#A62B22] focus:outline-none"
+                >
+                  <option value="all">All Five Realms</option>
+                  {REALM_METADATA.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.nameEn} ({r.nameZh})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="atlas-category-select" className="sr-only">
+                  Filter by entity type
+                </label>
+                <select
+                  id="atlas-category-select"
+                  value={filters.category}
+                  onChange={(e) =>
+                    onUpdateFilters({ category: e.target.value as EntityCategory | 'all' })
+                  }
+                  className="w-full rounded-md border border-[#CFC4AE] bg-[#FBF8F1] px-2.5 py-1.5 text-xs font-medium text-[#2A2520] focus:border-[#A62B22] focus:outline-none"
+                >
+                  <option value="all">All Categories</option>
+                  <option value="creature">Mythical Creatures</option>
+                  <option value="location">Legendary Locations</option>
+                  <option value="water">Waters &amp; Seas</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="atlas-pack-select" className="sr-only">
+                Filter by expansion pack
+              </label>
+              <select
+                id="atlas-pack-select"
+                value={filters.pack}
+                onChange={(e) =>
+                  onUpdateFilters({ pack: e.target.value as ExpansionPackId | 'all' })
+                }
+                className="w-full rounded-md border border-[#CFC4AE] bg-[#FBF8F1] px-2.5 py-1.5 text-xs font-medium text-[#2A2520] focus:border-[#A62B22] focus:outline-none"
+              >
+                <option value="all">All Expansion Packs ({allEntities.length})</option>
+                {EXPANSION_PACKS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nameEn} ({p.nameZh})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center justify-between text-xs text-[#6A6154]">
+              <span className="font-mono-tabular">
+                Showing {filteredEntities.length} of {allEntities.length}
+              </span>
+              <div className="flex items-center gap-2">
+                {(
+                  [
+                    { id: 'all', label: 'All' },
+                    { id: 'discovered', label: 'Discovered' },
+                    { id: 'undiscovered', label: 'Uncharted' },
+                  ] as const
+                ).map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => onUpdateFilters({ discovery: d.id })}
+                    className={`underline-offset-4 transition-colors ${
+                      filters.discovery === d.id
+                        ? 'font-semibold text-[#A62B22] underline'
+                        : 'hover:text-[#1A1815]'
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Filtered Entity List */}
+          <div className="archival-scroll flex-1 divide-y divide-[#E2D9C6] overflow-y-auto px-5">
+            {filteredEntities.length === 0 ? (
+              <div className="py-12 text-center">
+                <p className="font-display text-lg text-[#1A1815]">No matching records</p>
+                <p className="mt-1 text-xs text-[#6A6154]">
+                  Adjust your search keywords or clear the active filters.
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdateFilters({
+                      searchQuery: '',
+                      realm: 'all',
+                      category: 'all',
+                      pack: 'all',
+                      discovery: 'all',
+                    })
+                  }
+                  className="mt-4 rounded border border-[#CFC4AE] bg-[#FBF8F1] px-3.5 py-1.5 text-xs font-medium text-[#1A1815] transition-colors hover:border-[#A62B22]"
+                >
+                  Clear Filters
+                </button>
+              </div>
+            ) : (
+              filteredEntities.map((entity) => {
+                const isDiscovered = discoveredIds.has(entity.id);
+                const isFav = favoriteIds.has(entity.id);
+                const realmInfo = REALM_LOOKUP[entity.realm];
+                const parentHub = entity.parentHubId ? ENTITY_BY_ID[entity.parentHubId] : undefined;
+
+                return (
+                  <div key={entity.id} className="flex items-start justify-between gap-3 py-4">
+                    <button
+                      type="button"
+                      onClick={() => onSelectEntity(entity.id)}
+                      className="group min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22]"
+                    >
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="font-display text-lg font-semibold text-[#1A1815] group-hover:text-[#A62B22]">
+                          {entity.nameEn}
+                        </span>
+                        <span className="font-classical text-base font-medium text-[#A62B22]">
+                          {entity.nameZh}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#6A6154]">
+                        {realmInfo?.nameEn} · {getCategoryLabel(entity.category)}
+                        {parentHub ? ` · Nested in ${parentHub.nameEn}` : ''} ·{' '}
+                        {isDiscovered ? (
+                          <span className="text-[#2E5E4E]">Discovered</span>
+                        ) : (
+                          <span>Uncharted</span>
+                        )}
+                      </p>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#4A433A]">
+                        {entity.summary}
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onToggleFavorite(entity.id)}
+                      aria-pressed={isFav}
+                      aria-label={
+                        isFav
+                          ? `Remove ${entity.nameEn} from Personal Library`
+                          : `Save ${entity.nameEn} to Personal Library`
+                      }
+                      className={`mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22] ${
+                        isFav
+                          ? 'border-[#A62B22] bg-[#A62B22] text-[#FBF8F1]'
+                          : 'border-[#D8CEBC] bg-[#FBF8F1] text-[#6A6154] hover:border-[#A62B22] hover:text-[#A62B22]'
+                      }`}
+                    >
+                      {isFav ? (
+                        <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Bookmark className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: Personal Library (Saved Favorites & Field Notes) */}
+      {activeTab === 'library' && (
+        <div className="archival-scroll flex-1 overflow-y-auto px-5 py-4">
+          {favoriteEntities.length === 0 ? (
+            <div className="flex flex-col items-center py-14 text-center">
+              <p className="font-classical text-3xl text-[#B5A892]">藏書閣</p>
+              <h3 className="mt-3 font-display text-xl font-semibold text-[#1A1815]">
+                Your Personal Library is Empty
+              </h3>
+              <p className="mt-2 max-w-xs text-xs leading-relaxed text-[#5A5247]">
+                Click any landmark, river, or sea on the 3D map or open an entry from the Entity
+                Index, then select Save to Library to collect your favorite discoveries and notes.
+              </p>
+              <button
+                type="button"
+                onClick={() => onChangeTab('index')}
+                className="mt-5 rounded-md bg-[#1A1815] px-4 py-2 text-xs font-medium text-[#FBF8F1] transition-colors hover:bg-[#35302A]"
+              >
+                Browse Entity Index
+              </button>
+            </div>
+          ) : (
+            <div className="divide-y divide-[#E2D9C6]">
+              {favoriteEntities.map((entity) => {
+                const realmInfo = REALM_LOOKUP[entity.realm];
+                const savedNote = notes[entity.id];
+                return (
+                  <article key={entity.id} className="py-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => onSelectEntity(entity.id)}
+                        className="group min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22]"
+                      >
+                        <div className="flex items-baseline gap-2">
+                          <h3 className="font-display text-lg font-semibold text-[#1A1815] group-hover:text-[#A62B22]">
+                            {entity.nameEn}
+                          </h3>
+                          <span className="font-classical text-base text-[#A62B22]">
+                            {entity.nameZh}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-[#6A6154]">
+                          {realmInfo?.nameEn} · {entity.chapterZh}
+                        </p>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onToggleFavorite(entity.id)}
+                        aria-label={`Remove ${entity.nameEn} from Personal Library`}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[#D8CEBC] bg-[#FBF8F1] text-[#7A7164] transition-colors hover:border-[#A62B22] hover:text-[#A62B22]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <p className="mt-2 font-classical text-xs leading-relaxed text-[#4A433A]">
+                      「{entity.originalChinese.slice(0, 52)}
+                      {entity.originalChinese.length > 52 ? '…' : ''}」
+                    </p>
+
+                    {savedNote && (
+                      <div className="mt-2.5 rounded border border-[#DFD6C3] bg-[#FBF8F1] px-3 py-2 text-xs text-[#35302A]">
+                        <span className="font-medium text-[#6A6154]">Note: </span>
+                        {savedNote}
+                      </div>
+                    )}
+
+                    <div className="mt-3">
+                      <button
+                        type="button"
+                        onClick={() => onSelectEntity(entity.id)}
+                        className="text-xs font-medium text-[#A62B22] underline-offset-4 hover:underline"
+                      >
+                        Open Bilingual Lore Entry
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: Exploration Progress Breakdown (By Expansion Pack & By Cardinal Realm) */}
+      {activeTab === 'progress' && (
+        <div className="archival-scroll flex-1 overflow-y-auto px-5 py-5">
+          {/* Overall Mastery Summary */}
+          <div className="rounded border border-[#D8CEBC] bg-[#FBF8F1] p-5">
+            <div className="flex items-baseline justify-between">
+              <p className="text-xs font-medium text-[#6A6154]">Total Atlas Explored</p>
+              <p className="font-mono-tabular text-2xl font-semibold text-[#1A1815]">
+                {progress.discoveredCount} / {progress.totalCount}
+              </p>
+            </div>
+
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E3DAC6]">
+              <div
+                className="h-full bg-[#A62B22] transition-all duration-300"
+                style={{ width: `${progress.percentage}%` }}
+              />
+            </div>
+
+            <div className="mt-4 grid grid-cols-4 divide-x divide-[#E3DAC6] border-t border-[#E3DAC6] pt-3 text-center">
+              <div>
+                <p className="font-mono-tabular text-sm font-semibold text-[#1A1815]">
+                  {progress.creaturesDiscovered}/{progress.creaturesTotal}
+                </p>
+                <p className="text-[11px] text-[#6A6154]">Creatures</p>
+              </div>
+              <div>
+                <p className="font-mono-tabular text-sm font-semibold text-[#1A1815]">
+                  {progress.locationsDiscovered}/{progress.locationsTotal}
+                </p>
+                <p className="text-[11px] text-[#6A6154]">Locations</p>
+              </div>
+              <div>
+                <p className="font-mono-tabular text-sm font-semibold text-[#26545C]">
+                  {progress.watersDiscovered}/{progress.watersTotal}
+                </p>
+                <p className="text-[11px] text-[#6A6154]">Waters</p>
+              </div>
+              <div>
+                <p className="font-mono-tabular text-sm font-semibold text-[#A62B22]">
+                  {progress.favoriteCount}
+                </p>
+                <p className="text-[11px] text-[#6A6154]">Saved</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Per-Expansion-Pack Completion Breakdown */}
+          <div className="mt-6" data-testid="progress-by-pack">
+            <h3 className="font-display text-lg font-semibold text-[#1A1815]">
+              Progress by Expansion Pack
+            </h3>
+            <p className="mt-0.5 text-xs text-[#6A6154]">
+              Select any pack to filter the Entity Index to its entries.
+            </p>
+
+            <div className="mt-3 divide-y divide-[#E2D9C6] border-t border-b border-[#E2D9C6]">
+              {progress.byPack.map((stat) => {
+                const isComplete = stat.discovered === stat.total && stat.total > 0;
+                return (
+                  <button
+                    key={stat.packId}
+                    type="button"
+                    onClick={() => onFilterByPack(stat.packId)}
+                    className="group flex w-full flex-col py-3.5 text-left transition-colors hover:bg-[#EFE8D8]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22]"
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Layers
+                          className="h-3.5 w-3.5 shrink-0 text-[#7A7164] group-hover:text-[#A62B22]"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate font-display text-base font-semibold text-[#1A1815]">
+                          {stat.nameEn}
+                        </span>
+                        <span className="shrink-0 font-classical text-xs text-[#6A6154]">
+                          {stat.nameZh}
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5 font-mono-tabular text-xs text-[#4A433A]">
+                        {isComplete && (
+                          <Check className="h-3.5 w-3.5 text-[#2E5E4E]" aria-hidden="true" />
+                        )}
+                        <span>
+                          {stat.discovered}/{stat.total}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E3DAC6]">
+                      <div
+                        className={`h-full transition-all duration-300 ${
+                          isComplete ? 'bg-[#2E5E4E]' : 'bg-[#26545C]'
+                        }`}
+                        style={{ width: `${stat.percentage}%` }}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Per-Realm Completion Breakdown */}
+          <div className="mt-6" data-testid="progress-by-realm">
+            <h3 className="font-display text-lg font-semibold text-[#1A1815]">
+              Progress by Cardinal Realm
+            </h3>
+            <p className="mt-0.5 text-xs text-[#6A6154]">
+              Select any realm to fly the 3D camera directly over its terrain.
+            </p>
+
+            <div className="mt-3 divide-y divide-[#E2D9C6] border-t border-b border-[#E2D9C6]">
+              {progress.byRealm.map((stat) => {
+                const isComplete = stat.discovered === stat.total && stat.total > 0;
+                return (
+                  <button
+                    key={stat.realm}
+                    type="button"
+                    onClick={() => onFlyToRealm(stat.realm)}
+                    className="group flex w-full flex-col py-3.5 text-left transition-colors hover:bg-[#EFE8D8]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22]"
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Compass
+                          className="h-3.5 w-3.5 text-[#7A7164] group-hover:text-[#A62B22]"
+                          aria-hidden="true"
+                        />
+                        <span className="font-display text-base font-semibold text-[#1A1815]">
+                          {stat.nameEn}
+                        </span>
+                        <span className="font-classical text-xs text-[#6A6154]">{stat.nameZh}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 font-mono-tabular text-xs text-[#4A433A]">
+                        {isComplete && (
+                          <Check className="h-3.5 w-3.5 text-[#2E5E4E]" aria-hidden="true" />
+                        )}
+                        <span>
+                          {stat.discovered}/{stat.total}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E3DAC6]">
+                      <div
+                        className={`h-full transition-all duration-300 ${
+                          isComplete ? 'bg-[#2E5E4E]' : 'bg-[#A62B22]'
+                        }`}
+                        style={{ width: `${stat.percentage}%` }}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Reset Progress Control */}
+          <div className="mt-6 pt-2">
+            {!confirmReset ? (
+              <button
+                type="button"
+                onClick={() => setConfirmReset(true)}
+                disabled={progress.discoveredCount === 0 && progress.favoriteCount === 0}
+                className="w-full rounded border border-[#D8CEBC] bg-[#FBF8F1] px-4 py-2 text-xs font-medium text-[#5A5247] transition-colors hover:border-[#A62B22] hover:text-[#A62B22] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                Reset Exploration Progress
+              </button>
+            ) : (
+              <div className="rounded border border-[#A62B22]/40 bg-[#FBF8F1] p-3.5">
+                <p className="text-xs text-[#35302A]">
+                  Clear all discovered landmarks, saved favorites, and personal notes?
+                </p>
+                <div className="mt-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onResetProgress();
+                      setConfirmReset(false);
+                    }}
+                    className="rounded bg-[#A62B22] px-3 py-1.5 text-xs font-medium text-[#FBF8F1] hover:bg-[#88211A]"
+                  >
+                    Confirm Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(false)}
+                    className="rounded border border-[#CFC4AE] bg-[#F7F3EA] px-3 py-1.5 text-xs font-medium text-[#4A433A] hover:text-[#1A1815]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}

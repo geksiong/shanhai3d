@@ -1,0 +1,6 @@
+{
+  "name": "Shan Hai Jing — 3D Mythological Atlas",
+  "description": "An interactive 3D blue-and-green relief world map of the Shan Hai Jing featuring mythical creatures, legendary realms, classical Chinese texts with English translations, and a personal discovery library.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

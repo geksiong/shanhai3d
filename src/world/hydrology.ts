@@ -1,0 +1,307 @@
+export interface RiverHydrologySpec {
+  id: string;
+  waypoints: ReadonlyArray<readonly [number, number]>;
+  /** Visual ribbon base width in world units */
+  width: number;
+  /** Depth carved into the terrain heightfield along the channel center */
+  carveDepth: number;
+  /** Mineral pigment tint for the flowing water shader/material */
+  colorHex: string;
+}
+
+export interface InlandSeaSpec {
+  id: string;
+  center: readonly [number, number];
+  rx: number;
+  rz: number;
+  carveDepth: number;
+  rotation?: number;
+}
+
+/**
+ * Canonical Shan Hai Jing Inland Seas & Marshes (内海 / 泽) sculpted below sea level (y < 0)
+ * inside the Inner Continent so the animated water plane emerges naturally as inland waters.
+ */
+export const INLAND_SEA_BASINS: readonly InlandSeaSpec[] = [
+  {
+    // Bohai Inland Sea (渤海) — eastern inner gulf receiving the Yellow River
+    id: 'bohai-sea',
+    center: [29, -7],
+    rx: 7.4,
+    rz: 5.8,
+    carveDepth: 4.2,
+    rotation: -0.18,
+  },
+  {
+    // Youze / Jade Salt Marsh (泑泽) — Kunlun's eastern inland marsh collecting the Yellow River
+    id: 'youze-marsh',
+    center: [-13, -18],
+    rx: 5.0,
+    rz: 3.9,
+    carveDepth: 3.8,
+    rotation: 0.22,
+  },
+  {
+    // Great Marsh (大泽 / 瀚海) — vast northern plain inland lake sought by Kua Fu
+    id: 'great-marsh',
+    center: [5, -34],
+    rx: 6.2,
+    rz: 4.5,
+    carveDepth: 3.9,
+    rotation: -0.1,
+  },
+];
+
+/**
+ * Canonical Shan Hai Jing Sacred Rivers (名川) winding with organic S-curve meanders
+ * through mountain valleys and terminating strictly at true coastlines or inland seas
+ * (never crossing open sea).
+ */
+export const RIVER_HYDROLOGY_SPECS: readonly RiverHydrologySpec[] = [
+  {
+    // Yellow River (河水): Kunlun NE flank -> Youze Marsh -> meandering Central-North Valley -> Bohai Inland Sea
+    id: 'yellow-river',
+    waypoints: [
+      [-26.5, -5.5],
+      [-21.2, -9.2],
+      [-17.2, -14.8],
+      [-13.0, -18.0],
+      [-6.8, -16.8],
+      [0.2, -14.5],
+      [6.8, -14.8],
+      [13.4, -12.5],
+      [18.8, -11.2],
+      [23.8, -8.8],
+    ],
+    width: 2.05,
+    carveDepth: 2.25,
+    colorHex: '#B99852',
+  },
+  {
+    // Red River (赤水): Kunlun SE flank -> meandering valley between Di Jiang, Luwu & Nine-Tailed Fox -> Southern Bay shore
+    id: 'red-river',
+    waypoints: [
+      [-27.5, 0.2],
+      [-23.2, 5.2],
+      [-22.6, 11.4],
+      [-19.4, 16.8],
+      [-20.2, 22.0],
+      [-17.6, 26.2],
+      [-16.4, 29.5],
+    ],
+    width: 1.75,
+    carveDepth: 2.1,
+    colorHex: '#9E5443',
+  },
+  {
+    // Black River (黑水): Northern crags -> meandering western gorge -> Southwestern coast
+    id: 'black-river',
+    waypoints: [
+      [-11.0, -33.8],
+      [-18.8, -30.2],
+      [-26.8, -22.2],
+      [-32.4, -13.2],
+      [-35.6, -2.8],
+      [-34.4, 7.6],
+      [-32.2, 16.4],
+      [-33.0, 23.2],
+    ],
+    width: 1.85,
+    carveDepth: 2.15,
+    colorHex: '#2C5264',
+  },
+  {
+    // Weak River (弱水): Kunlun western shoulder -> meandering west descent -> Western Sea shoreline
+    id: 'weak-river',
+    waypoints: [
+      [-32.2, -5.8],
+      [-35.4, -7.8],
+      [-38.2, -5.2],
+      [-40.6, -3.2],
+    ],
+    width: 1.65,
+    carveDepth: 1.95,
+    colorHex: '#4E8F88',
+  },
+];
+
+export const RIVER_SPEC_BY_ID: Readonly<Record<string, RiverHydrologySpec>> = Object.fromEntries(
+  RIVER_HYDROLOGY_SPECS.map((r) => [r.id, r]),
+);
+
+// Pre-sample smooth Catmull-Rom polyline points for fast, deterministic terrain carving
+interface SampledRiverSegment {
+  ax: number;
+  az: number;
+  bx: number;
+  bz: number;
+  abx: number;
+  abz: number;
+  lenSq: number;
+  halfWidth: number;
+  carveDepth: number;
+  tMid: number;
+}
+
+function catmullRom1D(p0: number, p1: number, p2: number, p3: number, t: number): number {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return (
+    0.5 *
+    (2 * p1 +
+      (-p0 + p2) * t +
+      (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+      (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+  );
+}
+
+/**
+ * Deterministically samples a smooth organic centerline along a river's waypoints.
+ */
+export function sampleRiverCenterline(
+  waypoints: ReadonlyArray<readonly [number, number]>,
+  subdivisionsPerSpan = 8,
+): Array<{ x: number; z: number; t: number }> {
+  if (waypoints.length < 2) {
+    return waypoints.map(([x, z]) => ({ x, z, t: 0 }));
+  }
+
+  const pts: Array<{ x: number; z: number; t: number }> = [];
+  const spans = waypoints.length - 1;
+  const totalSteps = spans * subdivisionsPerSpan;
+
+  for (let i = 0; i < spans; i++) {
+    const p0 = waypoints[Math.max(0, i - 1)];
+    const p1 = waypoints[i];
+    const p2 = waypoints[i + 1];
+    const p3 = waypoints[Math.min(waypoints.length - 1, i + 2)];
+
+    const stepEnd = i === spans - 1 ? subdivisionsPerSpan : subdivisionsPerSpan - 1;
+    for (let s = 0; s <= stepEnd; s++) {
+      const localT = s / subdivisionsPerSpan;
+      const globalStep = i * subdivisionsPerSpan + s;
+      const t = globalStep / totalSteps;
+      const x = catmullRom1D(p0[0], p1[0], p2[0], p3[0], localT);
+      const z = catmullRom1D(p0[1], p1[1], p2[1], p3[1], localT);
+      pts.push({ x, z, t });
+    }
+  }
+  return pts;
+}
+
+const CARVE_SEGMENTS: readonly SampledRiverSegment[] = (() => {
+  const segs: SampledRiverSegment[] = [];
+  for (const spec of RIVER_HYDROLOGY_SPECS) {
+    const pts = sampleRiverCenterline(spec.waypoints, 6);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      const abx = b.x - a.x;
+      const abz = b.z - a.z;
+      const lenSq = abx * abx + abz * abz;
+      if (lenSq < 1e-6) continue;
+      const tMid = (a.t + b.t) * 0.5;
+      const widthScale = 0.62 + Math.pow(tMid, 0.72) * 0.62;
+      segs.push({
+        ax: a.x,
+        az: a.z,
+        bx: b.x,
+        bz: b.z,
+        abx,
+        abz,
+        lenSq,
+        halfWidth: spec.width * 0.5 * widthScale,
+        carveDepth: spec.carveDepth,
+        tMid,
+      });
+    }
+  }
+  return segs;
+})();
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Returns how deeply (x, z) is carved by any of the three canonical Inland Sea basins
+ * plus a normalized shoreline proximity factor [0..1] for littoral coloration.
+ */
+export function getInlandSeaInfluence(x: number, z: number): {
+  carveDepth: number;
+  shoreFactor: number;
+  insideBasin: boolean;
+} {
+  let maxCarve = 0;
+  let maxShore = 0;
+  let insideBasin = false;
+
+  for (let i = 0; i < INLAND_SEA_BASINS.length; i++) {
+    const basin = INLAND_SEA_BASINS[i];
+    const dx = x - basin.center[0];
+    const dz = z - basin.center[1];
+    const rot = basin.rotation ?? 0;
+    const cosR = Math.cos(rot);
+    const sinR = Math.sin(rot);
+    const lx = dx * cosR - dz * sinR;
+    const lz = dx * sinR + dz * cosR;
+
+    const wobble =
+      1 +
+      0.08 * Math.sin(Math.atan2(lz, lx) * 3 + i * 1.7) +
+      0.045 * Math.cos(Math.atan2(lz, lx) * 5 - i * 0.9);
+    const ellipDist = Math.hypot(lx / (basin.rx * wobble), lz / (basin.rz * wobble));
+
+    if (ellipDist < 1.55) {
+      if (ellipDist < 0.96) insideBasin = true;
+      const carveFactor = 1 - smoothstep(0.42, 1.38, ellipDist);
+      const depth = basin.carveDepth * carveFactor;
+      if (depth > maxCarve) maxCarve = depth;
+
+      const shore = 1 - smoothstep(0.82, 1.48, ellipDist);
+      if (shore > maxShore) maxShore = shore;
+    }
+  }
+
+  return { carveDepth: maxCarve, shoreFactor: maxShore, insideBasin };
+}
+
+/**
+ * Returns riverbed valley carving depth and riverbank proximity [0..1]
+ * so rivers rest naturally recessed inside sculpted terrain valleys with mineral sand/moss banks.
+ */
+export function getRiverCarveAndBank(x: number, z: number): {
+  carveDepth: number;
+  bankFactor: number;
+  minDist: number;
+} {
+  let maxCarve = 0;
+  let maxBank = 0;
+  let minDist = Infinity;
+
+  for (let i = 0; i < CARVE_SEGMENTS.length; i++) {
+    const s = CARVE_SEGMENTS[i];
+    const apx = x - s.ax;
+    const apz = z - s.az;
+    const proj = Math.max(0, Math.min(1, (apx * s.abx + apz * s.abz) / s.lenSq));
+    const cx = s.ax + s.abx * proj;
+    const cz = s.az + s.abz * proj;
+    const dist = Math.hypot(x - cx, z - cz);
+
+    if (dist < minDist) minDist = dist;
+
+    const outerRadius = s.halfWidth * 3.1;
+    if (dist < outerRadius) {
+      const headwaterFade = smoothstep(0.0, 0.09, s.tMid);
+      const channelProfile = 1 - smoothstep(s.halfWidth * 0.32, outerRadius, dist);
+      const depth = s.carveDepth * channelProfile * (0.35 + 0.65 * headwaterFade);
+      if (depth > maxCarve) maxCarve = depth;
+
+      const bank = (1 - smoothstep(s.halfWidth * 0.65, outerRadius * 1.15, dist)) * (0.4 + 0.6 * headwaterFade);
+      if (bank > maxBank) maxBank = bank;
+    }
+  }
+
+  return { carveDepth: maxCarve, bankFactor: maxBank, minDist };
+}
