@@ -49,7 +49,11 @@ import {
   stepExplorerPitch,
 } from '../world/ambientProximity';
 import { createSkyAtmosphere } from '../world/skyAtmosphere';
-import { createFootprintTrail } from '../world/footprintTrail';
+import {
+  advanceFootprintSteps,
+  createFootprintStepTracker,
+  createFootprintTrail,
+} from '../world/footprintTrail';
 import { createExplorerAudioEngine } from '../world/explorerAudio';
 import { buildTravelerAndBoat } from '../world/travelerModel';
 
@@ -486,6 +490,7 @@ export function ShanHaiScene({
     let lastLookPointer = { x: 0, y: 0 };
     let lastDiscreteKey = '';
     let lastStepIndex = Math.floor(explorerSim.walkPhase / Math.PI);
+    let footprintTracker = createFootprintStepTracker();
     let dayNightPhase = resolveInitialDayNightPhase(
       typeof window !== 'undefined' ? window.location.search : '',
     );
@@ -897,10 +902,12 @@ export function ShanHaiScene({
             }
           }
 
-          // Substep over real elapsed time so traversal & turning stay true-to-life on any frame rate
+          // Substep over real elapsed time so traversal, turning & footprint spacing stay true-to-life on any frame rate
           let remainingDt = rawElapsed;
           while (remainingDt > 1e-4) {
             const subDt = Math.min(0.045, remainingDt);
+            const prevX = explorerSim.x;
+            const prevZ = explorerSim.z;
             explorerSim = stepExplorerState(
               explorerSim,
               { forward: fwd, turn, sprint, cameraYaw: explorerCamYaw },
@@ -908,12 +915,30 @@ export function ShanHaiScene({
               activeObstacles,
             );
             explorerCamYaw = explorerSim.cameraYaw;
+
+            if (explorerSim.vehicle === 'foot') {
+              const stamps = advanceFootprintSteps(
+                footprintTracker,
+                prevX,
+                prevZ,
+                explorerSim.x,
+                explorerSim.z,
+                explorerSim.yaw,
+              );
+              for (let s = 0; s < stamps.length; s++) {
+                const st = stamps[s];
+                footprintTrail.spawn(st.x, st.z, st.yaw, st.isLeft);
+              }
+            } else {
+              footprintTracker.carriedDist = 0;
+            }
+
             remainingDt -= subDt;
           }
 
           const speed = Math.hypot(explorerSim.vx, explorerSim.vz);
 
-          // Synchronized footsteps audio + fading ground footprints on each stride touchdown
+          // Synchronized footsteps audio on each stride touchdown
           const currentStepIndex = Math.floor(explorerSim.walkPhase / (Math.PI * 0.85));
           if (
             explorerSim.vehicle === 'foot' &&
@@ -922,7 +947,6 @@ export function ShanHaiScene({
           ) {
             lastStepIndex = currentStepIndex;
             const isLeft = Math.abs(currentStepIndex) % 2 === 0;
-            footprintTrail.spawn(explorerSim.x, explorerSim.z, explorerSim.yaw, isLeft);
             explorerAudio.playFootstep(
               getTerrainHeight(explorerSim.x, explorerSim.z),
               isLeft,
@@ -1395,6 +1419,7 @@ export function ShanHaiScene({
         travelerRig.root.visible = false;
         edgeBarrierMesh.visible = false;
         footprintTrail.clear();
+        footprintTracker = createFootprintStepTracker();
         controls.enabled = true;
         applyAtmosphereToScene(atlasDayAtmosphere, 0, animTime, false);
         explorerAudio.update({

@@ -9,6 +9,18 @@ interface FootprintSlot {
   active: boolean;
 }
 
+export interface FootprintStampPoint {
+  x: number;
+  z: number;
+  yaw: number;
+  isLeft: boolean;
+}
+
+export interface FootprintStepTracker {
+  carriedDist: number;
+  nextIsLeft: boolean;
+}
+
 export interface FootprintTrailHandle {
   group: THREE.Group;
   readonly activeCount: number;
@@ -18,41 +30,107 @@ export interface FootprintTrailHandle {
   dispose: () => void;
 }
 
-const MAX_FOOTPRINTS = 48;
-const FOOTPRINT_LIFETIME_SEC = 9.5;
+export const MAX_FOOTPRINTS = 96;
+export const FOOTPRINT_LIFETIME_SEC = 10.5;
+export const FOOTPRINT_WIDTH = 0.5;
+export const FOOTPRINT_LENGTH = 0.94;
+export const FOOTPRINT_LATERAL_OFFSET = 0.145;
+export const FOOTPRINT_STEP_DISTANCE = 0.58;
 
 const _up = new THREE.Vector3(0, 1, 0);
 const _normal = new THREE.Vector3();
 const _alignQuat = new THREE.Quaternion();
 const _yawQuat = new THREE.Quaternion();
 
+export function createFootprintStepTracker(): FootprintStepTracker {
+  return {
+    carriedDist: FOOTPRINT_STEP_DISTANCE * 0.55,
+    nextIsLeft: true,
+  };
+}
+
+/**
+ * Advances the distance-based footprint stride tracker across a movement segment and
+ * returns evenly spaced alternating left/right stamp coordinates along the path.
+ */
+export function advanceFootprintSteps(
+  tracker: FootprintStepTracker,
+  prevX: number,
+  prevZ: number,
+  nextX: number,
+  nextZ: number,
+  yaw: number,
+  stepDistance = FOOTPRINT_STEP_DISTANCE,
+): FootprintStampPoint[] {
+  const dx = nextX - prevX;
+  const dz = nextZ - prevZ;
+  const segDist = Math.hypot(dx, dz);
+  if (segDist < 1e-5 || stepDistance <= 1e-4) {
+    return [];
+  }
+
+  const stamps: FootprintStampPoint[] = [];
+  let distToNext = stepDistance - tracker.carriedDist;
+  let traveled = 0;
+
+  while (traveled + distToNext <= segDist + 1e-6) {
+    traveled += distToNext;
+    const t = Math.min(1, Math.max(0, traveled / segDist));
+    stamps.push({
+      x: prevX + dx * t,
+      z: prevZ + dz * t,
+      yaw,
+      isLeft: tracker.nextIsLeft,
+    });
+    tracker.nextIsLeft = !tracker.nextIsLeft;
+    distToNext = stepDistance;
+  }
+
+  tracker.carriedDist = Math.max(
+    0,
+    segDist - traveled + (stamps.length === 0 ? tracker.carriedDist : 0),
+  );
+  return stamps;
+}
+
 function createFootprintTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 64;
-  canvas.height = 96;
+  canvas.width = 96;
+  canvas.height = 144;
   const ctx = canvas.getContext('2d')!;
-  ctx.clearRect(0, 0, 64, 96);
+  ctx.clearRect(0, 0, 96, 144);
 
   // Crisp cloth-boot sole imprint (forefoot + heel in deep mineral earth umber)
-  const drawPad = (cx: number, cy: number, rx: number, ry: number, alpha: number) => {
-    const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, Math.max(rx, ry));
-    g.addColorStop(0, `rgba(28, 22, 16, ${alpha})`);
-    g.addColorStop(0.76, `rgba(38, 30, 22, ${alpha * 0.84})`);
-    g.addColorStop(1, 'rgba(38, 30, 22, 0)');
+  const drawPad = (
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    alpha: number,
+    rotation = 0,
+  ) => {
+    const maxR = Math.max(rx, ry);
+    const g = ctx.createRadialGradient(cx, cy, 3, cx, cy, maxR);
+    g.addColorStop(0, `rgba(24, 18, 13, ${alpha})`);
+    g.addColorStop(0.76, `rgba(34, 26, 19, ${alpha * 0.9})`);
+    g.addColorStop(1, 'rgba(34, 26, 19, 0)');
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry));
+    ctx.rotate(rotation);
+    ctx.scale(rx / maxR, ry / maxR);
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(0, 0, Math.max(rx, ry), 0, Math.PI * 2);
+    ctx.arc(0, 0, maxR, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   };
 
-  // Forefoot pad (forward = -Y in canvas UV -> +Z in plane after rotateX(-PI/2))
-  drawPad(32, 30, 19, 25, 0.98);
-  // Heel pad
-  drawPad(32, 72, 15, 16, 0.94);
+  // Forefoot pad (canvas top -> +Z forward after rotateX(-PI/2) + rotateY(PI))
+  drawPad(47, 45, 29, 39, 0.98, -0.04);
+  // Subtle outer-arch bridge for a fuller cloth-boot silhouette
+  drawPad(54, 76, 14, 21, 0.56, 0.06);
+  // Solid heel pad
+  drawPad(49, 108, 22, 26, 0.96, 0.02);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -61,15 +139,16 @@ function createFootprintTexture(): THREE.CanvasTexture {
 
 /**
  * Pooled fading ground footprint trail aligned to sculpted mountain slopes.
- * Spawned in sync with each left/right foot touchdown while walking on land.
+ * Spawned evenly at close stride intervals while walking on land.
  */
 export function createFootprintTrail(): FootprintTrailHandle {
   const group = new THREE.Group();
   group.name = 'explorer-footprint-trail';
 
   const texture = createFootprintTexture();
-  const baseGeo = new THREE.PlaneGeometry(0.4, 0.62);
+  const baseGeo = new THREE.PlaneGeometry(FOOTPRINT_WIDTH, FOOTPRINT_LENGTH);
   baseGeo.rotateX(-Math.PI / 2);
+  baseGeo.rotateY(Math.PI);
 
   const slots: FootprintSlot[] = [];
   for (let i = 0; i < MAX_FOOTPRINTS; i++) {
@@ -104,8 +183,8 @@ export function createFootprintTrail(): FootprintTrailHandle {
     const sideSign = isLeft ? -1 : 1;
     const rightX = Math.cos(yaw);
     const rightZ = -Math.sin(yaw);
-    const fx = x + rightX * 0.22 * sideSign;
-    const fz = z + rightZ * 0.22 * sideSign;
+    const fx = x + rightX * FOOTPRINT_LATERAL_OFFSET * sideSign;
+    const fz = z + rightZ * FOOTPRINT_LATERAL_OFFSET * sideSign;
     const fy = getTerrainHeight(fx, fz);
 
     // Do not stamp footprints in water
@@ -127,9 +206,9 @@ export function createFootprintTrail(): FootprintTrailHandle {
     nextCursor = (nextCursor + 1) % MAX_FOOTPRINTS;
 
     slot.mesh.position.set(
-      fx + _normal.x * 0.14,
-      meshSurfaceY + Math.max(0.12, _normal.y * 0.14),
-      fz + _normal.z * 0.14,
+      fx + _normal.x * 0.16,
+      meshSurfaceY + Math.max(0.14, _normal.y * 0.16),
+      fz + _normal.z * 0.16,
     );
     _alignQuat.setFromUnitVectors(_up, _normal);
     _yawQuat.setFromAxisAngle(_up, yaw);
@@ -139,7 +218,7 @@ export function createFootprintTrail(): FootprintTrailHandle {
     slot.age = 0;
     slot.maxAge = FOOTPRINT_LIFETIME_SEC;
     slot.active = true;
-    slot.mat.opacity = 0.86;
+    slot.mat.opacity = 0.9;
     slot.mesh.visible = true;
   };
 
@@ -155,9 +234,9 @@ export function createFootprintTrail(): FootprintTrailHandle {
         slot.mat.opacity = 0;
       } else {
         const lifeT = slot.age / slot.maxAge;
-        // Hold clearly for the first ~30%, then fade smoothly away into the earth
-        const fade = lifeT < 0.3 ? 1 : 1 - (lifeT - 0.3) / 0.7;
-        slot.mat.opacity = 0.86 * fade * fade;
+        // Hold clearly for the first ~35%, then fade smoothly away into the earth
+        const fade = lifeT < 0.35 ? 1 : 1 - (lifeT - 0.35) / 0.65;
+        slot.mat.opacity = 0.9 * fade * fade;
         count++;
       }
     }
