@@ -134,7 +134,7 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
     seaSurfFilter.frequency.value = 1150;
     seaSurfFilter.Q.value = 0.7;
     const seaSurfMix = ctx.createGain();
-    seaSurfMix.gain.value = 0.22;
+    seaSurfMix.gain.value = 0.14;
 
     seaGainNode = ctx.createGain();
     seaGainNode.gain.value = 0.0001;
@@ -157,19 +157,19 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
 
     const riverBandA = ctx.createBiquadFilter();
     riverBandA.type = 'bandpass';
-    riverBandA.frequency.value = 780;
-    riverBandA.Q.value = 1.4;
+    riverBandA.frequency.value = 740;
+    riverBandA.Q.value = 1.6;
 
     const riverBandB = ctx.createBiquadFilter();
     riverBandB.type = 'bandpass';
-    riverBandB.frequency.value = 1950;
+    riverBandB.frequency.value = 1650;
     riverBandB.Q.value = 1.8;
 
     const riverLfo = ctx.createOscillator();
     riverLfo.type = 'sine';
     riverLfo.frequency.value = 1.15;
     const riverLfoGain = ctx.createGain();
-    riverLfoGain.gain.value = 220;
+    riverLfoGain.gain.value = 190;
     riverLfo.connect(riverLfoGain);
     riverLfoGain.connect(riverBandA.frequency);
 
@@ -177,7 +177,7 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
     riverGainNode.gain.value = 0.0001;
 
     const riverMixB = ctx.createGain();
-    riverMixB.gain.value = 0.45;
+    riverMixB.gain.value = 0.28;
     riverSrc.connect(riverBandA);
     riverBandA.connect(riverGainNode);
     riverSrc.connect(riverBandB);
@@ -197,7 +197,7 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
     const nightWindFilter = ctx.createBiquadFilter();
     nightWindFilter.type = 'bandpass';
     nightWindFilter.frequency.value = 260;
-    nightWindFilter.Q.value = 2.4;
+    nightWindFilter.Q.value = 1.8;
 
     const windLfo = ctx.createOscillator();
     windLfo.type = 'sine';
@@ -466,12 +466,12 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
       const targetMaster = state.active && !state.muted ? 0.85 : 0.0001;
       masterGain.gain.setTargetAtTime(targetMaster, now, 0.14);
 
-      const targetSea = Math.max(0.0001, state.seaGain * 0.28);
-      const targetRiver = Math.max(0.0001, state.riverGain * 0.16);
-      const targetNightWind = Math.max(0.0001, state.nightFactor * 0.11);
+      const targetSea = Math.max(0.0001, state.seaGain * 0.09);
+      const targetRiver = Math.max(0.0001, state.riverGain * 0.032);
+      const targetNightWind = Math.max(0.0001, state.nightFactor * 0.032);
       const targetNightCrickets = Math.max(
         0.0001,
-        state.nightFactor * (state.onLand ? 0.016 : 0.004),
+        state.nightFactor * (state.onLand ? 0.012 : 0.003),
       );
 
       seaGainNode.gain.setTargetAtTime(targetSea, now, 0.22);

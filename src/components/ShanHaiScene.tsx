@@ -295,10 +295,11 @@ export function ShanHaiScene({
     const seaMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: textures.waterColor,
-      roughness: 0.24,
-      metalness: 0.22,
+      roughness: 0.46,
+      metalness: 0.04,
+      envMapIntensity: 0.0,
       bumpMap: textures.waterBump,
-      bumpScale: 0.1,
+      bumpScale: 0.08,
     });
     const seaMesh = new THREE.Mesh(seaGeo, seaMat);
     seaMesh.position.y = 0.0;
@@ -357,7 +358,7 @@ export function ShanHaiScene({
       map: textures.cloudPuff,
       transparent: true,
       depthWrite: false,
-      opacity: 0.68,
+      opacity: 0.42,
       side: THREE.DoubleSide,
     });
     const cloudGeo = new THREE.PlaneGeometry(16, 8);
