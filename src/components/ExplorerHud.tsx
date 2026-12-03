@@ -1,0 +1,163 @@
+import type { MutableRefObject } from 'react';
+import { BookOpen, Compass, Volume2, VolumeX } from 'lucide-react';
+import type { ExplorerDayPeriod, ExplorerHudSnapshot, ShanHaiEntity } from '../types/atlas';
+import { ExplorerMinimap } from './ExplorerMinimap';
+import { ExplorerInspectCard } from './ExplorerInspectCard';
+
+interface ExplorerHudProps {
+  entities: readonly ShanHaiEntity[];
+  discoveredIds: ReadonlySet<string>;
+  explorerStateRef: MutableRefObject<ExplorerHudSnapshot>;
+  nearestEntity: ShanHaiEntity | null;
+  inspectEntity: ShanHaiEntity | null;
+  quickInspectEntity: ShanHaiEntity | null;
+  vehicle: 'foot' | 'boat';
+  hitWorldEdge: boolean;
+  dayPeriod: ExplorerDayPeriod;
+  clockLabel: string;
+  audioMuted: boolean;
+  onToggleAudio: () => void;
+  onInspectEntity: (entityId: string) => void;
+  onOpenFullCard: (entityId: string) => void;
+  onCloseQuickInspect: () => void;
+  onExitExplorer: () => void;
+}
+
+/**
+ * Unobtrusive perimeter HUD for 3rd-person Explorer Mode.
+ * Keeps the central 3D viewport clear with a bottom-right archival minimap,
+ * bottom-left compact inspection card when inspecting, contextual proximity inspect prompt,
+ * world-edge notice, and flat control hint with audio toggle.
+ */
+export function ExplorerHud({
+  entities,
+  discoveredIds,
+  explorerStateRef,
+  nearestEntity,
+  inspectEntity,
+  quickInspectEntity,
+  vehicle,
+  hitWorldEdge,
+  dayPeriod,
+  clockLabel,
+  audioMuted,
+  onToggleAudio,
+  onInspectEntity,
+  onOpenFullCard,
+  onCloseQuickInspect,
+  onExitExplorer,
+}: ExplorerHudProps) {
+  const showInspectPrompt =
+    inspectEntity !== null && quickInspectEntity?.id !== inspectEntity.id;
+
+  return (
+    <div
+      className="pointer-events-none fixed inset-0 z-20"
+      aria-label="Explorer mode interface"
+      data-testid="explorer-hud"
+    >
+      {/* Bottom-left compact archival inspection card (source text, translation & link to full card) */}
+      {quickInspectEntity && (
+        <div className="fixed bottom-16 left-4 z-20">
+          <ExplorerInspectCard
+            entity={quickInspectEntity}
+            onOpenFullCard={onOpenFullCard}
+            onClose={onCloseQuickInspect}
+          />
+        </div>
+      )}
+
+      {/* Bottom-center contextual proximity inspect prompt + edge-of-world notice + flat control hint */}
+      <div className="fixed right-0 bottom-4 left-0 flex flex-col items-center gap-2 px-4">
+        {hitWorldEdge && (
+          <div
+            role="status"
+            data-testid="world-edge-notice"
+            className="rounded-md border border-[#A62B22]/60 bg-[#F7F3EA]/96 px-3.5 py-1.5 text-xs font-medium text-[#8E231B] shadow-md"
+          >
+            Edge of the World — The Four Seas end here · 四海之极
+          </div>
+        )}
+
+        {showInspectPrompt && inspectEntity && (
+          <button
+            type="button"
+            onClick={() => onInspectEntity(inspectEntity.id)}
+            data-testid="explorer-inspect-prompt"
+            className="pointer-events-auto flex items-center gap-2.5 rounded-md border border-[#C9BEA8] bg-[#F7F3EA]/96 px-4 py-2 text-xs font-medium text-[#1A1815] shadow-lg transition-colors hover:border-[#A62B22] hover:bg-[#FBF8F1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22]"
+          >
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-[#BFB29B] bg-[#EFE8D8] px-1 font-mono-tabular text-[11px] font-semibold text-[#1A1815]">
+              E
+            </span>
+            <BookOpen className="h-3.5 w-3.5 text-[#A62B22]" aria-hidden="true" />
+            <span>
+              Inspect <strong>{inspectEntity.nameEn}</strong>{' '}
+              <span className="font-classical text-[#A62B22]">{inspectEntity.nameZh}</span>
+            </span>
+          </button>
+        )}
+
+        {/* Single flat borderless control hint along bottom safe margin */}
+        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-md bg-[#1A1815]/80 px-3.5 py-1.5 text-[11px] text-[#F7F3EA] shadow-sm">
+          <span>↑↓ / WS Move</span>
+          <span aria-hidden="true" className="text-[#B8AB94]">
+            ·
+          </span>
+          <span>←→ / AD Turn</span>
+          <span aria-hidden="true" className="text-[#B8AB94]">
+            ·
+          </span>
+          <span>R/F Look ↑↓</span>
+          <span aria-hidden="true" className="text-[#B8AB94]">
+            ·
+          </span>
+          <span>Shift Sprint</span>
+          <span aria-hidden="true" className="text-[#B8AB94]">
+            ·
+          </span>
+          <span>E Inspect</span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              onToggleAudio();
+            }}
+            aria-label={audioMuted ? 'Unmute ambient sound' : 'Mute ambient sound'}
+            aria-pressed={!audioMuted}
+            data-testid="explorer-audio-toggle"
+            className="pointer-events-auto ml-0.5 inline-flex items-center gap-1 border-l border-[#F7F3EA]/25 pl-2.5 text-[#F7F3EA] transition-colors hover:text-[#F2D59B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2D59B]"
+          >
+            {audioMuted ? (
+              <VolumeX className="h-3.5 w-3.5 text-[#D5B5A8]" aria-hidden="true" />
+            ) : (
+              <Volume2 className="h-3.5 w-3.5 text-[#C7DFD3]" aria-hidden="true" />
+            )}
+            <span className="sr-only sm:not-sr-only">{audioMuted ? 'Muted' : 'Sound'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onExitExplorer}
+            className="pointer-events-auto inline-flex items-center gap-1 border-l border-[#F7F3EA]/25 pl-2.5 font-medium text-[#F2D59B] transition-colors hover:text-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2D59B]"
+          >
+            <Compass className="h-3 w-3" aria-hidden="true" />
+            <span>Atlas View</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom-right archival cartographic minimap */}
+      <div className="fixed right-4 bottom-4">
+        <ExplorerMinimap
+          entities={entities}
+          discoveredIds={discoveredIds}
+          explorerStateRef={explorerStateRef}
+          nearestEntity={nearestEntity}
+          vehicle={vehicle}
+          hitWorldEdge={hitWorldEdge}
+          dayPeriod={dayPeriod}
+          clockLabel={clockLabel}
+        />
+      </div>
+    </div>
+  );
+}

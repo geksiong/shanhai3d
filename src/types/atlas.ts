@@ -103,6 +103,27 @@ export type DrawerTab = 'index' | 'library' | 'progress';
 
 export type LoreReadingMode = 'parallel' | 'chinese' | 'english';
 
+export type AtlasViewMode = 'atlas' | 'explorer';
+
+export type TravelerVehicle = 'foot' | 'boat';
+
+export type ExplorerDayPeriod = 'night' | 'dawn' | 'day' | 'dusk';
+
+export interface ExplorerHudSnapshot {
+  x: number;
+  z: number;
+  yaw: number;
+  cameraYaw: number;
+  vehicle: TravelerVehicle;
+  hitWorldEdge: boolean;
+  nearestEntityId: string | null;
+  nearestDistance: number;
+  nearestReveal: number;
+  inspectEntityId: string | null;
+  dayPeriod: ExplorerDayPeriod;
+  clockLabel: string;
+}
+
 export interface RealmProgressStat {
   realm: RealmId;
   nameEn: string;

@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import type { MutableRefObject } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import type { CameraViewPreset, ShanHaiEntity } from '../types/atlas';
+import type {
+  AtlasViewMode,
+  CameraViewPreset,
+  ExplorerHudSnapshot,
+  ShanHaiEntity,
+} from '../types/atlas';
 import {
   buildEntityMonument,
   buildInstancedLandscapeProps,
@@ -18,6 +24,34 @@ import {
   getTerrainHeight,
   WORLD_OVERVIEW_CAMERA,
 } from '../world/terrainMath';
+import {
+  computeCrystalRevealTarget,
+  createInitialExplorerState,
+  EXPLORER_INSPECT_DIST,
+  EXPLORER_SPAWN,
+  type ExplorerObstacle,
+  getEntityCollisionRadius,
+  getExplorerSurfaceY,
+  stepExplorerState,
+  WORLD_EDGE_RADIUS,
+} from '../world/explorerMath';
+import {
+  advanceDayNightPhase,
+  DEFAULT_DAY_START_PHASE,
+  evaluateDayNightLighting,
+  resolveInitialDayNightPhase,
+} from '../world/dayNightCycle';
+import {
+  computeWaterAudioLevels,
+  DEFAULT_EXPLORER_PITCH,
+  MAX_EXPLORER_PITCH,
+  MIN_EXPLORER_PITCH,
+  stepExplorerPitch,
+} from '../world/ambientProximity';
+import { createSkyAtmosphere } from '../world/skyAtmosphere';
+import { createFootprintTrail } from '../world/footprintTrail';
+import { createExplorerAudioEngine } from '../world/explorerAudio';
+import { buildTravelerAndBoat } from '../world/travelerModel';
 
 interface CameraCommand {
   preset: CameraViewPreset;
@@ -34,9 +68,14 @@ interface ShanHaiSceneProps {
   hubChildrenMap: Readonly<Record<string, readonly ShanHaiEntity[]>>;
   cameraCommand: CameraCommand;
   showLabels: boolean;
+  viewMode: AtlasViewMode;
+  explorerStateRef: MutableRefObject<ExplorerHudSnapshot>;
+  audioMuted?: boolean;
   paused?: boolean;
   onSelectEntity: (entityId: string) => void;
   onAutoDiveHub: (hubId: string | null) => void;
+  onDiscoverEntity?: (entityId: string) => void;
+  onExplorerDiscreteChange?: (snapshot: ExplorerHudSnapshot) => void;
 }
 
 // Module-level scratch vectors to prevent GC allocations inside render ticks
@@ -44,6 +83,9 @@ const _projVec = new THREE.Vector3();
 const _panForward = new THREE.Vector3();
 const _panRight = new THREE.Vector3();
 const _upVec = new THREE.Vector3(0, 1, 0);
+const _expCamDesired = new THREE.Vector3();
+const _expLookDesired = new THREE.Vector3();
+const _expLookCurrent = new THREE.Vector3();
 
 function detectSoftwareWebGL(): boolean {
   try {
@@ -70,9 +112,14 @@ export function ShanHaiScene({
   hubChildrenMap,
   cameraCommand,
   showLabels,
+  viewMode,
+  explorerStateRef,
+  audioMuted = false,
   paused = false,
   onSelectEntity,
   onAutoDiveHub,
+  onDiscoverEntity,
+  onExplorerDiscreteChange,
 }: ShanHaiSceneProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const labelRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -86,6 +133,12 @@ export function ShanHaiScene({
   const onAutoDiveHubRef = useRef(onAutoDiveHub);
   onAutoDiveHubRef.current = onAutoDiveHub;
 
+  const onDiscoverRef = useRef(onDiscoverEntity);
+  onDiscoverRef.current = onDiscoverEntity;
+
+  const onExplorerDiscreteRef = useRef(onExplorerDiscreteChange);
+  onExplorerDiscreteRef.current = onExplorerDiscreteChange;
+
   const stateRef = useRef({
     visibleEntityIds,
     discoveredIds,
@@ -93,6 +146,8 @@ export function ShanHaiScene({
     selectedEntityId,
     activeHubId,
     showLabels,
+    viewMode,
+    audioMuted,
     paused,
   });
   stateRef.current = {
@@ -102,12 +157,15 @@ export function ShanHaiScene({
     selectedEntityId,
     activeHubId,
     showLabels,
+    viewMode,
+    audioMuted,
     paused,
   };
 
   const sceneApiRef = useRef<{
     syncEntityVisuals: () => void;
     flyTo: (preset: CameraViewPreset) => void;
+    setViewMode: (nextMode: AtlasViewMode) => void;
     requestRender: () => void;
   } | null>(null);
 
@@ -320,9 +378,13 @@ export function ShanHaiScene({
     }
     scene.add(cloudGroup);
 
-    // 6. Instanced Classical Pine Groves & Boulders (keeping clear of monuments and waterways)
+    // 6. Instanced Classical Pine Groves & Boulders (keeping clear of monuments, waterways, and Explorer spawn)
+    const landscapeClearTargets = [
+      ...entities.filter((e) => e.placementMode === 'world'),
+      { coordinates: { x: EXPLORER_SPAWN.x, z: EXPLORER_SPAWN.z } } as ShanHaiEntity,
+    ];
     const landscapeProps = buildInstancedLandscapeProps(
-      entities.filter((e) => e.placementMode === 'world'),
+      landscapeClearTargets,
       !isSoftwareGl,
     );
     scene.add(landscapeProps.group);
@@ -365,6 +427,71 @@ export function ShanHaiScene({
       hitProxies.push(handle.hitProxy);
     }
 
+    // Precomputed horizontal collision obstacles for all 3D monuments (nested filtered dynamically by bloom)
+    const monumentObstacles: Array<{ handle: MonumentHandle; obstacle: ExplorerObstacle }> =
+      monuments.map((handle) => ({
+        handle,
+        obstacle: {
+          id: handle.entityId,
+          x: handle.worldPos.x,
+          z: handle.worldPos.z,
+          radius: getEntityCollisionRadius(handle.placementMode, hubIdSet.has(handle.entityId)),
+        },
+      }));
+    const activeObstacles: ExplorerObstacle[] = [];
+
+    // 8. Explorer Mode 3rd-person Traveler + automatic Boat rig, lantern glow, fading footprints, sky & audio
+    const travelerRig = buildTravelerAndBoat(monumentMaterials, !isSoftwareGl);
+    travelerRig.root.visible = false;
+    const travelerLanternLight = new THREE.PointLight(0xffb454, 0, 14, 1.8);
+    travelerLanternLight.position.set(0.22, 1.95, 0.28);
+    travelerRig.root.add(travelerLanternLight);
+    scene.add(travelerRig.root);
+
+    const skyAtmosphere = createSkyAtmosphere(textures.cloudPuff);
+    scene.add(skyAtmosphere.root);
+
+    const footprintTrail = createFootprintTrail();
+    scene.add(footprintTrail.group);
+
+    const explorerAudio = createExplorerAudioEngine();
+
+    const edgeBarrierGeo = new THREE.CylinderGeometry(
+      WORLD_EDGE_RADIUS + 0.5,
+      WORLD_EDGE_RADIUS + 0.5,
+      5.4,
+      72,
+      1,
+      true,
+    );
+    const edgeBarrierMat = new THREE.MeshBasicMaterial({
+      color: 0xe6cf93,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const edgeBarrierMesh = new THREE.Mesh(edgeBarrierGeo, edgeBarrierMat);
+    edgeBarrierMesh.position.y = 2.6;
+    edgeBarrierMesh.visible = false;
+    scene.add(edgeBarrierMesh);
+
+    // Explorer Mode simulation, 1-hour day/night clock & 3rd-person follow camera state
+    let explorerSim = createInitialExplorerState();
+    let explorerCamYaw = EXPLORER_SPAWN.yaw + Math.PI;
+    let explorerCamPitch = DEFAULT_EXPLORER_PITCH;
+    let explorerCamDist = 9.0;
+    let explorerCamInitialized = false;
+    let isExplorerLooking = false;
+    let lastLookPointer = { x: 0, y: 0 };
+    let lastDiscreteKey = '';
+    let lastStepIndex = Math.floor(explorerSim.walkPhase / Math.PI);
+    let dayNightPhase = resolveInitialDayNightPhase(
+      typeof window !== 'undefined' ? window.location.search : '',
+    );
+    const atlasDayAtmosphere = evaluateDayNightLighting(DEFAULT_DAY_START_PHASE);
+    const autoDiscoveredInSession = new Set<string>();
+
     // Camera transition state (smooth exponential damping)
     let activeFlight: {
       targetPos: THREE.Vector3;
@@ -382,6 +509,121 @@ export function ShanHaiScene({
     let lastTickMs = performance.now();
     let animTime = 0;
 
+    const applyAtmosphereToScene = (
+      atmo: ReturnType<typeof evaluateDayNightLighting>,
+      dtSec: number,
+      timeSec: number,
+      showHighClouds: boolean,
+    ) => {
+      skyAtmosphere.update(atmo, dtSec, timeSec, showHighClouds);
+
+      (scene.background as THREE.Color).setRGB(
+        atmo.skyHorizon.r,
+        atmo.skyHorizon.g,
+        atmo.skyHorizon.b,
+      );
+      if (scene.fog instanceof THREE.FogExp2) {
+        scene.fog.color.setRGB(atmo.fogColor.r, atmo.fogColor.g, atmo.fogColor.b);
+      }
+
+      // Position key directional light along sun by day and moon by night
+      const useSun = atmo.dayFactor >= 0.35;
+      const dir = useSun ? atmo.sunDir : atmo.moonDir;
+      sunKey.position.set(dir[0] * 105, Math.max(18, dir[1] * 105), dir[2] * 105);
+      sunKey.color.setRGB(atmo.keyLightColor.r, atmo.keyLightColor.g, atmo.keyLightColor.b);
+      sunKey.intensity = atmo.keyLightIntensity;
+
+      hemiLight.color.setRGB(atmo.hemiSkyColor.r, atmo.hemiSkyColor.g, atmo.hemiSkyColor.b);
+      hemiLight.groundColor.setRGB(
+        atmo.hemiGroundColor.r,
+        atmo.hemiGroundColor.g,
+        atmo.hemiGroundColor.b,
+      );
+      hemiLight.intensity = atmo.hemiIntensity;
+
+      coolRim.color.setRGB(atmo.rimLightColor.r, atmo.rimLightColor.g, atmo.rimLightColor.b);
+      coolRim.intensity = atmo.rimLightIntensity;
+      scene.environmentIntensity = atmo.envIntensity;
+
+      cloudMat.color.setRGB(atmo.cloudTint.r, atmo.cloudTint.g, atmo.cloudTint.b);
+      travelerLanternLight.intensity = showHighClouds ? atmo.lanternIntensity : 0;
+    };
+
+    const syncExplorerDataset = (
+      nearestId: string | null,
+      nearestDist: number,
+      nearestReveal: number,
+      inspectId: string | null,
+      atmo: ReturnType<typeof evaluateDayNightLighting>,
+      seaAudio: number,
+      riverAudio: number,
+    ) => {
+      const snapshot: ExplorerHudSnapshot = {
+        x: explorerSim.x,
+        z: explorerSim.z,
+        yaw: explorerSim.yaw,
+        cameraYaw: explorerCamYaw,
+        vehicle: explorerSim.vehicle,
+        hitWorldEdge: explorerSim.hitWorldEdge,
+        nearestEntityId: nearestId,
+        nearestDistance: nearestDist,
+        nearestReveal,
+        inspectEntityId: inspectId,
+        dayPeriod: atmo.period,
+        clockLabel: atmo.clockLabel,
+      };
+      explorerStateRef.current = snapshot;
+
+      const viewportEl = container?.parentElement;
+      if (viewportEl) {
+        viewportEl.dataset.travelerX = explorerSim.x.toFixed(2);
+        viewportEl.dataset.travelerZ = explorerSim.z.toFixed(2);
+        viewportEl.dataset.travelerYaw = explorerSim.yaw.toFixed(3);
+        viewportEl.dataset.cameraPitch = explorerCamPitch.toFixed(3);
+        viewportEl.dataset.travelerVehicle = explorerSim.vehicle;
+        viewportEl.dataset.worldEdge = explorerSim.hitWorldEdge ? 'true' : 'false';
+        viewportEl.dataset.collidingEntity = explorerSim.collidedObstacleId ?? '';
+        viewportEl.dataset.nearestEntity = nearestId ?? '';
+        viewportEl.dataset.nearestReveal = nearestReveal.toFixed(2);
+        viewportEl.dataset.dayPeriod = atmo.period;
+        viewportEl.dataset.timePhase = atmo.phase.toFixed(4);
+        viewportEl.dataset.activeFootprints = String(footprintTrail.activeCount);
+        viewportEl.dataset.cloudDrift = skyAtmosphere.driftPhase.toFixed(2);
+        viewportEl.dataset.seaAudio = seaAudio.toFixed(2);
+        viewportEl.dataset.riverAudio = riverAudio.toFixed(2);
+        viewportEl.dataset.lastWildlife = explorerAudio.lastWildlifeEvent;
+      }
+
+      const discreteKey = `${explorerSim.vehicle}|${explorerSim.hitWorldEdge}|${nearestId ?? ''}|${inspectId ?? ''}|${atmo.period}|${atmo.clockLabel}`;
+      if (discreteKey !== lastDiscreteKey) {
+        lastDiscreteKey = discreteKey;
+        onExplorerDiscreteRef.current?.(snapshot);
+      }
+    };
+
+    const applyMonumentMorphVisual = (m: MonumentHandle, t: number, timeSec: number) => {
+      const clamped = Math.max(0, Math.min(1, t));
+      const eased = clamped * clamped * (3 - 2 * clamped);
+      const showModel = eased > 0.025;
+      m.modelGroup.visible = showModel;
+      // Hide floating Atlas beacon diamonds in Explorer Mode so revealed models appear pure
+      m.beaconMesh.visible = false;
+      if (showModel) {
+        m.modelGroup.scale.setScalar(Math.max(0.001, eased));
+      }
+
+      const showCrystal = eased < 0.96;
+      m.crystalGroup.visible = showCrystal;
+      if (showCrystal) {
+        const crystalScale = Math.max(0.001, 1 - eased);
+        m.crystalGroup.scale.setScalar(crystalScale);
+        const phase = (m.worldPos.x * 0.17 + m.worldPos.z * 0.13) % (Math.PI * 2);
+        const baseCrystalY = m.placementMode === 'waterway' ? m.baseY + 1.85 : m.placementMode === 'nested' ? 1.65 : 2.05;
+        m.crystalGroup.position.y = baseCrystalY + Math.sin(timeSec * 2.4 + phase) * 0.24 + eased * 0.95;
+        m.crystalGroup.rotation.y = timeSec * (1.2 + eased * 4.2) + phase;
+      }
+    };
+
     const updateProjectedLabels = () => {
       const {
         visibleEntityIds: vis,
@@ -390,7 +632,21 @@ export function ShanHaiScene({
         activeHubId: curHubId,
         favoriteIds: favIds,
         discoveredIds: discIds,
+        viewMode: mode,
       } = stateRef.current;
+
+      // In Explorer Mode, suppress all floating landmark headers so distant spots appear purely as crystals
+      if (mode === 'explorer') {
+        for (const m of monuments) {
+          const el = labelRefs.current[m.entityId];
+          if (!el) continue;
+          el.style.opacity = '0';
+          el.style.visibility = 'hidden';
+          el.style.pointerEvents = 'none';
+        }
+        return;
+      }
+
       const w = renderer.domElement.clientWidth || window.innerWidth;
       const h = renderer.domElement.clientHeight || window.innerHeight;
       const camDist = camera.position.distanceTo(controls.target);
@@ -588,177 +844,467 @@ export function ShanHaiScene({
       frameId = requestAnimationFrame((now) => {
         if (disposed) return;
         renderDirty = false;
-        const dt = Math.min(0.06, Math.max(0.004, (now - lastTickMs) / 1000));
+        const rawElapsed = Math.min(0.45, Math.max(0.004, (now - lastTickMs) / 1000));
+        const dt = Math.min(0.06, rawElapsed);
         lastTickMs = now;
 
         let needsMoreFrames = false;
+        const isExplorerMode = stateRef.current.viewMode === 'explorer';
+        const flowStep = isSoftwareGl ? Math.max(dt, 0.07) : dt;
 
-        // Smooth keyboard map panning (WASD / Arrow keys)
-        if (pressedKeys.size > 0) {
+        if (isExplorerMode) {
+          // ===================================================================
+          // IMMERSIVE 3RD-PERSON EXPLORER MODE TICK
+          // ===================================================================
+          controls.enabled = false;
           activeFlight = null;
-          camera.getWorldDirection(_panForward);
-          _panForward.y = 0;
-          if (_panForward.lengthSq() > 0.0001) _panForward.normalize();
-          _panRight.crossVectors(_panForward, _upVec).normalize();
 
-          const moveSpeed = 24 * dt;
-          let dx = 0;
-          let dz = 0;
-          if (pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp')) {
-            dx += _panForward.x * moveSpeed;
-            dz += _panForward.z * moveSpeed;
+          // Advance 1-hour real-time day/night cycle & update living sky dome + clouds
+          if (!stateRef.current.paused) {
+            dayNightPhase = advanceDayNightPhase(dayNightPhase, rawElapsed);
           }
-          if (pressedKeys.has('KeyS') || pressedKeys.has('ArrowDown')) {
-            dx -= _panForward.x * moveSpeed;
-            dz -= _panForward.z * moveSpeed;
+          const currentAtmosphere = evaluateDayNightLighting(dayNightPhase);
+          applyAtmosphereToScene(
+            currentAtmosphere,
+            stateRef.current.paused ? 0 : rawElapsed,
+            animTime + flowStep,
+            true,
+          );
+
+          let fwd = 0;
+          let turn = 0;
+          let lookUp = 0;
+          if (!stateRef.current.paused) {
+            if (pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp')) fwd += 1;
+            if (pressedKeys.has('KeyS') || pressedKeys.has('ArrowDown')) fwd -= 1;
+            if (pressedKeys.has('KeyA') || pressedKeys.has('ArrowLeft')) turn += 1;
+            if (pressedKeys.has('KeyD') || pressedKeys.has('ArrowRight')) turn -= 1;
+            if (pressedKeys.has('KeyR') || pressedKeys.has('PageUp')) lookUp += 1;
+            if (pressedKeys.has('KeyF') || pressedKeys.has('PageDown')) lookUp -= 1;
           }
-          if (pressedKeys.has('KeyD') || pressedKeys.has('ArrowRight')) {
-            dx += _panRight.x * moveSpeed;
-            dz += _panRight.z * moveSpeed;
-          }
-          if (pressedKeys.has('KeyA') || pressedKeys.has('ArrowLeft')) {
-            dx -= _panRight.x * moveSpeed;
-            dz -= _panRight.z * moveSpeed;
+          const sprint = pressedKeys.has('ShiftLeft') || pressedKeys.has('ShiftRight');
+
+          if (lookUp !== 0) {
+            explorerCamPitch = stepExplorerPitch(explorerCamPitch, lookUp, rawElapsed);
           }
 
-          if (dx !== 0 || dz !== 0) {
-            const nextTx = THREE.MathUtils.clamp(controls.target.x + dx, -78, 78);
-            const nextTz = THREE.MathUtils.clamp(controls.target.z + dz, -78, 78);
-            const appliedDx = nextTx - controls.target.x;
-            const appliedDz = nextTz - controls.target.z;
-            controls.target.x = nextTx;
-            controls.target.z = nextTz;
-            camera.position.x += appliedDx;
-            camera.position.z += appliedDz;
+          // Collect solid obstacles for all currently visible monuments (nested satellites only when bloomed)
+          activeObstacles.length = 0;
+          for (let i = 0; i < monumentObstacles.length; i++) {
+            const entry = monumentObstacles[i];
+            if (entry.handle.placementMode !== 'nested' || entry.handle.bloomScale > 0.25) {
+              activeObstacles.push(entry.obstacle);
+            }
+          }
+
+          // Substep over real elapsed time so traversal & turning stay true-to-life on any frame rate
+          let remainingDt = rawElapsed;
+          while (remainingDt > 1e-4) {
+            const subDt = Math.min(0.045, remainingDt);
+            explorerSim = stepExplorerState(
+              explorerSim,
+              { forward: fwd, turn, sprint, cameraYaw: explorerCamYaw },
+              subDt,
+              activeObstacles,
+            );
+            explorerCamYaw = explorerSim.cameraYaw;
+            remainingDt -= subDt;
+          }
+
+          const speed = Math.hypot(explorerSim.vx, explorerSim.vz);
+
+          // Synchronized footsteps audio + fading ground footprints on each stride touchdown
+          const currentStepIndex = Math.floor(explorerSim.walkPhase / (Math.PI * 0.85));
+          if (
+            explorerSim.vehicle === 'foot' &&
+            speed > 0.35 &&
+            currentStepIndex !== lastStepIndex
+          ) {
+            lastStepIndex = currentStepIndex;
+            const isLeft = Math.abs(currentStepIndex) % 2 === 0;
+            footprintTrail.spawn(explorerSim.x, explorerSim.z, explorerSim.yaw, isLeft);
+            explorerAudio.playFootstep(
+              getTerrainHeight(explorerSim.x, explorerSim.z),
+              isLeft,
+              sprint,
+            );
+          } else if (explorerSim.vehicle === 'boat') {
+            lastStepIndex = currentStepIndex;
+          }
+          footprintTrail.update(stateRef.current.paused ? 0 : rawElapsed);
+
+          // Spatial distance-attenuated seas, rivers, daytime & nighttime wildlife audio
+          const waterAudio = computeWaterAudioLevels(
+            explorerSim.x,
+            explorerSim.z,
+            explorerSim.vehicle,
+          );
+          explorerAudio.update({
+            active: !stateRef.current.paused,
+            muted: stateRef.current.audioMuted,
+            seaGain: waterAudio.seaGain,
+            riverGain: waterAudio.riverGain,
+            dayFactor: currentAtmosphere.dayFactor,
+            nightFactor: currentAtmosphere.nightFactor,
+            onLand: explorerSim.vehicle === 'foot',
+            elevation: getTerrainHeight(explorerSim.x, explorerSim.z),
+            dtSec: stateRef.current.paused ? 0 : rawElapsed,
+          });
+
+          // Keep living sky clouds, footprints & ambient audio alive while in active Explorer Mode
+          if (!stateRef.current.paused) {
             needsMoreFrames = true;
           }
-        }
 
-        // Smooth camera fly-to exponential damping
-        if (activeFlight) {
-          const lambda = isSoftwareGl ? 9.5 : 5.5;
-          camera.position.x = THREE.MathUtils.damp(
-            camera.position.x,
-            activeFlight.targetPos.x,
-            lambda,
-            dt,
+          const surfaceY = getExplorerSurfaceY(
+            explorerSim.x,
+            explorerSim.z,
+            explorerSim.boatBlend,
+            animTime + flowStep,
           );
-          camera.position.y = THREE.MathUtils.damp(
-            camera.position.y,
-            activeFlight.targetPos.y,
-            lambda,
-            dt,
-          );
-          camera.position.z = THREE.MathUtils.damp(
-            camera.position.z,
-            activeFlight.targetPos.z,
-            lambda,
-            dt,
+          travelerRig.root.visible = true;
+          travelerRig.root.position.set(explorerSim.x, surfaceY, explorerSim.z);
+          travelerRig.root.rotation.y = explorerSim.yaw;
+          travelerRig.updatePose(
+            explorerSim.walkPhase,
+            speed,
+            explorerSim.boatBlend,
+            animTime + flowStep,
           );
 
-          controls.target.x = THREE.MathUtils.damp(
-            controls.target.x,
-            activeFlight.targetLook.x,
-            lambda,
-            dt,
+          // Third-person over-shoulder follow camera supporting sky-gazing look-up & ground look-down
+          const skyTilt = Math.max(0, -explorerCamPitch);
+          const groundTilt = Math.max(0, explorerCamPitch);
+          const horizDist = Math.cos(groundTilt) * explorerCamDist * (1 - skyTilt * 0.56);
+          const camX = explorerSim.x + Math.sin(explorerCamYaw) * horizDist;
+          const camZ = explorerSim.z + Math.cos(explorerCamYaw) * horizDist;
+          const terrainUnderCam = getTerrainHeight(camX, camZ);
+          const camY = Math.max(
+            surfaceY + 2.05 + Math.sin(groundTilt) * explorerCamDist,
+            terrainUnderCam + 1.05,
           );
-          controls.target.y = THREE.MathUtils.damp(
-            controls.target.y,
-            activeFlight.targetLook.y,
-            lambda,
-            dt,
-          );
-          controls.target.z = THREE.MathUtils.damp(
-            controls.target.z,
-            activeFlight.targetLook.z,
-            lambda,
-            dt,
+          _expCamDesired.set(camX, camY, camZ);
+          const lookFwdX = -Math.sin(explorerCamYaw);
+          const lookFwdZ = -Math.cos(explorerCamYaw);
+          // Looking up gazes high over the traveler's hat into the floating cloud deck & sky dome;
+          // looking down gazes gently toward the ground and fading footprints behind the traveler.
+          const lookForwardReach = skyTilt * 14.0 - Math.max(0, groundTilt - 0.35) * 1.4;
+          const lookY =
+            surfaceY +
+            2.15 +
+            explorerSim.boatBlend * 0.45 +
+            skyTilt * 28.5 -
+            Math.max(0, groundTilt - 0.35) * 1.3;
+          _expLookDesired.set(
+            explorerSim.x + lookFwdX * lookForwardReach,
+            lookY,
+            explorerSim.z + lookFwdZ * lookForwardReach,
           );
 
-          const posDist = camera.position.distanceTo(activeFlight.targetPos);
-          const lookDist = controls.target.distanceTo(activeFlight.targetLook);
-          if (posDist < 0.12 && lookDist < 0.12) {
-            camera.position.copy(activeFlight.targetPos);
-            controls.target.copy(activeFlight.targetLook);
-            activeFlight = null;
+          if (!explorerCamInitialized) {
+            camera.position.copy(_expCamDesired);
+            _expLookCurrent.copy(_expLookDesired);
+            explorerCamInitialized = true;
           } else {
+            const camLambda = isSoftwareGl ? 16 : 9.0;
+            const camDt = isSoftwareGl ? rawElapsed : dt;
+            camera.position.x = THREE.MathUtils.damp(camera.position.x, _expCamDesired.x, camLambda, camDt);
+            camera.position.y = THREE.MathUtils.damp(camera.position.y, _expCamDesired.y, camLambda, camDt);
+            camera.position.z = THREE.MathUtils.damp(camera.position.z, _expCamDesired.z, camLambda, camDt);
+            _expLookCurrent.x = THREE.MathUtils.damp(_expLookCurrent.x, _expLookDesired.x, camLambda, camDt);
+            _expLookCurrent.y = THREE.MathUtils.damp(_expLookCurrent.y, _expLookDesired.y, camLambda, camDt);
+            _expLookCurrent.z = THREE.MathUtils.damp(_expLookCurrent.z, _expLookDesired.z, camLambda, camDt);
+          }
+          camera.lookAt(_expLookCurrent);
+
+          // Diegetic golden-mist shimmer barrier when nearing the circular edge of the world
+          const distFromOrigin = Math.hypot(explorerSim.x, explorerSim.z);
+          const edgeProximity = Math.max(0, Math.min(1, (distFromOrigin - (WORLD_EDGE_RADIUS - 10)) / 10));
+          edgeBarrierMesh.visible = edgeProximity > 0.02;
+          if (edgeBarrierMesh.visible) {
+            edgeBarrierMat.opacity = edgeProximity * 0.34;
+          }
+
+          // Proximity crystal <-> full 3D model transformation across all monuments
+          let nearestId: string | null = null;
+          let nearestDist = Infinity;
+          let nearestReveal = 0;
+          let inspectId: string | null = null;
+          const morphLambda = isSoftwareGl ? 14 : 7.5;
+
+          for (const m of monuments) {
+            const isNested = m.placementMode === 'nested';
+            let activeInExplorer = true;
+
+            if (isNested && m.parentHubId) {
+              const parentHub = entityMap.get(m.parentHubId);
+              const parentDist = parentHub
+                ? Math.hypot(
+                    parentHub.coordinates.x - explorerSim.x,
+                    parentHub.coordinates.z - explorerSim.z,
+                  )
+                : 999;
+              const shouldShowNested = parentDist < 14.5;
+              const targetBloom = shouldShowNested ? 1 : 0;
+              m.bloomScale = THREE.MathUtils.damp(m.bloomScale, targetBloom, morphLambda, dt);
+              activeInExplorer = m.bloomScale > 0.03;
+              m.root.visible = activeInExplorer;
+              m.hitProxy.visible = activeInExplorer;
+              if (activeInExplorer) {
+                m.root.scale.setScalar(Math.max(0.001, m.bloomScale));
+              }
+              if (m.tetherMesh) {
+                m.tetherMesh.visible = activeInExplorer;
+                (m.tetherMesh.material as THREE.MeshBasicMaterial).opacity = m.bloomScale * 0.45;
+              }
+            } else {
+              m.root.visible = true;
+              m.hitProxy.visible = true;
+            }
+
+            if (!activeInExplorer) continue;
+
+            const d = Math.hypot(
+              m.worldPos.x - explorerSim.x,
+              m.worldPos.z - explorerSim.z,
+            );
+            const targetReveal = computeCrystalRevealTarget(d);
+            if (Math.abs(m.morphProgress - targetReveal) > 0.008) {
+              m.morphProgress = THREE.MathUtils.damp(m.morphProgress, targetReveal, morphLambda, dt);
+              needsMoreFrames = true;
+            } else {
+              m.morphProgress = targetReveal;
+            }
+
+            applyMonumentMorphVisual(m, m.morphProgress, animTime + flowStep);
+
+            if (d < nearestDist) {
+              nearestDist = d;
+              nearestId = m.entityId;
+              nearestReveal = m.morphProgress;
+            }
+            if (d <= EXPLORER_INSPECT_DIST && m.morphProgress > 0.45 && !inspectId) {
+              inspectId = m.entityId;
+            } else if (
+              d <= EXPLORER_INSPECT_DIST &&
+              m.morphProgress > 0.45 &&
+              inspectId &&
+              d < nearestDist + 0.001
+            ) {
+              inspectId = m.entityId;
+            }
+
+            // Walking right up to a crystal and transforming it automatically discovers the lore spot
+            if (
+              m.morphProgress > 0.85 &&
+              !stateRef.current.discoveredIds.has(m.entityId) &&
+              !autoDiscoveredInSession.has(m.entityId)
+            ) {
+              autoDiscoveredInSession.add(m.entityId);
+              onDiscoverRef.current?.(m.entityId);
+            }
+          }
+
+          // Prefer closest inspectable entity when multiple are within range
+          if (nearestId && nearestDist <= EXPLORER_INSPECT_DIST && nearestReveal > 0.45) {
+            inspectId = nearestId;
+          }
+
+          syncExplorerDataset(
+            nearestId,
+            nearestDist,
+            nearestReveal,
+            inspectId,
+            currentAtmosphere,
+            waterAudio.seaGain,
+            waterAudio.riverGain,
+          );
+        } else {
+          // ===================================================================
+          // BIRD'S-EYE ATLAS MODE TICK
+          // ===================================================================
+          controls.enabled = true;
+          travelerRig.root.visible = false;
+          edgeBarrierMesh.visible = false;
+          applyAtmosphereToScene(atlasDayAtmosphere, 0, animTime + flowStep, false);
+          explorerAudio.update({
+            active: false,
+            muted: true,
+            seaGain: 0,
+            riverGain: 0,
+            dayFactor: 1,
+            nightFactor: 0,
+            onLand: true,
+            elevation: 2,
+            dtSec: 0,
+          });
+
+          // Smooth keyboard map panning (WASD / Arrow keys)
+          if (pressedKeys.size > 0 && !stateRef.current.paused) {
+            activeFlight = null;
+            camera.getWorldDirection(_panForward);
+            _panForward.y = 0;
+            if (_panForward.lengthSq() > 0.0001) _panForward.normalize();
+            _panRight.crossVectors(_panForward, _upVec).normalize();
+
+            const moveSpeed = 24 * dt;
+            let dx = 0;
+            let dz = 0;
+            if (pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp')) {
+              dx += _panForward.x * moveSpeed;
+              dz += _panForward.z * moveSpeed;
+            }
+            if (pressedKeys.has('KeyS') || pressedKeys.has('ArrowDown')) {
+              dx -= _panForward.x * moveSpeed;
+              dz -= _panForward.z * moveSpeed;
+            }
+            if (pressedKeys.has('KeyD') || pressedKeys.has('ArrowRight')) {
+              dx += _panRight.x * moveSpeed;
+              dz += _panRight.z * moveSpeed;
+            }
+            if (pressedKeys.has('KeyA') || pressedKeys.has('ArrowLeft')) {
+              dx -= _panRight.x * moveSpeed;
+              dz -= _panRight.z * moveSpeed;
+            }
+
+            if (dx !== 0 || dz !== 0) {
+              const nextTx = THREE.MathUtils.clamp(controls.target.x + dx, -78, 78);
+              const nextTz = THREE.MathUtils.clamp(controls.target.z + dz, -78, 78);
+              const appliedDx = nextTx - controls.target.x;
+              const appliedDz = nextTz - controls.target.z;
+              controls.target.x = nextTx;
+              controls.target.z = nextTz;
+              camera.position.x += appliedDx;
+              camera.position.z += appliedDz;
+              needsMoreFrames = true;
+            }
+          }
+
+          // Smooth camera fly-to exponential damping
+          if (activeFlight) {
+            const lambda = isSoftwareGl ? 9.5 : 5.5;
+            camera.position.x = THREE.MathUtils.damp(
+              camera.position.x,
+              activeFlight.targetPos.x,
+              lambda,
+              dt,
+            );
+            camera.position.y = THREE.MathUtils.damp(
+              camera.position.y,
+              activeFlight.targetPos.y,
+              lambda,
+              dt,
+            );
+            camera.position.z = THREE.MathUtils.damp(
+              camera.position.z,
+              activeFlight.targetPos.z,
+              lambda,
+              dt,
+            );
+
+            controls.target.x = THREE.MathUtils.damp(
+              controls.target.x,
+              activeFlight.targetLook.x,
+              lambda,
+              dt,
+            );
+            controls.target.y = THREE.MathUtils.damp(
+              controls.target.y,
+              activeFlight.targetLook.y,
+              lambda,
+              dt,
+            );
+            controls.target.z = THREE.MathUtils.damp(
+              controls.target.z,
+              activeFlight.targetLook.z,
+              lambda,
+              dt,
+            );
+
+            const posDist = camera.position.distanceTo(activeFlight.targetPos);
+            const lookDist = controls.target.distanceTo(activeFlight.targetLook);
+            if (posDist < 0.12 && lookDist < 0.12) {
+              camera.position.copy(activeFlight.targetPos);
+              controls.target.copy(activeFlight.targetLook);
+              activeFlight = null;
+            } else {
+              needsMoreFrames = true;
+            }
+          }
+
+          // Keep controls clamped within the Outer Wilderness & Four Seas basin
+          controls.target.x = THREE.MathUtils.clamp(controls.target.x, -78, 78);
+          controls.target.z = THREE.MathUtils.clamp(controls.target.z, -78, 78);
+          controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0, 15);
+
+          const dampingActive = controls.update();
+          if (dampingActive && !isSoftwareGl) {
             needsMoreFrames = true;
           }
-        }
 
-        // Keep controls clamped within the Outer Wilderness & Four Seas basin
-        controls.target.x = THREE.MathUtils.clamp(controls.target.x, -78, 78);
-        controls.target.z = THREE.MathUtils.clamp(controls.target.z, -78, 78);
-        controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0, 15);
+          // Zoom-to-Dive proximity detection (only during user-driven camera motion)
+          if (!activeFlight) {
+            const camDist = camera.position.distanceTo(controls.target);
+            const curHubId = stateRef.current.activeHubId;
 
-        const dampingActive = controls.update();
-        if (dampingActive && !isSoftwareGl) {
-          needsMoreFrames = true;
-        }
-
-        // Zoom-to-Dive proximity detection (only during user-driven camera motion)
-        if (!activeFlight) {
-          const camDist = camera.position.distanceTo(controls.target);
-          const curHubId = stateRef.current.activeHubId;
-
-          if (!curHubId && camDist < 26) {
-            let bestHubId: string | null = null;
-            let bestDist = 11;
-            for (const hub of hubEntities) {
-              const d = Math.hypot(
-                controls.target.x - hub.coordinates.x,
-                controls.target.z - hub.coordinates.z,
-              );
-              if (d < bestDist) {
-                bestDist = d;
-                bestHubId = hub.id;
+            if (!curHubId && camDist < 26) {
+              let bestHubId: string | null = null;
+              let bestDist = 11;
+              for (const hub of hubEntities) {
+                const d = Math.hypot(
+                  controls.target.x - hub.coordinates.x,
+                  controls.target.z - hub.coordinates.z,
+                );
+                if (d < bestDist) {
+                  bestDist = d;
+                  bestHubId = hub.id;
+                }
+              }
+              if (bestHubId) {
+                onAutoDiveHubRef.current(bestHubId);
+              }
+            } else if (curHubId) {
+              const activeHubEntity = entityMap.get(curHubId);
+              const hubDrift = activeHubEntity
+                ? Math.hypot(
+                    controls.target.x - activeHubEntity.coordinates.x,
+                    controls.target.z - activeHubEntity.coordinates.z,
+                  )
+                : 999;
+              if (camDist > 36 || hubDrift > 20) {
+                onAutoDiveHubRef.current(null);
               }
             }
-            if (bestHubId) {
-              onAutoDiveHubRef.current(bestHubId);
-            }
-          } else if (curHubId) {
-            const activeHubEntity = entityMap.get(curHubId);
-            const hubDrift = activeHubEntity
-              ? Math.hypot(
-                  controls.target.x - activeHubEntity.coordinates.x,
-                  controls.target.z - activeHubEntity.coordinates.z,
-                )
-              : 999;
-            if (camDist > 36 || hubDrift > 20) {
-              onAutoDiveHubRef.current(null);
-            }
-          }
-        }
-
-        // Smooth satellite bloom animation for nested hub worlds
-        const { activeHubId: curHubId, visibleEntityIds: vis } = stateRef.current;
-        const bloomLambda = isSoftwareGl ? 14 : 8.5;
-        for (const nh of nestedHandles) {
-          const shouldBloom =
-            curHubId !== null && nh.parentHubId === curHubId && vis.has(nh.entityId);
-          const target = shouldBloom ? 1 : 0;
-          if (Math.abs(nh.bloomScale - target) > 0.008) {
-            nh.bloomScale = THREE.MathUtils.damp(nh.bloomScale, target, bloomLambda, dt);
-            needsMoreFrames = true;
-          } else {
-            nh.bloomScale = target;
           }
 
-          const isShown = nh.bloomScale > 0.02;
-          nh.root.visible = isShown;
-          nh.hitProxy.visible = shouldBloom && nh.bloomScale > 0.4;
-          if (isShown) {
-            nh.root.scale.setScalar(Math.max(0.001, nh.bloomScale));
-          }
-          if (nh.tetherMesh) {
-            nh.tetherMesh.visible = isShown;
-            (nh.tetherMesh.material as THREE.MeshBasicMaterial).opacity = nh.bloomScale * 0.58;
+          // Smooth satellite bloom animation for nested hub worlds
+          const { activeHubId: curHubId, visibleEntityIds: vis } = stateRef.current;
+          const bloomLambda = isSoftwareGl ? 14 : 8.5;
+          for (const nh of nestedHandles) {
+            const shouldBloom =
+              curHubId !== null && nh.parentHubId === curHubId && vis.has(nh.entityId);
+            const target = shouldBloom ? 1 : 0;
+            if (Math.abs(nh.bloomScale - target) > 0.008) {
+              nh.bloomScale = THREE.MathUtils.damp(nh.bloomScale, target, bloomLambda, dt);
+              needsMoreFrames = true;
+            } else {
+              nh.bloomScale = target;
+            }
+
+            const isShown = nh.bloomScale > 0.02;
+            nh.root.visible = isShown;
+            nh.hitProxy.visible = shouldBloom && nh.bloomScale > 0.4;
+            if (isShown) {
+              nh.root.scale.setScalar(Math.max(0.001, nh.bloomScale));
+            }
+            if (nh.tetherMesh) {
+              nh.tetherMesh.visible = isShown;
+              (nh.tetherMesh.material as THREE.MeshBasicMaterial).opacity = nh.bloomScale * 0.58;
+            }
           }
         }
 
         // Continuous downstream river current & shimmering sea flow animation
-        const flowStep = isSoftwareGl ? Math.max(dt, 0.07) : dt;
         textures.riverFlowColor.offset.y = (textures.riverFlowColor.offset.y - flowStep * 0.46) % 1;
         textures.riverFlowBump.offset.y = (textures.riverFlowBump.offset.y - flowStep * 0.68) % 1;
         textures.waterColor.offset.x = (textures.waterColor.offset.x + flowStep * 0.022) % 1;
@@ -774,7 +1320,7 @@ export function ShanHaiScene({
         // Subtle rotation of celestial beacons & lightweight life animation on sculpted figures
         animTime += flowStep;
         for (const m of monuments) {
-          if (!m.root.visible) continue;
+          if (!m.root.visible || !m.modelGroup.visible) continue;
           m.beaconMesh.rotation.y += flowStep * 0.7;
           const parts = m.animatedParts;
           for (let i = 0; i < parts.length; i++) {
@@ -817,10 +1363,64 @@ export function ShanHaiScene({
     }
 
     const flyTo = (preset: CameraViewPreset) => {
+      if (stateRef.current.viewMode === 'explorer') return;
       activeFlight = {
         targetPos: new THREE.Vector3(...preset.position),
         targetLook: new THREE.Vector3(...preset.target),
       };
+      lastTickMs = performance.now();
+      requestRender();
+    };
+
+    const setViewMode = (nextMode: AtlasViewMode) => {
+      pressedKeys.clear();
+      isExplorerLooking = false;
+      if (nextMode === 'explorer') {
+        activeFlight = null;
+        controls.enabled = false;
+        explorerCamInitialized = false;
+        lastDiscreteKey = '';
+        explorerAudio.unlock();
+        // Immediately set crystal/model states for every monument so frame 1 shows crystals cleanly
+        for (const m of monuments) {
+          const d = Math.hypot(
+            m.worldPos.x - explorerSim.x,
+            m.worldPos.z - explorerSim.z,
+          );
+          m.morphProgress = computeCrystalRevealTarget(d);
+          applyMonumentMorphVisual(m, m.morphProgress, animTime);
+        }
+        travelerRig.root.visible = true;
+      } else {
+        travelerRig.root.visible = false;
+        edgeBarrierMesh.visible = false;
+        footprintTrail.clear();
+        controls.enabled = true;
+        applyAtmosphereToScene(atlasDayAtmosphere, 0, animTime, false);
+        explorerAudio.update({
+          active: false,
+          muted: true,
+          seaGain: 0,
+          riverGain: 0,
+          dayFactor: 1,
+          nightFactor: 0,
+          onLand: true,
+          elevation: 2,
+          dtSec: 0,
+        });
+        // Restore every monument to full Atlas 3D sculpture immediately
+        for (const m of monuments) {
+          m.morphProgress = 1;
+          m.modelGroup.visible = true;
+          m.modelGroup.scale.setScalar(1);
+          m.beaconMesh.visible = true;
+          m.crystalGroup.visible = false;
+        }
+        camera.position.set(...WORLD_OVERVIEW_CAMERA.position);
+        controls.target.set(...WORLD_OVERVIEW_CAMERA.target);
+        controls.update();
+        syncEntityVisuals();
+      }
       lastTickMs = performance.now();
       requestRender();
     };
@@ -849,9 +1449,29 @@ export function ShanHaiScene({
 
     const onPointerDown = (ev: PointerEvent) => {
       pointerDownPos = { x: ev.clientX, y: ev.clientY };
+      if (stateRef.current.viewMode === 'explorer') {
+        explorerAudio.unlock();
+        isExplorerLooking = true;
+        lastLookPointer = { x: ev.clientX, y: ev.clientY };
+        renderer.domElement.style.cursor = 'grabbing';
+      }
     };
 
     const onPointerMove = (ev: PointerEvent) => {
+      if (stateRef.current.viewMode === 'explorer' && isExplorerLooking) {
+        const dx = ev.clientX - lastLookPointer.x;
+        const dy = ev.clientY - lastLookPointer.y;
+        lastLookPointer = { x: ev.clientX, y: ev.clientY };
+        explorerCamYaw -= dx * 0.0065;
+        explorerCamPitch = THREE.MathUtils.clamp(
+          explorerCamPitch + dy * 0.0048,
+          MIN_EXPLORER_PITCH,
+          MAX_EXPLORER_PITCH,
+        );
+        requestRender();
+        return;
+      }
+
       const now = performance.now();
       if (now - lastHoverCheck < 55) return;
       lastHoverCheck = now;
@@ -864,8 +1484,12 @@ export function ShanHaiScene({
     };
 
     const onPointerUp = (ev: PointerEvent) => {
+      isExplorerLooking = false;
       const moveDist = Math.hypot(ev.clientX - pointerDownPos.x, ev.clientY - pointerDownPos.y);
-      if (moveDist > 6) return;
+      if (moveDist > 6) {
+        renderer.domElement.style.cursor = 'grab';
+        return;
+      }
 
       updatePointerNdc(ev);
       raycaster.setFromCamera(pointerNdc, camera);
@@ -879,9 +1503,16 @@ export function ShanHaiScene({
       }
     };
 
+    const onWheel = (ev: WheelEvent) => {
+      if (stateRef.current.viewMode !== 'explorer') return;
+      explorerCamDist = THREE.MathUtils.clamp(explorerCamDist + ev.deltaY * 0.006, 5.4, 16.0);
+      requestRender();
+    };
+
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
     renderer.domElement.addEventListener('pointermove', onPointerMove);
     renderer.domElement.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('wheel', onWheel, { passive: true });
 
     // WebGL context loss / recovery handlers
     const onContextLost = (ev: Event) => {
@@ -895,7 +1526,7 @@ export function ShanHaiScene({
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
-    // Keyboard pan listeners on window
+    // Keyboard movement & explorer inspect listeners on window
     const isTypingTarget = (target: EventTarget | null) => {
       if (!(target instanceof HTMLElement)) return false;
       const tag = target.tagName;
@@ -904,16 +1535,58 @@ export function ShanHaiScene({
 
     const onKeyDown = (ev: KeyboardEvent) => {
       if (isTypingTarget(ev.target)) return;
+      if (stateRef.current.viewMode === 'explorer') {
+        explorerAudio.unlock();
+      }
+      if (
+        ev.code === 'KeyE' &&
+        !ev.repeat &&
+        stateRef.current.viewMode === 'explorer' &&
+        !stateRef.current.paused
+      ) {
+        const inspectId = explorerStateRef.current.inspectEntityId;
+        if (inspectId) {
+          onSelectRef.current(inspectId);
+        }
+        return;
+      }
+      if (
+        ev.code === 'KeyC' &&
+        !ev.repeat &&
+        stateRef.current.viewMode === 'explorer' &&
+        !stateRef.current.paused
+      ) {
+        explorerCamPitch = DEFAULT_EXPLORER_PITCH;
+        requestRender();
+        return;
+      }
       if (
         ev.code === 'KeyW' ||
         ev.code === 'KeyA' ||
         ev.code === 'KeyS' ||
         ev.code === 'KeyD' ||
+        ev.code === 'KeyR' ||
+        ev.code === 'KeyF' ||
+        ev.code === 'PageUp' ||
+        ev.code === 'PageDown' ||
         ev.code === 'ArrowUp' ||
         ev.code === 'ArrowDown' ||
         ev.code === 'ArrowLeft' ||
-        ev.code === 'ArrowRight'
+        ev.code === 'ArrowRight' ||
+        ev.code === 'ShiftLeft' ||
+        ev.code === 'ShiftRight'
       ) {
+        if (
+          stateRef.current.viewMode === 'explorer' &&
+          (ev.code === 'ArrowUp' ||
+            ev.code === 'ArrowDown' ||
+            ev.code === 'ArrowLeft' ||
+            ev.code === 'ArrowRight' ||
+            ev.code === 'PageUp' ||
+            ev.code === 'PageDown')
+        ) {
+          ev.preventDefault();
+        }
         pressedKeys.add(ev.code);
         requestRender();
       }
@@ -921,8 +1594,13 @@ export function ShanHaiScene({
     const onKeyUp = (ev: KeyboardEvent) => {
       pressedKeys.delete(ev.code);
     };
+    const onWindowBlur = () => {
+      pressedKeys.clear();
+      isExplorerLooking = false;
+    };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onWindowBlur);
 
     const onResize = () => {
       const nextW = container.clientWidth || window.innerWidth;
@@ -935,7 +1613,10 @@ export function ShanHaiScene({
     window.addEventListener('resize', onResize);
 
     const onVisibilityChange = () => {
-      if (!document.hidden) {
+      if (document.hidden) {
+        pressedKeys.clear();
+        isExplorerLooking = false;
+      } else {
         lastTickMs = performance.now();
         requestRender();
       }
@@ -946,7 +1627,7 @@ export function ShanHaiScene({
       renderer.compile(scene, camera);
     }
 
-    sceneApiRef.current = { syncEntityVisuals, flyTo, requestRender };
+    sceneApiRef.current = { syncEntityVisuals, flyTo, setViewMode, requestRender };
     syncEntityVisuals();
     setSceneReady(true);
 
@@ -960,6 +1641,7 @@ export function ShanHaiScene({
       window.removeEventListener('resize', onResize);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onWindowBlur);
       controls.removeEventListener('start', onControlsStart);
       controls.removeEventListener('change', onControlsChange);
       controls.dispose();
@@ -967,9 +1649,16 @@ export function ShanHaiScene({
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
+      renderer.domElement.removeEventListener('wheel', onWheel);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
 
+      travelerRig.dispose();
+      skyAtmosphere.dispose();
+      footprintTrail.dispose();
+      explorerAudio.dispose();
+      edgeBarrierGeo.dispose();
+      edgeBarrierMat.dispose();
       terrainGeo.dispose();
       terrainMat.dispose();
       seaGeo.dispose();
@@ -986,6 +1675,7 @@ export function ShanHaiScene({
       envTarget.dispose();
 
       const disposedGeos = new Set<THREE.BufferGeometry>();
+      const disposedMats = new Set<THREE.Material>();
       for (const m of monuments) {
         m.root.traverse((obj) => {
           if (obj instanceof THREE.Mesh) {
@@ -997,9 +1687,14 @@ export function ShanHaiScene({
               obj === m.ringMesh ||
               obj === m.beaconMesh ||
               obj === m.hubHaloMesh ||
-              obj === m.riverMesh
+              obj === m.riverMesh ||
+              obj.userData.ownedMat
             ) {
-              (obj.material as THREE.Material).dispose();
+              const mat = obj.material as THREE.Material;
+              if (!disposedMats.has(mat)) {
+                disposedMats.add(mat);
+                mat.dispose();
+              }
             }
           }
         });
@@ -1014,12 +1709,17 @@ export function ShanHaiScene({
 
       renderer.dispose();
     };
-  }, [entities, hubChildrenMap]);
+  }, [entities, hubChildrenMap, explorerStateRef]);
 
   // Synchronize entity filter / discovery / favorite / selection / hub dive / pause visuals
   useEffect(() => {
     sceneApiRef.current?.syncEntityVisuals();
   }, [visibleEntityIds, discoveredIds, favoriteIds, selectedEntityId, activeHubId, showLabels, paused]);
+
+  // Switch cleanly between bird's-eye Atlas Mode and 3rd-person Explorer Mode
+  useEffect(() => {
+    sceneApiRef.current?.setViewMode(viewMode);
+  }, [viewMode]);
 
   // Trigger smooth camera flight when cameraCommand changes
   useEffect(() => {
@@ -1032,6 +1732,7 @@ export function ShanHaiScene({
       className="fixed inset-0 z-0 overflow-hidden bg-[#E6DEC8]"
       data-testid="shanhai-3d-viewport"
       data-scene-ready={sceneReady ? 'true' : 'false'}
+      data-view-mode={viewMode}
       data-selected-entity={selectedEntityId ?? ''}
       data-active-hub={activeHubId ?? ''}
       data-discovered-count={String(discoveredIds.size)}

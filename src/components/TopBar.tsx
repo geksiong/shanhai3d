@@ -1,30 +1,36 @@
-import type { DrawerTab } from '../types/atlas';
+import type { AtlasViewMode, DrawerTab } from '../types/atlas';
 
 interface TopBarProps {
   activeDrawer: DrawerTab | null;
+  viewMode: AtlasViewMode;
   favoriteCount: number;
   discoveredCount: number;
   totalCount: number;
   onSelectAtlas: () => void;
+  onSelectExplorer: () => void;
   onOpenDrawer: (tab: DrawerTab) => void;
   onExploreNext: () => void;
 }
 
 /**
  * Strict 3-zone Top Bar Contract:
- * [Single-line Brand Wordmark] — [4 clean single-line nav links] — [1 primary CTA]
+ * [Single-line Brand Wordmark] — [Clean single-line nav links] — [1 primary CTA]
  * Solid archival silk surface (no backdrop-blur over WebGL).
  */
 export function TopBar({
   activeDrawer,
+  viewMode,
   favoriteCount,
   discoveredCount,
   totalCount,
   onSelectAtlas,
+  onSelectExplorer,
   onOpenDrawer,
   onExploreNext,
 }: TopBarProps) {
   const allDiscovered = discoveredCount >= totalCount && totalCount > 0;
+  const isExplorerActive = activeDrawer === null && viewMode === 'explorer';
+  const isAtlasActive = activeDrawer === null && viewMode === 'atlas';
 
   return (
     <header className="fixed top-0 right-0 left-0 z-30 border-b border-[#D8CEBC] bg-[#F7F3EA]/96">
@@ -46,15 +52,35 @@ export function TopBar({
         >
           <button
             type="button"
-            onClick={onSelectAtlas}
-            aria-current={activeDrawer === null ? 'page' : undefined}
-            className={`whitespace-nowrap shrink-0 border-b-2 py-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22] ${
-              activeDrawer === null
+            onClick={(e) => {
+              e.currentTarget.blur();
+              onSelectAtlas();
+            }}
+            aria-current={isAtlasActive ? 'page' : undefined}
+            className={`whitespace-nowrap shrink-0 border-b-2 py-4 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#A62B22] ${
+              isAtlasActive
                 ? 'border-[#A62B22] text-[#1A1815]'
                 : 'border-transparent hover:border-[#C5B8A0] hover:text-[#1A1815]'
             }`}
           >
             Atlas
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              onSelectExplorer();
+            }}
+            aria-current={isExplorerActive ? 'page' : undefined}
+            data-testid="nav-explorer-mode"
+            className={`whitespace-nowrap shrink-0 border-b-2 py-4 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#A62B22] ${
+              isExplorerActive
+                ? 'border-[#A62B22] text-[#1A1815]'
+                : 'border-transparent hover:border-[#C5B8A0] hover:text-[#1A1815]'
+            }`}
+          >
+            Explorer
           </button>
 
           <button
@@ -102,13 +128,23 @@ export function TopBar({
 
         {/* Zone 3: Single primary action CTA */}
         <div className="flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={allDiscovered ? () => onOpenDrawer('progress') : onExploreNext}
-            className="rounded-md bg-[#A62B22] px-3 py-2 text-xs font-medium text-[#FBF8F1] whitespace-nowrap shrink-0 transition-colors hover:bg-[#88211A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22] sm:px-4"
-          >
-            {allDiscovered ? 'View Progress' : 'Next Uncharted'}
-          </button>
+          {viewMode === 'explorer' ? (
+            <button
+              type="button"
+              onClick={onSelectAtlas}
+              className="rounded-md border border-[#1A1815] bg-[#1A1815] px-3 py-2 text-xs font-medium text-[#FBF8F1] whitespace-nowrap shrink-0 transition-colors hover:bg-[#35302A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22] sm:px-4"
+            >
+              Exit Explorer
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={allDiscovered ? () => onOpenDrawer('progress') : onExploreNext}
+              className="rounded-md bg-[#A62B22] px-3 py-2 text-xs font-medium text-[#FBF8F1] whitespace-nowrap shrink-0 transition-colors hover:bg-[#88211A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22] sm:px-4"
+            >
+              {allDiscovered ? 'View Progress' : 'Next Uncharted'}
+            </button>
+          )}
         </div>
       </div>
     </header>

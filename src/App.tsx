@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ENTITY_BY_ID,
   HUB_CHILDREN_MAP,
@@ -11,10 +11,13 @@ import {
 } from './data/expansionRegistry';
 import type {
   AtlasFilterState,
+  AtlasViewMode,
   CameraViewPreset,
   DrawerTab,
   EntityCategory,
   ExpansionPackId,
+  ExplorerDayPeriod,
+  ExplorerHudSnapshot,
   PersistedProgress,
   RealmId,
   ShanHaiEntity,
@@ -36,12 +39,14 @@ import {
   getRealmCameraPreset,
   WORLD_OVERVIEW_CAMERA,
 } from './world/terrainMath';
+import { EXPLORER_SPAWN } from './world/explorerMath';
 import { ShanHaiScene } from './components/ShanHaiScene';
 import { TopBar } from './components/TopBar';
 import { ControlDock } from './components/ControlDock';
 import { DiveBreadcrumbBar } from './components/DiveBreadcrumbBar';
 import { AtlasDrawer } from './components/AtlasDrawer';
 import { LoreModal } from './components/LoreModal';
+import { ExplorerHud } from './components/ExplorerHud';
 
 const VALID_ENTITY_IDS = new Set(SHAN_HAI_ENTITIES.map((e) => e.id));
 
@@ -53,9 +58,44 @@ export default function App() {
   const [mapCategory, setMapCategory] = useState<EntityCategory | 'all'>('all');
   const [showLabels, setShowLabels] = useState(true);
   const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [viewMode, setViewMode] = useState<AtlasViewMode>('atlas');
+
+  const [audioMuted, setAudioMuted] = useState(false);
+
+  const explorerStateRef = useRef<ExplorerHudSnapshot>({
+    x: EXPLORER_SPAWN.x,
+    z: EXPLORER_SPAWN.z,
+    yaw: EXPLORER_SPAWN.yaw,
+    cameraYaw: EXPLORER_SPAWN.yaw + Math.PI,
+    vehicle: 'foot',
+    hitWorldEdge: false,
+    nearestEntityId: null,
+    nearestDistance: Infinity,
+    nearestReveal: 0,
+    inspectEntityId: null,
+    dayPeriod: 'day',
+    clockLabel: '09:07',
+  });
+
+  const [explorerHud, setExplorerHud] = useState<{
+    vehicle: 'foot' | 'boat';
+    hitWorldEdge: boolean;
+    nearestEntityId: string | null;
+    inspectEntityId: string | null;
+    dayPeriod: ExplorerDayPeriod;
+    clockLabel: string;
+  }>({
+    vehicle: 'foot',
+    hitWorldEdge: false,
+    nearestEntityId: null,
+    inspectEntityId: null,
+    dayPeriod: 'day',
+    clockLabel: '09:07',
+  });
 
   const [activeDrawer, setActiveDrawer] = useState<DrawerTab | null>(null);
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
+  const [quickInspectEntityId, setQuickInspectEntityId] = useState<string | null>(null);
   const [activeHubId, setActiveHubId] = useState<string | null>(null);
   const [isLoreOpen, setIsLoreOpen] = useState(false);
 
@@ -147,6 +187,8 @@ export default function App() {
       if (e.key === 'Escape') {
         if (isLoreOpen) {
           setIsLoreOpen(false);
+        } else if (quickInspectEntityId !== null) {
+          setQuickInspectEntityId(null);
         } else if (activeDrawer !== null) {
           setActiveDrawer(null);
         } else if (activeHubId !== null) {
@@ -162,9 +204,47 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isLoreOpen, activeDrawer, activeHubId, handleExitDive]);
+  }, [isLoreOpen, quickInspectEntityId, activeDrawer, activeHubId, handleExitDive]);
 
-  const handleSelectEntity = useCallback(
+  const handleDiscoverEntity = useCallback((entityId: string) => {
+    setProgress((prev) => markEntityDiscovered(prev, entityId));
+  }, []);
+
+  const handleExplorerDiscreteChange = useCallback((snapshot: ExplorerHudSnapshot) => {
+    setExplorerHud({
+      vehicle: snapshot.vehicle,
+      hitWorldEdge: snapshot.hitWorldEdge,
+      nearestEntityId: snapshot.nearestEntityId,
+      inspectEntityId: snapshot.inspectEntityId,
+      dayPeriod: snapshot.dayPeriod,
+      clockLabel: snapshot.clockLabel,
+    });
+  }, []);
+
+  const handleEnterExplorer = useCallback(() => {
+    setActiveDrawer(null);
+    setIsLoreOpen(false);
+    setQuickInspectEntityId(null);
+    setActiveHubId(null);
+    setViewMode('explorer');
+  }, []);
+
+  const handleReturnAtlas = useCallback(() => {
+    setActiveDrawer(null);
+    setQuickInspectEntityId(null);
+    setViewMode('atlas');
+  }, []);
+
+  const handleExplorerQuickInspect = useCallback((entityId: string) => {
+    const entity = ENTITY_BY_ID[entityId];
+    if (!entity) return;
+    setProgress((prev) => markEntityDiscovered(prev, entity.id));
+    setSelectedEntityId(entity.id);
+    setActiveRealm(entity.realm);
+    setQuickInspectEntityId(entity.id);
+  }, []);
+
+  const handleOpenFullCard = useCallback(
     (entityId: string) => {
       const entity = ENTITY_BY_ID[entityId];
       if (!entity) return;
@@ -173,26 +253,41 @@ export default function App() {
       setSelectedEntityId(entity.id);
       setActiveRealm(entity.realm);
 
-      if (entity.placementMode === 'nested' && entity.parentHubId) {
-        setActiveHubId(entity.parentHubId);
-        if (mapCategory !== 'all' && entity.category !== mapCategory) {
-          setMapCategory('all');
+      if (viewMode === 'atlas') {
+        if (entity.placementMode === 'nested' && entity.parentHubId) {
+          setActiveHubId(entity.parentHubId);
+          if (mapCategory !== 'all' && entity.category !== mapCategory) {
+            setMapCategory('all');
+          }
+        } else if ((HUB_CHILDREN_MAP[entity.id]?.length ?? 0) > 0) {
+          // Keep hub active if already diving into it, otherwise wait for Dive or Zoom
+          setActiveHubId((prev) => (prev === entity.id ? prev : null));
+        } else {
+          setActiveHubId(null);
         }
-      } else if ((HUB_CHILDREN_MAP[entity.id]?.length ?? 0) > 0) {
-        // Keep hub active if already diving into it, otherwise wait for Dive or Zoom
-        setActiveHubId((prev) => (prev === entity.id ? prev : null));
-      } else {
-        setActiveHubId(null);
+        issueCameraFlight(getEntityCameraPreset(entity));
       }
 
       setIsLoreOpen(true);
-      issueCameraFlight(getEntityCameraPreset(entity));
     },
-    [issueCameraFlight, mapCategory],
+    [issueCameraFlight, mapCategory, viewMode],
+  );
+
+  const handleSelectEntity = useCallback(
+    (entityId: string) => {
+      if (viewMode === 'explorer') {
+        handleExplorerQuickInspect(entityId);
+        return;
+      }
+      handleOpenFullCard(entityId);
+    },
+    [viewMode, handleExplorerQuickInspect, handleOpenFullCard],
   );
 
   const handleDiveHub = useCallback(
     (hub: ShanHaiEntity) => {
+      setViewMode('atlas');
+      setQuickInspectEntityId(null);
       setIsLoreOpen(false);
       setActiveDrawer(null);
       setSelectedEntityId(hub.id);
@@ -262,6 +357,8 @@ export default function App() {
 
   const handleFocusOnMap = useCallback(
     (entity: ShanHaiEntity) => {
+      setViewMode('atlas');
+      setQuickInspectEntityId(null);
       setIsLoreOpen(false);
       setActiveDrawer(null);
       setSelectedEntityId(entity.id);
@@ -310,6 +407,16 @@ export default function App() {
   const selectedParentHub =
     selectedEntity?.parentHubId ? ENTITY_BY_ID[selectedEntity.parentHubId] ?? null : null;
 
+  const explorerNearestEntity = explorerHud.nearestEntityId
+    ? ENTITY_BY_ID[explorerHud.nearestEntityId] ?? null
+    : null;
+  const explorerInspectEntity = explorerHud.inspectEntityId
+    ? ENTITY_BY_ID[explorerHud.inspectEntityId] ?? null
+    : null;
+  const explorerQuickInspectEntity = quickInspectEntityId
+    ? ENTITY_BY_ID[quickInspectEntityId] ?? null
+    : null;
+
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#E6DEC8]">
       {/* Full-Viewport 3D Shan Hai Jing Relief World Map */}
@@ -324,25 +431,32 @@ export default function App() {
           hubChildrenMap={HUB_CHILDREN_MAP}
           cameraCommand={cameraCommand}
           showLabels={showLabels}
+          viewMode={viewMode}
+          explorerStateRef={explorerStateRef}
+          audioMuted={audioMuted}
           paused={isLoreOpen && Boolean(selectedEntity)}
           onSelectEntity={handleSelectEntity}
           onAutoDiveHub={handleAutoDiveHub}
+          onDiscoverEntity={handleDiscoverEntity}
+          onExplorerDiscreteChange={handleExplorerDiscreteChange}
         />
       </main>
 
       {/* Top Navigation Bar (Strict 3-Zone Contract) */}
       <TopBar
         activeDrawer={activeDrawer}
+        viewMode={viewMode}
         favoriteCount={progressSummary.favoriteCount}
         discoveredCount={progressSummary.discoveredCount}
         totalCount={progressSummary.totalCount}
-        onSelectAtlas={() => setActiveDrawer(null)}
+        onSelectAtlas={handleReturnAtlas}
+        onSelectExplorer={handleEnterExplorer}
         onOpenDrawer={(tab) => setActiveDrawer((prev) => (prev === tab ? null : tab))}
         onExploreNext={handleExploreNext}
       />
 
-      {/* Contextual Nested Hub Dive Breadcrumb Bar */}
-      {activeHubEntity && (
+      {/* Contextual Nested Hub Dive Breadcrumb Bar (Atlas Mode only) */}
+      {viewMode === 'atlas' && activeHubEntity && (
         <DiveBreadcrumbBar
           activeHub={activeHubEntity}
           nestedCount={activeHubChildren.length}
@@ -352,21 +466,45 @@ export default function App() {
         />
       )}
 
-      {/* Collapsible Bottom Control Dock (Zero Center Occlusion) */}
-      <ControlDock
-        activeRealm={activeRealm}
-        activeCategory={mapCategory}
-        showLabels={showLabels}
-        isCollapsed={dockCollapsed}
-        discoveredCount={progressSummary.discoveredCount}
-        totalCount={progressSummary.totalCount}
-        onSelectRealm={handleSelectRealm}
-        onSelectCategory={setMapCategory}
-        onToggleLabels={() => setShowLabels((prev) => !prev)}
-        onResetCamera={handleResetCamera}
-        onToggleCollapse={() => setDockCollapsed((prev) => !prev)}
-        onOpenProgress={() => setActiveDrawer('progress')}
-      />
+      {/* Collapsible Bottom Control Dock (Atlas Mode) */}
+      {viewMode === 'atlas' && (
+        <ControlDock
+          activeRealm={activeRealm}
+          activeCategory={mapCategory}
+          showLabels={showLabels}
+          isCollapsed={dockCollapsed}
+          discoveredCount={progressSummary.discoveredCount}
+          totalCount={progressSummary.totalCount}
+          onSelectRealm={handleSelectRealm}
+          onSelectCategory={setMapCategory}
+          onToggleLabels={() => setShowLabels((prev) => !prev)}
+          onResetCamera={handleResetCamera}
+          onToggleCollapse={() => setDockCollapsed((prev) => !prev)}
+          onOpenProgress={() => setActiveDrawer('progress')}
+        />
+      )}
+
+      {/* Immersive 3rd-Person Explorer Mode HUD & Archival Minimap */}
+      {viewMode === 'explorer' && (
+        <ExplorerHud
+          entities={SHAN_HAI_ENTITIES}
+          discoveredIds={discoveredSet}
+          explorerStateRef={explorerStateRef}
+          nearestEntity={explorerNearestEntity}
+          inspectEntity={explorerInspectEntity}
+          quickInspectEntity={explorerQuickInspectEntity}
+          vehicle={explorerHud.vehicle}
+          hitWorldEdge={explorerHud.hitWorldEdge}
+          dayPeriod={explorerHud.dayPeriod}
+          clockLabel={explorerHud.clockLabel}
+          audioMuted={audioMuted}
+          onToggleAudio={() => setAudioMuted((prev) => !prev)}
+          onInspectEntity={handleExplorerQuickInspect}
+          onOpenFullCard={handleOpenFullCard}
+          onCloseQuickInspect={() => setQuickInspectEntityId(null)}
+          onExitExplorer={handleReturnAtlas}
+        />
+      )}
 
       {/* On-Demand Slide-Over Archive Drawer (Index / Personal Library / Progress) */}
       {activeDrawer !== null && (
@@ -386,7 +524,7 @@ export default function App() {
           }
           onSelectEntity={(id) => {
             setActiveDrawer(null);
-            handleSelectEntity(id);
+            handleOpenFullCard(id);
           }}
           onToggleFavorite={handleToggleFavorite}
           onFlyToRealm={handleFlyToRealmFromProgress}

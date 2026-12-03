@@ -31,16 +31,71 @@ export interface MonumentHandle {
   placementMode: PlacementMode;
   parentHubId?: string;
   root: THREE.Group;
+  modelGroup: THREE.Group;
+  crystalGroup: THREE.Group;
   ringMesh: THREE.Mesh;
   beaconMesh: THREE.Mesh;
   hitProxy: THREE.Mesh;
   baseY: number;
+  worldPos: THREE.Vector3;
   labelAnchor: THREE.Vector3;
   hubHaloMesh?: THREE.Mesh;
   riverMesh?: THREE.Mesh;
   tetherMesh?: THREE.Mesh;
   bloomScale: number;
+  morphProgress: number;
   animatedParts: THREE.Object3D[];
+}
+
+/**
+ * Builds a luminous faceted floating crystal cluster used in Explorer Mode when a landmark
+ * is viewed from afar before transforming into its full 3D sculpture on approach.
+ */
+function buildFloatingCrystal(
+  accentHex: string,
+  mats: MonumentMaterialLibrary,
+  scale = 1,
+): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'explorer-floating-crystal';
+
+  const crystalMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(accentHex),
+    emissive: new THREE.Color(accentHex),
+    emissiveIntensity: 0.58,
+    roughness: 0.14,
+    metalness: 0.32,
+  });
+
+  // Primary tall faceted crystal spire
+  const mainGeo = new THREE.OctahedronGeometry(0.52 * scale, 0);
+  mainGeo.scale(0.68, 1.58, 0.68);
+  const mainShard = new THREE.Mesh(mainGeo, crystalMat);
+  mainShard.userData.ownedMat = true;
+  group.add(mainShard);
+
+  // Delicate tilted gilded orbital ring framing the crystal
+  const orbitRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.66 * scale, 0.032 * scale, 6, 22),
+    mats.bronze,
+  );
+  orbitRing.rotation.x = Math.PI * 0.36;
+  orbitRing.rotation.y = Math.PI * 0.2;
+  group.add(orbitRing);
+
+  // Two smaller hovering companion crystal shards
+  const sideGeo = new THREE.OctahedronGeometry(0.18 * scale, 0);
+  sideGeo.scale(0.68, 1.45, 0.68);
+  const shardL = new THREE.Mesh(sideGeo, crystalMat);
+  shardL.position.set(-0.5 * scale, -0.18 * scale, 0.18 * scale);
+  shardL.rotation.z = 0.28;
+  const shardR = new THREE.Mesh(sideGeo, crystalMat);
+  shardR.position.set(0.48 * scale, 0.22 * scale, -0.16 * scale);
+  shardR.rotation.z = -0.24;
+  group.add(shardL, shardR);
+
+  group.visible = false;
+  return group;
 }
 
 function createCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -358,24 +413,28 @@ export function buildEntityMonument(
   const baseY = Math.max(0.15, getTerrainHeight(x, z));
   root.position.set(x, baseY, z);
 
+  const modelGroup = new THREE.Group();
+  modelGroup.name = `model-${entity.id}`;
+  root.add(modelGroup);
+
   // Grounded contact shadow disc
   const shadowDisc = new THREE.Mesh(new THREE.CircleGeometry(2.4, 24), mats.shadowMat);
   shadowDisc.rotation.x = -Math.PI / 2;
   shadowDisc.position.y = 0.04;
-  root.add(shadowDisc);
+  modelGroup.add(shadowDisc);
 
   // Carved octagonal stone pedestal embedded slightly into terrain slope so nothing floats
   const foundation = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.82, 0.96, 8), mats.stone);
   foundation.position.y = -0.16;
   foundation.castShadow = castShadow;
   foundation.receiveShadow = true;
-  root.add(foundation);
+  modelGroup.add(foundation);
 
   const plinthStep = new THREE.Mesh(new THREE.CylinderGeometry(1.26, 1.4, 0.14, 8), mats.darkSlate);
   plinthStep.position.y = 0.36;
   plinthStep.castShadow = castShadow;
   plinthStep.receiveShadow = true;
-  root.add(plinthStep);
+  modelGroup.add(plinthStep);
 
   // Status ring circling the plinth (updated dynamically for discovered / favorite / selected state)
   const ringMat = new THREE.MeshStandardMaterial({
@@ -386,7 +445,7 @@ export function buildEntityMonument(
   const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(1.66, 0.085, 10, 32), ringMat);
   ringMesh.rotation.x = Math.PI / 2;
   ringMesh.position.y = 0.34;
-  root.add(ringMesh);
+  modelGroup.add(ringMesh);
 
   // Expandable hub indicator: subtle outer bronze-gold compass halo
   let hubHaloMesh: THREE.Mesh | undefined;
@@ -401,7 +460,7 @@ export function buildEntityMonument(
     hubHaloMesh = new THREE.Mesh(new THREE.TorusGeometry(2.26, 0.055, 8, 40), haloMat);
     hubHaloMesh.rotation.x = Math.PI / 2;
     hubHaloMesh.position.y = 0.22;
-    root.add(hubHaloMesh);
+    modelGroup.add(hubHaloMesh);
   }
 
   // Build entity-specific realistic 3D sculpture matched to Shan Hai Jing text
@@ -433,7 +492,7 @@ export function buildEntityMonument(
   } else if (entity.category === 'creature') {
     sculpture.rotation.y = 0.36;
   }
-  root.add(sculpture);
+  modelGroup.add(sculpture);
 
   // Top celestial finial orb floating cleanly above the sculpture's crown
   const beaconY = 0.42 + height * sculptureScale + 0.62;
@@ -446,7 +505,12 @@ export function buildEntityMonument(
   });
   const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), beaconMat);
   beaconMesh.position.y = beaconY;
-  root.add(beaconMesh);
+  modelGroup.add(beaconMesh);
+
+  // Floating crystal representation for Explorer Mode when viewed from afar
+  const crystalGroup = buildFloatingCrystal(entity.accentHex, mats, 1.0);
+  crystalGroup.position.y = 2.05;
+  root.add(crystalGroup);
 
   // Invisible generous raycast target cylinder for crisp click & hover picking
   const hitHeight = Math.max(4.6, beaconY + 0.8);
@@ -462,13 +526,17 @@ export function buildEntityMonument(
     entityId: entity.id,
     placementMode: 'world',
     root,
+    modelGroup,
+    crystalGroup,
     ringMesh,
     beaconMesh,
     hitProxy,
     baseY,
+    worldPos: new THREE.Vector3(x, baseY, z),
     labelAnchor: new THREE.Vector3(x, baseY + beaconY + 0.82, z),
     hubHaloMesh,
     bloomScale: 1,
+    morphProgress: 1,
     animatedParts,
   };
 }
@@ -639,9 +707,14 @@ export function buildRiverRibbon(
   const mz = entity.coordinates.z;
   const my = Math.max(0.24, getTerrainHeight(mx, mz) + 0.44);
 
+  // Local container centered at the waystone so morph scaling pivots cleanly around (mx, my, mz)
+  const modelGroup = new THREE.Group();
+  modelGroup.position.set(mx, my, mz);
+  root.add(modelGroup);
+
   const waystone = buildRiverWaystone(mats, false);
-  waystone.position.set(mx, my + 0.04, mz);
-  root.add(waystone);
+  waystone.position.set(0, 0.04, 0);
+  modelGroup.add(waystone);
 
   const ringMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(colorHex),
@@ -650,8 +723,8 @@ export function buildRiverRibbon(
   });
   const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.08, 8, 24), ringMat);
   ringMesh.rotation.x = Math.PI / 2;
-  ringMesh.position.set(mx, my + 0.06, mz);
-  root.add(ringMesh);
+  ringMesh.position.set(0, 0.06, 0);
+  modelGroup.add(ringMesh);
 
   const beaconMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(colorHex),
@@ -661,8 +734,12 @@ export function buildRiverRibbon(
     metalness: 0.75,
   });
   const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), beaconMat);
-  beaconMesh.position.set(mx, my + 1.56, mz);
-  root.add(beaconMesh);
+  beaconMesh.position.set(0, 1.56, 0);
+  modelGroup.add(beaconMesh);
+
+  const crystalGroup = buildFloatingCrystal(colorHex, mats, 0.92);
+  crystalGroup.position.set(mx, my + 1.85, mz);
+  root.add(crystalGroup);
 
   // Invisible generous tube raycast proxy spanning the visible river course
   const hitPoints = sampled.map((s) => new THREE.Vector3(s.x, s.y, s.z));
@@ -676,13 +753,17 @@ export function buildRiverRibbon(
     entityId: entity.id,
     placementMode: 'waterway',
     root,
+    modelGroup,
+    crystalGroup,
     ringMesh,
     beaconMesh,
     hitProxy,
     baseY: my,
+    worldPos: new THREE.Vector3(mx, my, mz),
     labelAnchor: new THREE.Vector3(mx, my + 2.15, mz),
     riverMesh,
     bloomScale: 1,
+    morphProgress: 1,
     animatedParts: [],
   };
 }
@@ -702,6 +783,10 @@ export function buildSeaMarker(
   const baseY = 0.16;
   root.position.set(x, baseY, z);
 
+  const modelGroup = new THREE.Group();
+  modelGroup.name = `model-sea-${entity.id}`;
+  root.add(modelGroup);
+
   // Outer carved bronze cartographic medallion ring
   const ringMat = new THREE.MeshStandardMaterial({
     color: 0xc59a45,
@@ -711,11 +796,11 @@ export function buildSeaMarker(
   const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.11, 10, 36), ringMat);
   ringMesh.rotation.x = Math.PI / 2;
   ringMesh.position.y = 0.08;
-  root.add(ringMesh);
+  modelGroup.add(ringMesh);
 
   // Bespoke 3D sea-realm sculpture (waves, whirlpool vortex, dunes, bubbling jade spring)
   const seaSculpture = buildSeaSculpture(entity, mats, castShadow);
-  root.add(seaSculpture);
+  modelGroup.add(seaSculpture);
 
   const animatedParts: THREE.Object3D[] = [];
   seaSculpture.traverse((obj) => {
@@ -739,7 +824,11 @@ export function buildSeaMarker(
   });
   const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), beaconMat);
   beaconMesh.position.y = 1.65;
-  root.add(beaconMesh);
+  modelGroup.add(beaconMesh);
+
+  const crystalGroup = buildFloatingCrystal(entity.accentHex, mats, 1.08);
+  crystalGroup.position.y = 2.05;
+  root.add(crystalGroup);
 
   // Generous clickable raycast disc/cylinder over open water
   const hitProxy = new THREE.Mesh(
@@ -754,12 +843,16 @@ export function buildSeaMarker(
     entityId: entity.id,
     placementMode: 'sea',
     root,
+    modelGroup,
+    crystalGroup,
     ringMesh,
     beaconMesh,
     hitProxy,
     baseY,
+    worldPos: new THREE.Vector3(x, baseY, z),
     labelAnchor: new THREE.Vector3(x, baseY + 2.35, z),
     bloomScale: 1,
+    morphProgress: 1,
     animatedParts,
   };
 }
@@ -781,17 +874,21 @@ export function buildNestedSatellite(
   const baseY = Math.max(0.15, getTerrainHeight(x, z));
   root.position.set(x, baseY, z);
 
+  const modelGroup = new THREE.Group();
+  modelGroup.name = `model-nested-${entity.id}`;
+  root.add(modelGroup);
+
   // Compact stone base plinth with carved dark-slate presentation cap
   const foundation = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.32, 0.8, 8), mats.stone);
   foundation.position.y = -0.14;
   foundation.castShadow = castShadow;
   foundation.receiveShadow = true;
-  root.add(foundation);
+  modelGroup.add(foundation);
 
   const nestedCap = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.02, 0.1, 8), mats.darkSlate);
   nestedCap.position.y = 0.25;
   nestedCap.receiveShadow = true;
-  root.add(nestedCap);
+  modelGroup.add(nestedCap);
 
   const ringMat = new THREE.MeshStandardMaterial({
     color: 0xc59a45,
@@ -801,7 +898,7 @@ export function buildNestedSatellite(
   const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.075, 8, 28), ringMat);
   ringMesh.rotation.x = Math.PI / 2;
   ringMesh.position.y = 0.24;
-  root.add(ringMesh);
+  modelGroup.add(ringMesh);
 
   // Bespoke 0.78x text-faithful nested sculpture
   const { sculpture, height, animatedParts } = buildEntitySculpture(entity, mats, castShadow);
@@ -813,7 +910,7 @@ export function buildNestedSatellite(
   } else if (entity.category === 'creature') {
     sculpture.rotation.y = 0.36;
   }
-  root.add(sculpture);
+  modelGroup.add(sculpture);
 
   const beaconY = 0.24 + height * nestedScale + 0.44;
   const beaconMat = new THREE.MeshStandardMaterial({
@@ -825,7 +922,11 @@ export function buildNestedSatellite(
   });
   const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), beaconMat);
   beaconMesh.position.y = beaconY;
-  root.add(beaconMesh);
+  modelGroup.add(beaconMesh);
+
+  const crystalGroup = buildFloatingCrystal(entity.accentHex, mats, 0.82);
+  crystalGroup.position.y = 1.65;
+  root.add(crystalGroup);
 
   const hitProxyHeight = Math.max(3.6, beaconY + 0.6);
   const hitProxy = new THREE.Mesh(
@@ -868,13 +969,17 @@ export function buildNestedSatellite(
     placementMode: 'nested',
     parentHubId: entity.parentHubId,
     root,
+    modelGroup,
+    crystalGroup,
     ringMesh,
     beaconMesh,
     hitProxy,
     baseY,
+    worldPos: new THREE.Vector3(x, baseY, z),
     labelAnchor: new THREE.Vector3(x, baseY + beaconY + 0.68, z),
     tetherMesh,
     bloomScale: 0,
+    morphProgress: 1,
     animatedParts,
   };
 }
