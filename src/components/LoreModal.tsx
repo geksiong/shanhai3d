@@ -13,7 +13,7 @@ import {
 import type { LoreReadingMode, ShanHaiEntity } from '../types/atlas';
 import { REALM_LOOKUP } from '../data/shanhaijing';
 import { PACK_LOOKUP } from '../data/expansionRegistry';
-import { ClassicalEmblemPlate } from './ClassicalEmblemPlate';
+import { EntityMediaCarousel } from './EntityMediaCarousel';
 
 interface LoreModalProps {
   entity: ShanHaiEntity;
@@ -55,13 +55,11 @@ export function LoreModal({
   onSelectEntity,
 }: LoreModalProps) {
   const [readingMode, setReadingMode] = useState<LoreReadingMode>('parallel');
-  const [imgFailed, setImgFailed] = useState(false);
   const [noteDraft, setNoteDraft] = useState(personalNote);
   const [noteSavedNotice, setNoteSavedNotice] = useState(false);
   const [showNoteEditor, setShowNoteEditor] = useState(personalNote.trim().length > 0);
 
   useEffect(() => {
-    setImgFailed(false);
     setNoteDraft(personalNote);
     setShowNoteEditor(personalNote.trim().length > 0);
     setNoteSavedNotice(false);
@@ -151,26 +149,7 @@ export function LoreModal({
           {/* Header split: Plate + Title & Primary Actions */}
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start">
             <div className="md:col-span-5">
-              {entity.illustrationPath && !imgFailed ? (
-                <figure>
-                  <div className="overflow-hidden border border-[#D8CEBC] bg-[#EAE2D0]">
-                    <img
-                      src={entity.illustrationPath}
-                      alt={`${entity.nameEn} (${entity.nameZh}) classical silk painting`}
-                      referrerPolicy="no-referrer"
-                      onError={() => setImgFailed(true)}
-                      className="aspect-[4/3] w-full object-cover"
-                    />
-                  </div>
-                  {entity.illustrationCaption && (
-                    <figcaption className="mt-2 font-display text-xs italic text-[#6A6154]">
-                      {entity.illustrationCaption}
-                    </figcaption>
-                  )}
-                </figure>
-              ) : (
-                <ClassicalEmblemPlate entity={entity} />
-              )}
+              <EntityMediaCarousel entity={entity} />
             </div>
 
             <div className="flex flex-col justify-between md:col-span-7">

@@ -34,6 +34,7 @@ interface ShanHaiSceneProps {
   hubChildrenMap: Readonly<Record<string, readonly ShanHaiEntity[]>>;
   cameraCommand: CameraCommand;
   showLabels: boolean;
+  paused?: boolean;
   onSelectEntity: (entityId: string) => void;
   onAutoDiveHub: (hubId: string | null) => void;
 }
@@ -69,6 +70,7 @@ export function ShanHaiScene({
   hubChildrenMap,
   cameraCommand,
   showLabels,
+  paused = false,
   onSelectEntity,
   onAutoDiveHub,
 }: ShanHaiSceneProps) {
@@ -91,6 +93,7 @@ export function ShanHaiScene({
     selectedEntityId,
     activeHubId,
     showLabels,
+    paused,
   });
   stateRef.current = {
     visibleEntityIds,
@@ -99,6 +102,7 @@ export function ShanHaiScene({
     selectedEntityId,
     activeHubId,
     showLabels,
+    paused,
   };
 
   const sceneApiRef = useRef<{
@@ -794,8 +798,8 @@ export function ShanHaiScene({
         renderer.render(scene, camera);
         updateProjectedLabels();
 
-        // Keep flowing water animating smoothly while the document is visible
-        const keepWaterFlowing = !document.hidden;
+        // Keep flowing water animating smoothly while the document is visible and no modal 3D viewer is open
+        const keepWaterFlowing = !document.hidden && !stateRef.current.paused;
 
         const done = () => {
           renderBusy = false;
@@ -1012,10 +1016,10 @@ export function ShanHaiScene({
     };
   }, [entities, hubChildrenMap]);
 
-  // Synchronize entity filter / discovery / favorite / selection / hub dive visuals
+  // Synchronize entity filter / discovery / favorite / selection / hub dive / pause visuals
   useEffect(() => {
     sceneApiRef.current?.syncEntityVisuals();
-  }, [visibleEntityIds, discoveredIds, favoriteIds, selectedEntityId, activeHubId, showLabels]);
+  }, [visibleEntityIds, discoveredIds, favoriteIds, selectedEntityId, activeHubId, showLabels, paused]);
 
   // Trigger smooth camera flight when cameraCommand changes
   useEffect(() => {

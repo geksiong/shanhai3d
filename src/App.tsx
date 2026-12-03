@@ -324,6 +324,7 @@ export default function App() {
           hubChildrenMap={HUB_CHILDREN_MAP}
           cameraCommand={cameraCommand}
           showLabels={showLabels}
+          paused={isLoreOpen && Boolean(selectedEntity)}
           onSelectEntity={handleSelectEntity}
           onAutoDiveHub={handleAutoDiveHub}
         />
