@@ -157,7 +157,7 @@ export function ShanHaiScene({
     controls.target.set(...WORLD_OVERVIEW_CAMERA.target);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.065;
-    controls.minDistance = 10;
+    controls.minDistance = 5.2;
     controls.maxDistance = 185;
     controls.maxPolarAngle = Math.PI * 0.455;
     controls.minPolarAngle = 0.24;
@@ -188,7 +188,7 @@ export function ShanHaiScene({
 
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
     const textures = createProceduralTextures(maxAnisotropy);
-    const monumentMaterials = createMonumentMaterials(textures.contactShadow);
+    const monumentMaterials = createMonumentMaterials(textures.contactShadow, maxAnisotropy);
 
     // 1. Sculpted 3D Blue-and-Green Relief Terrain Mesh (Inner Continent + Inland Seas + Beyond-Sea Islands)
     const terrainSize = 184;
@@ -339,7 +339,7 @@ export function ShanHaiScene({
       if (entity.placementMode === 'waterway') {
         handle = buildRiverRibbon(entity, monumentMaterials, textures);
       } else if (entity.placementMode === 'sea') {
-        handle = buildSeaMarker(entity, monumentMaterials);
+        handle = buildSeaMarker(entity, monumentMaterials, !isSoftwareGl);
       } else if (entity.placementMode === 'nested' && entity.parentHubId) {
         const parentHub = entityMap.get(entity.parentHubId);
         if (!parentHub) continue;
@@ -376,6 +376,7 @@ export function ShanHaiScene({
     let renderDirty = false;
     let disposed = false;
     let lastTickMs = performance.now();
+    let animTime = 0;
 
     const updateProjectedLabels = () => {
       const {
@@ -766,10 +767,27 @@ export function ShanHaiScene({
           viewportEl.dataset.waterFlowPhase = Math.abs(textures.riverFlowColor.offset.y).toFixed(3);
         }
 
-        // Subtle rotation of celestial beacons on every render pass
+        // Subtle rotation of celestial beacons & lightweight life animation on sculpted figures
+        animTime += flowStep;
         for (const m of monuments) {
-          if (m.root.visible) {
-            m.beaconMesh.rotation.y += flowStep * 0.7;
+          if (!m.root.visible) continue;
+          m.beaconMesh.rotation.y += flowStep * 0.7;
+          const parts = m.animatedParts;
+          for (let i = 0; i < parts.length; i++) {
+            const p = parts[i];
+            const role = p.userData.animRole as string;
+            const phase = (p.userData.phase as number) || 0;
+            if (role === 'wingLeft') {
+              p.rotation.z = (p.userData.baseRotZ as number) + Math.sin(animTime * 2.1 + phase) * 0.09;
+            } else if (role === 'wingRight') {
+              p.rotation.z = (p.userData.baseRotZ as number) - Math.sin(animTime * 2.1 + phase) * 0.09;
+            } else if (role === 'tailSway') {
+              p.rotation.y = (p.userData.baseRotY as number) + Math.sin(animTime * 1.65 + phase) * 0.07;
+            } else if (role === 'bob') {
+              p.position.y = (p.userData.baseY as number) + Math.sin(animTime * 1.9 + phase) * 0.05;
+            } else if (role === 'spinSlow') {
+              p.rotation.z += flowStep * 0.45;
+            }
           }
         }
 
@@ -963,10 +981,14 @@ export function ShanHaiScene({
       monumentMaterials.dispose();
       envTarget.dispose();
 
+      const disposedGeos = new Set<THREE.BufferGeometry>();
       for (const m of monuments) {
         m.root.traverse((obj) => {
           if (obj instanceof THREE.Mesh) {
-            obj.geometry.dispose();
+            if (obj.geometry && !disposedGeos.has(obj.geometry)) {
+              disposedGeos.add(obj.geometry);
+              obj.geometry.dispose();
+            }
             if (
               obj === m.ringMesh ||
               obj === m.beaconMesh ||
@@ -978,7 +1000,10 @@ export function ShanHaiScene({
           }
         });
         if (m.tetherMesh) {
-          m.tetherMesh.geometry.dispose();
+          if (!disposedGeos.has(m.tetherMesh.geometry)) {
+            disposedGeos.add(m.tetherMesh.geometry);
+            m.tetherMesh.geometry.dispose();
+          }
           (m.tetherMesh.material as THREE.Material).dispose();
         }
       }

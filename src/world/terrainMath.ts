@@ -323,19 +323,19 @@ export function getEntityCameraPreset(entity: ShanHaiEntity): CameraViewPreset {
   if (entity.placementMode === 'nested') {
     const h = Math.max(0.4, getTerrainHeight(x, z));
     return {
-      position: [x + 5.2, h + 9.2, z + 12.2],
-      target: [x, h + 1.2, z],
+      position: [x + 3.4, h + 6.8, z + 7.6],
+      target: [x, h + 1.4, z],
     };
   }
 
   const h = Math.max(0.4, getTerrainHeight(x, z));
   const angle = Math.atan2(z + 22, x + 8);
-  const dist = 17;
-  const offsetX = Math.cos(angle) * dist * 0.45 + 6;
-  const offsetZ = Math.abs(Math.sin(angle)) * dist * 0.65 + 12;
+  const dist = 9.2;
+  const offsetX = Math.cos(angle) * dist * 0.34 + 3.2;
+  const offsetZ = Math.abs(Math.sin(angle)) * dist * 0.4 + 6.6;
 
   return {
-    position: [x + offsetX, h + 11.8, z + offsetZ],
-    target: [x, h + 1.8, z],
+    position: [x + offsetX, h + 7.2, z + offsetZ],
+    target: [x, h + 1.9, z],
   };
 }

@@ -1,7 +1,18 @@
 import * as THREE from 'three';
-import type { MonumentStyle, PlacementMode, ShanHaiEntity } from '../types/atlas';
+import type { PlacementMode, ShanHaiEntity } from '../types/atlas';
 import { getInlandSeaInfluence, getRiverCarveAndBank } from './hydrology';
 import { getTerrainHeight, getUncarvedTerrainHeight } from './terrainMath';
+import {
+  createMonumentMaterials,
+  type MonumentMaterialLibrary,
+} from './sculptureMaterials';
+import {
+  buildEntitySculpture,
+  buildRiverWaystone,
+  buildSeaSculpture,
+} from './shanhaiModels';
+
+export { createMonumentMaterials, type MonumentMaterialLibrary };
 
 export interface ProceduralTexturePack {
   terrainBump: THREE.CanvasTexture;
@@ -29,6 +40,7 @@ export interface MonumentHandle {
   riverMesh?: THREE.Mesh;
   tetherMesh?: THREE.Mesh;
   bloomScale: number;
+  animatedParts: THREE.Object3D[];
 }
 
 function createCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -121,12 +133,9 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   waterBump.anisotropy = Math.min(maxAnisotropy, 8);
 
   // 2c. Feathered, organic flowing river current RGBA texture (SRGB color map)
-  // U runs across river width (feathered alpha = 0 at edges so rivers NEVER look like tape).
-  // V tiles seamlessly along river flow direction for continuous animated current.
   const [rfCanvas, rfCtx] = createCanvas(256, 256);
   rfCtx.clearRect(0, 0, 256, 256);
 
-  // Base horizontal feathered water gradient (soft translucent banks so rivers never look like tape)
   const riverGrad = rfCtx.createLinearGradient(0, 0, 256, 0);
   riverGrad.addColorStop(0.0, 'rgba(218, 226, 224, 0.0)');
   riverGrad.addColorStop(0.16, 'rgba(222, 230, 228, 0.28)');
@@ -138,7 +147,6 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   rfCtx.fillStyle = riverGrad;
   rfCtx.fillRect(0, 0, 256, 256);
 
-  // Seamless vertically-tiling flowing current filaments & silver silk foam streaks
   const drawSeamlessStreak = (
     ctx: CanvasRenderingContext2D,
     baseX: number,
@@ -160,13 +168,11 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     ctx.stroke();
   };
 
-  // Subtle darker depth filaments flanking channel center
   drawSeamlessStreak(rfCtx, 82, 7, 0.4, 5, 'rgba(92, 108, 112, 0.24)');
   drawSeamlessStreak(rfCtx, 174, 7, 2.3, 5, 'rgba(92, 108, 112, 0.24)');
   drawSeamlessStreak(rfCtx, 118, 5, 1.2, 4, 'rgba(110, 126, 128, 0.18)');
   drawSeamlessStreak(rfCtx, 144, 5, 4.1, 4, 'rgba(110, 126, 128, 0.18)');
 
-  // Bright silk-shimmer current lines (creates vivid flowing motion when V scrolls)
   for (let i = 0; i < 18; i++) {
     const u = 0.24 + ((i * 37) % 52) / 100;
     const sx = u * 256;
@@ -188,7 +194,6 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     if (sy + segLen > 256) drawSeg(-256);
   }
 
-  // Soft shoreline ripple foam along inner margins
   drawSeamlessStreak(rfCtx, 48, 5, 0.8, 2.2, 'rgba(250, 246, 232, 0.26)');
   drawSeamlessStreak(rfCtx, 208, 5, 3.6, 2.2, 'rgba(250, 246, 232, 0.26)');
 
@@ -238,7 +243,6 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   const cx = 512;
   const cy = 512;
 
-  // Inner Four Seas channel ring (corresponds to r ~ 52 on 178x178 plane => ~299px)
   crCtx.strokeStyle = 'rgba(235, 220, 182, 0.34)';
   crCtx.lineWidth = 2;
   crCtx.setLineDash([12, 8]);
@@ -247,7 +251,6 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   crCtx.stroke();
   crCtx.setLineDash([]);
 
-  // Outer Great Wilderness horizon compass border
   crCtx.strokeStyle = 'rgba(229, 213, 173, 0.44)';
   crCtx.lineWidth = 3;
   crCtx.beginPath();
@@ -260,7 +263,6 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   crCtx.arc(cx, cy, 452, 0, Math.PI * 2);
   crCtx.stroke();
 
-  // Degree tick marks around outer ocean
   for (let i = 0; i < 72; i++) {
     const a = (i / 72) * Math.PI * 2;
     const isMajor = i % 9 === 0;
@@ -274,7 +276,6 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
     crCtx.stroke();
   }
 
-  // Cardinal classical characters along outer horizon
   crCtx.fillStyle = 'rgba(244, 232, 200, 0.74)';
   crCtx.font = '600 34px "Noto Serif SC", Georgia, serif';
   crCtx.textAlign = 'center';
@@ -341,109 +342,8 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
 }
 
 /**
- * Shared material palette for composite monuments with calibrated PBR contrast
- * (matte carved stone roughness 0.82 vs lacquered wood 0.42 vs burnished bronze/gold 0.24).
- */
-export interface MonumentMaterialLibrary {
-  stone: THREE.MeshStandardMaterial;
-  jade: THREE.MeshStandardMaterial;
-  vermilion: THREE.MeshStandardMaterial;
-  bronze: THREE.MeshStandardMaterial;
-  gold: THREE.MeshStandardMaterial;
-  darkSlate: THREE.MeshStandardMaterial;
-  blossom: THREE.MeshStandardMaterial;
-  sunGlow: THREE.MeshStandardMaterial;
-  shadowMat: THREE.MeshBasicMaterial;
-  hitProxyMat: THREE.MeshBasicMaterial;
-  dispose: () => void;
-}
-
-export function createMonumentMaterials(
-  contactShadowTex: THREE.CanvasTexture,
-): MonumentMaterialLibrary {
-  const stone = new THREE.MeshStandardMaterial({
-    color: 0xd8cdb8,
-    roughness: 0.84,
-    metalness: 0.04,
-  });
-  const jade = new THREE.MeshStandardMaterial({
-    color: 0x4b7d69,
-    roughness: 0.34,
-    metalness: 0.08,
-  });
-  const vermilion = new THREE.MeshStandardMaterial({
-    color: 0xa62b22,
-    roughness: 0.44,
-    metalness: 0.08,
-  });
-  const bronze = new THREE.MeshStandardMaterial({
-    color: 0x7e6542,
-    roughness: 0.38,
-    metalness: 0.72,
-  });
-  const gold = new THREE.MeshStandardMaterial({
-    color: 0xd8aa4c,
-    roughness: 0.24,
-    metalness: 0.88,
-  });
-  const darkSlate = new THREE.MeshStandardMaterial({
-    color: 0x2c3c48,
-    roughness: 0.72,
-    metalness: 0.14,
-  });
-  const blossom = new THREE.MeshStandardMaterial({
-    color: 0xd7968a,
-    roughness: 0.65,
-    metalness: 0.02,
-  });
-  const sunGlow = new THREE.MeshStandardMaterial({
-    color: 0xf4c45c,
-    emissive: 0xd6891f,
-    emissiveIntensity: 0.45,
-    roughness: 0.22,
-    metalness: 0.4,
-  });
-  const shadowMat = new THREE.MeshBasicMaterial({
-    map: contactShadowTex,
-    transparent: true,
-    depthWrite: false,
-    opacity: 0.75,
-  });
-  const hitProxyMat = new THREE.MeshBasicMaterial({
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-
-  return {
-    stone,
-    jade,
-    vermilion,
-    bronze,
-    gold,
-    darkSlate,
-    blossom,
-    sunGlow,
-    shadowMat,
-    hitProxyMat,
-    dispose: () => {
-      stone.dispose();
-      jade.dispose();
-      vermilion.dispose();
-      bronze.dispose();
-      gold.dispose();
-      darkSlate.dispose();
-      blossom.dispose();
-      sunGlow.dispose();
-      shadowMat.dispose();
-      hitProxyMat.dispose();
-    },
-  };
-}
-
-/**
- * Builds a composite 5-10 part procedural 3D monument pivoted at bottom-center (y = 0)
- * so every entity sits flush on getTerrainHeight(x, z) with distinct silhouette and PBR craft.
+ * Builds a realistic, text-faithful composite 3D monument pivoted at bottom-center (y = 0)
+ * so every Shan Hai Jing creature, deity, and landmark sits flush on getTerrainHeight(x, z).
  */
 export function buildEntityMonument(
   entity: ShanHaiEntity,
@@ -459,17 +359,23 @@ export function buildEntityMonument(
   root.position.set(x, baseY, z);
 
   // Grounded contact shadow disc
-  const shadowDisc = new THREE.Mesh(new THREE.CircleGeometry(2.3, 24), mats.shadowMat);
+  const shadowDisc = new THREE.Mesh(new THREE.CircleGeometry(2.4, 24), mats.shadowMat);
   shadowDisc.rotation.x = -Math.PI / 2;
   shadowDisc.position.y = 0.04;
   root.add(shadowDisc);
 
-  // Subtle base plinth embedded slightly into slope so nothing ever floats on hillsides
-  const foundation = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.75, 1.0, 8), mats.stone);
-  foundation.position.y = -0.15;
+  // Carved octagonal stone pedestal embedded slightly into terrain slope so nothing floats
+  const foundation = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.82, 0.96, 8), mats.stone);
+  foundation.position.y = -0.16;
   foundation.castShadow = castShadow;
   foundation.receiveShadow = true;
   root.add(foundation);
+
+  const plinthStep = new THREE.Mesh(new THREE.CylinderGeometry(1.26, 1.4, 0.14, 8), mats.darkSlate);
+  plinthStep.position.y = 0.36;
+  plinthStep.castShadow = castShadow;
+  plinthStep.receiveShadow = true;
+  root.add(plinthStep);
 
   // Status ring circling the plinth (updated dynamically for discovered / favorite / selected state)
   const ringMat = new THREE.MeshStandardMaterial({
@@ -477,7 +383,7 @@ export function buildEntityMonument(
     roughness: 0.32,
     metalness: 0.75,
   });
-  const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.09, 10, 32), ringMat);
+  const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(1.66, 0.085, 10, 32), ringMat);
   ringMesh.rotation.x = Math.PI / 2;
   ringMesh.position.y = 0.34;
   root.add(ringMesh);
@@ -492,35 +398,63 @@ export function buildEntityMonument(
       roughness: 0.28,
       metalness: 0.82,
     });
-    hubHaloMesh = new THREE.Mesh(new THREE.TorusGeometry(2.22, 0.055, 8, 40), haloMat);
+    hubHaloMesh = new THREE.Mesh(new THREE.TorusGeometry(2.26, 0.055, 8, 40), haloMat);
     hubHaloMesh.rotation.x = Math.PI / 2;
     hubHaloMesh.position.y = 0.22;
     root.add(hubHaloMesh);
   }
 
-  // Build style-specific 4–9 part sculptural miniature
-  const sculpture = buildSculptureByStyle(entity.monumentStyle, mats, castShadow);
-  sculpture.position.y = 0.34;
+  // Build entity-specific realistic 3D sculpture matched to Shan Hai Jing text
+  const { sculpture, height, animatedParts } = buildEntitySculpture(entity, mats, castShadow);
+  const sculptureScale = 1.08;
+  sculpture.scale.setScalar(sculptureScale);
+  sculpture.position.y = 0.435;
+
+  // Present quadrupeds in heroic 3/4 profile (head + full flank + legs + tails visible)
+  // and front-facing deities/phoenixes slightly angled toward the south-southeast focus camera
+  const profileQuadrupeds = new Set([
+    'nine-tailed-fox',
+    'luwu',
+    'kaiming',
+    'qiongqi',
+    'xuan-gui',
+    'kui',
+    'fei',
+    'dang-kang',
+    'bo-steed',
+    'zhujian',
+    'fuzhu',
+    'yingzhao',
+    'tianwu',
+    'hua-she',
+  ]);
+  if (profileQuadrupeds.has(entity.id)) {
+    sculpture.rotation.y = -0.68;
+  } else if (entity.category === 'creature') {
+    sculpture.rotation.y = 0.36;
+  }
   root.add(sculpture);
 
-  // Top celestial finial orb that gently signifies discovery / selection
+  // Top celestial finial orb floating cleanly above the sculpture's crown
+  const beaconY = 0.42 + height * sculptureScale + 0.62;
   const beaconMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(entity.accentHex),
     emissive: new THREE.Color(entity.accentHex),
-    emissiveIntensity: 0.12,
+    emissiveIntensity: 0.14,
     roughness: 0.22,
     metalness: 0.78,
   });
-  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), beaconMat);
-  beaconMesh.position.y = getBeaconHeight(entity.monumentStyle);
+  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), beaconMat);
+  beaconMesh.position.y = beaconY;
   root.add(beaconMesh);
 
   // Invisible generous raycast target cylinder for crisp click & hover picking
+  const hitHeight = Math.max(4.6, beaconY + 0.8);
   const hitProxy = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.1, 2.1, 5.2, 12),
+    new THREE.CylinderGeometry(2.15, 2.15, hitHeight, 12),
     mats.hitProxyMat,
   );
-  hitProxy.position.y = 2.5;
+  hitProxy.position.y = hitHeight * 0.5;
   hitProxy.userData.entityId = entity.id;
   root.add(hitProxy);
 
@@ -532,9 +466,10 @@ export function buildEntityMonument(
     beaconMesh,
     hitProxy,
     baseY,
-    labelAnchor: new THREE.Vector3(x, baseY + beaconMesh.position.y + 0.95, z),
+    labelAnchor: new THREE.Vector3(x, baseY + beaconY + 0.82, z),
     hubHaloMesh,
     bloomScale: 1,
+    animatedParts,
   };
 }
 
@@ -699,10 +634,14 @@ export function buildRiverRibbon(
   riverMesh.renderOrder = 2;
   root.add(riverMesh);
 
-  // Subtle carved jade & bronze waystone ring at river label midpoint
+  // Carved jade & bronze river shrine waystone at river label midpoint
   const mx = entity.coordinates.x;
   const mz = entity.coordinates.z;
   const my = Math.max(0.24, getTerrainHeight(mx, mz) + 0.44);
+
+  const waystone = buildRiverWaystone(mats, false);
+  waystone.position.set(mx, my + 0.04, mz);
+  root.add(waystone);
 
   const ringMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(colorHex),
@@ -721,8 +660,8 @@ export function buildRiverRibbon(
     roughness: 0.22,
     metalness: 0.75,
   });
-  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), beaconMat);
-  beaconMesh.position.set(mx, my + 0.85, mz);
+  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), beaconMat);
+  beaconMesh.position.set(mx, my + 1.56, mz);
   root.add(beaconMesh);
 
   // Invisible generous tube raycast proxy spanning the visible river course
@@ -741,18 +680,20 @@ export function buildRiverRibbon(
     beaconMesh,
     hitProxy,
     baseY: my,
-    labelAnchor: new THREE.Vector3(mx, my + 1.55, mz),
+    labelAnchor: new THREE.Vector3(mx, my + 2.15, mz),
     riverMesh,
     bloomScale: 1,
+    animatedParts: [],
   };
 }
 
 /**
- * Builds a bronze-and-jade sea compass medallion resting gently on the outer Four Seas plane.
+ * Builds a bronze-and-jade sculpted sea landmark resting gently on the outer Four Seas plane.
  */
 export function buildSeaMarker(
   entity: ShanHaiEntity,
   mats: MonumentMaterialLibrary,
+  castShadow = false,
 ): MonumentHandle {
   const root = new THREE.Group();
   root.name = `sea-${entity.id}`;
@@ -772,23 +713,23 @@ export function buildSeaMarker(
   ringMesh.position.y = 0.08;
   root.add(ringMesh);
 
-  // Inner jade ring & cardinal compass needles
-  const innerRing = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.07, 8, 28), mats.jade);
-  innerRing.rotation.x = Math.PI / 2;
-  innerRing.position.y = 0.06;
-  root.add(innerRing);
+  // Bespoke 3D sea-realm sculpture (waves, whirlpool vortex, dunes, bubbling jade spring)
+  const seaSculpture = buildSeaSculpture(entity, mats, castShadow);
+  root.add(seaSculpture);
 
-  const crossBarGeo = new THREE.BoxGeometry(3.7, 0.06, 0.14);
-  const nsBar = new THREE.Mesh(crossBarGeo, mats.bronze);
-  nsBar.position.y = 0.06;
-  root.add(nsBar);
+  const animatedParts: THREE.Object3D[] = [];
+  seaSculpture.traverse((obj) => {
+    const role = obj.userData?.animRole as string | undefined;
+    if (role) {
+      obj.userData.baseY = obj.position.y;
+      obj.userData.baseRotZ = obj.rotation.z;
+      obj.userData.baseRotY = obj.rotation.y;
+      obj.userData.phase = (animatedParts.length * 1.13 + x * 0.09) % (Math.PI * 2);
+      animatedParts.push(obj);
+    }
+  });
 
-  const ewBar = new THREE.Mesh(crossBarGeo, mats.bronze);
-  ewBar.rotation.y = Math.PI / 2;
-  ewBar.position.y = 0.06;
-  root.add(ewBar);
-
-  // Central gilded sea-beacon spire
+  // Central gilded sea-beacon spire above the sculpture
   const beaconMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(entity.accentHex),
     emissive: new THREE.Color(entity.accentHex),
@@ -796,16 +737,16 @@ export function buildSeaMarker(
     roughness: 0.22,
     metalness: 0.8,
   });
-  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), beaconMat);
-  beaconMesh.position.y = 0.95;
+  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), beaconMat);
+  beaconMesh.position.y = 1.65;
   root.add(beaconMesh);
 
   // Generous clickable raycast disc/cylinder over open water
   const hitProxy = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.2, 3.2, 2.8, 14),
+    new THREE.CylinderGeometry(3.2, 3.2, 3.0, 14),
     mats.hitProxyMat,
   );
-  hitProxy.position.y = 1.0;
+  hitProxy.position.y = 1.1;
   hitProxy.userData.entityId = entity.id;
   root.add(hitProxy);
 
@@ -817,13 +758,14 @@ export function buildSeaMarker(
     beaconMesh,
     hitProxy,
     baseY,
-    labelAnchor: new THREE.Vector3(x, baseY + 1.85, z),
+    labelAnchor: new THREE.Vector3(x, baseY + 2.35, z),
     bloomScale: 1,
+    animatedParts,
   };
 }
 
 /**
- * Builds a miniature nested satellite totem (scale 0.68) around a parent hub,
+ * Builds a nested satellite bespoke 3D sculpture (scale 0.78) around a parent hub,
  * paired with a delicate gilded Bezier silk tether arc that blooms smoothly on hub dive.
  */
 export function buildNestedSatellite(
@@ -839,29 +781,41 @@ export function buildNestedSatellite(
   const baseY = Math.max(0.15, getTerrainHeight(x, z));
   root.position.set(x, baseY, z);
 
-  // Compact stone base plinth
-  const foundation = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.25, 0.8, 8), mats.stone);
+  // Compact stone base plinth with carved dark-slate presentation cap
+  const foundation = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.32, 0.8, 8), mats.stone);
   foundation.position.y = -0.14;
   foundation.castShadow = castShadow;
   foundation.receiveShadow = true;
   root.add(foundation);
+
+  const nestedCap = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.02, 0.1, 8), mats.darkSlate);
+  nestedCap.position.y = 0.25;
+  nestedCap.receiveShadow = true;
+  root.add(nestedCap);
 
   const ringMat = new THREE.MeshStandardMaterial({
     color: 0xc59a45,
     roughness: 0.3,
     metalness: 0.78,
   });
-  const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.075, 8, 28), ringMat);
+  const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.075, 8, 28), ringMat);
   ringMesh.rotation.x = Math.PI / 2;
   ringMesh.position.y = 0.24;
   root.add(ringMesh);
 
-  // Miniature 0.68x sculptural totem
-  const sculpture = buildSculptureByStyle(entity.monumentStyle, mats, castShadow);
-  sculpture.scale.setScalar(0.68);
-  sculpture.position.y = 0.24;
+  // Bespoke 0.78x text-faithful nested sculpture
+  const { sculpture, height, animatedParts } = buildEntitySculpture(entity, mats, castShadow);
+  const nestedScale = 0.78;
+  sculpture.scale.setScalar(nestedScale);
+  sculpture.position.y = 0.3;
+  if (entity.id === 'yingzhao' || entity.id === 'tianwu') {
+    sculpture.rotation.y = -0.68;
+  } else if (entity.category === 'creature') {
+    sculpture.rotation.y = 0.36;
+  }
   root.add(sculpture);
 
+  const beaconY = 0.24 + height * nestedScale + 0.44;
   const beaconMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(entity.accentHex),
     emissive: new THREE.Color(entity.accentHex),
@@ -869,15 +823,16 @@ export function buildNestedSatellite(
     roughness: 0.22,
     metalness: 0.8,
   });
-  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), beaconMat);
-  beaconMesh.position.y = getBeaconHeight(entity.monumentStyle) * 0.68 + 0.28;
+  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), beaconMat);
+  beaconMesh.position.y = beaconY;
   root.add(beaconMesh);
 
+  const hitProxyHeight = Math.max(3.6, beaconY + 0.6);
   const hitProxy = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.55, 1.55, 3.8, 10),
+    new THREE.CylinderGeometry(1.6, 1.6, hitProxyHeight, 10),
     mats.hitProxyMat,
   );
-  hitProxy.position.y = 1.8;
+  hitProxy.position.y = hitProxyHeight * 0.5;
   hitProxy.userData.entityId = entity.id;
   root.add(hitProxy);
 
@@ -917,231 +872,15 @@ export function buildNestedSatellite(
     beaconMesh,
     hitProxy,
     baseY,
-    labelAnchor: new THREE.Vector3(x, baseY + beaconMesh.position.y + 0.72, z),
+    labelAnchor: new THREE.Vector3(x, baseY + beaconY + 0.68, z),
     tetherMesh,
     bloomScale: 0,
+    animatedParts,
   };
-}
-
-function getBeaconHeight(style: MonumentStyle): number {
-  switch (style) {
-    case 'kunlun_citadel':
-      return 4.55;
-    case 'fusang_tree':
-      return 4.65;
-    case 'penglai_pavilion':
-      return 4.35;
-    case 'overseas_pavilion':
-      return 4.25;
-    case 'broken_pillar':
-      return 4.4;
-    case 'zhongshan_beacon':
-      return 4.1;
-    default:
-      return 3.65;
-  }
-}
-
-function buildSculptureByStyle(
-  style: MonumentStyle,
-  mats: MonumentMaterialLibrary,
-  castShadow: boolean,
-): THREE.Group {
-  const g = new THREE.Group();
-  const addPart = (mesh: THREE.Mesh, x: number, y: number, z: number) => {
-    mesh.position.set(x, y, z);
-    mesh.castShadow = castShadow;
-    mesh.receiveShadow = true;
-    g.add(mesh);
-    return mesh;
-  };
-
-  if (style === 'kunlun_citadel') {
-    // 3-tier imperial palace pagoda atop Mount Kunlun
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, 0.45, 6), mats.stone), 0, 0.22, 0);
-    // Four crimson pillars
-    const pillarGeo = new THREE.CylinderGeometry(0.09, 0.09, 1.25, 8);
-    for (const [px, pz] of [
-      [-0.55, -0.55],
-      [0.55, -0.55],
-      [-0.55, 0.55],
-      [0.55, 0.55],
-    ]) {
-      addPart(new THREE.Mesh(pillarGeo, mats.vermilion), px, 1.05, pz);
-    }
-    // Lower pavilion core & golden eaves
-    addPart(new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.05, 0.92), mats.stone), 0, 0.98, 0);
-    addPart(new THREE.Mesh(new THREE.ConeGeometry(1.55, 0.65, 4), mats.gold), 0, 1.88, 0).rotation.y =
-      Math.PI / 4;
-    // Upper chamber & crowning eave
-    addPart(new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.8, 0.65), mats.vermilion), 0, 2.48, 0);
-    addPart(new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.6, 4), mats.gold), 0, 3.12, 0).rotation.y =
-      Math.PI / 4;
-    // Roof finial spire
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.12, 0.72, 8), mats.gold), 0, 3.68, 0);
-    return g;
-  }
-
-  if (style === 'fusang_tree') {
-    // Sculpted bronze-trunk solar mulberry tree with golden sun orbs
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.52, 2.0, 9), mats.bronze), -0.14, 1.0, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 1.85, 9), mats.bronze), 0.2, 0.92, 0.1);
-    // Spreading jade-malachite canopy tiers
-    addPart(new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), mats.jade), -0.65, 2.3, 0.1).scale.set(1.25, 0.58, 1.05);
-    addPart(new THREE.Mesh(new THREE.DodecahedronGeometry(0.9, 1), mats.jade), 0.72, 2.45, -0.15).scale.set(1.2, 0.55, 1.05);
-    addPart(new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), mats.jade), 0, 3.05, 0).scale.set(1.3, 0.56, 1.15);
-    // Golden solar orbs resting in branches
-    const sunGeo = new THREE.SphereGeometry(0.24, 12, 12);
-    for (const [sx, sy, sz] of [
-      [-0.85, 2.65, 0.55],
-      [0.88, 2.8, 0.35],
-      [0, 3.55, 0],
-      [-0.25, 2.55, -0.65],
-    ]) {
-      addPart(new THREE.Mesh(sunGeo, mats.sunGlow), sx, sy, sz);
-    }
-    return g;
-  }
-
-  if (style === 'penglai_pavilion') {
-    // Sea-cliff hexagonal immortal tower
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.25, 0.65, 6), mats.darkSlate), 0, 0.32, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.76, 1.2, 6), mats.stone), 0, 1.22, 0);
-    addPart(new THREE.Mesh(new THREE.ConeGeometry(1.38, 0.55, 6), mats.jade), 0, 2.02, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 0.95, 6), mats.vermilion), 0, 2.62, 0);
-    addPart(new THREE.Mesh(new THREE.ConeGeometry(1.02, 0.55, 6), mats.gold), 0, 3.3, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.09, 0.55, 8), mats.gold), 0, 3.72, 0);
-    return g;
-  }
-
-  if (style === 'qingqiu_shrine') {
-    // Traditional vermilion archway (Paifang) & jade incense cauldron
-    addPart(new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.25, 0.8), mats.stone), 0, 0.12, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 2.15, 8), mats.vermilion), -0.78, 1.2, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 2.15, 8), mats.vermilion), 0.78, 1.2, 0);
-    addPart(new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 0.24), mats.vermilion), 0, 2.18, 0);
-    addPart(new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.28, 0.62), mats.jade), 0, 2.48, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.52, 10), mats.bronze), 0, 0.55, 0.1);
-    return g;
-  }
-
-  if (style === 'zhongshan_beacon') {
-    // Northern obsidian stepped cairn + coiled bronze sun-ring
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.25, 0.8, 6), mats.darkSlate), 0, 0.4, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.85, 0.9, 6), mats.darkSlate), 0, 1.22, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.52, 0.85, 6), mats.stone), 0, 2.02, 0);
-    const coil = addPart(new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.11, 10, 24), mats.vermilion), 0, 2.45, 0);
-    coil.rotation.x = Math.PI * 0.18;
-    addPart(new THREE.Mesh(new THREE.SphereGeometry(0.38, 14, 14), mats.sunGlow), 0, 2.9, 0);
-    return g;
-  }
-
-  if (style === 'denglin_grove') {
-    // Sacred peach tree on carved stone terrace
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, 0.35, 8), mats.stone), 0, 0.18, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, 1.75, 8), mats.bronze), 0, 1.15, 0);
-    addPart(new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), mats.blossom), -0.45, 2.25, 0.18).scale.set(1.15, 0.68, 1.0);
-    addPart(new THREE.Mesh(new THREE.DodecahedronGeometry(0.82, 1), mats.blossom), 0.52, 2.35, -0.15).scale.set(1.1, 0.66, 1.0);
-    addPart(new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 1), mats.blossom), 0.05, 2.75, 0).scale.set(1.1, 0.65, 1.0);
-    return g;
-  }
-
-  if (style === 'broken_pillar') {
-    // Fractured cosmic pillar (Mount Buzhou / Mount Youdu) with tilted crown stone
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.32, 0.55, 6), mats.darkSlate), 0, 0.28, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.78, 1.9, 6), mats.darkSlate), -0.08, 1.45, 0);
-    const brokenCrown = addPart(
-      new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.62, 1.15, 6), mats.stone),
-      0.24,
-      2.85,
-      0.08,
-    );
-    brokenCrown.rotation.z = -0.32;
-    addPart(new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.08, 8, 24), mats.gold), 0, 2.2, 0).rotation.x =
-      Math.PI / 2.2;
-    return g;
-  }
-
-  if (style === 'jade_altar') {
-    // Stepped ritual jade & bronze bi-disc altar (Mount Taishi / Mount Danxue / Mount Gumi)
-    addPart(new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.32, 1.9), mats.stone), 0, 0.16, 0);
-    addPart(new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.34, 1.38), mats.stone), 0, 0.48, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.56, 0.75, 8), mats.bronze), 0, 1.02, 0);
-    const biDisc = addPart(
-      new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.22, 10, 26), mats.jade),
-      0,
-      2.15,
-      0,
-    );
-    biDisc.rotation.y = Math.PI / 6;
-    addPart(new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), mats.gold), 0, 2.15, 0);
-    return g;
-  }
-
-  if (style === 'overseas_pavilion') {
-    // Curved-eave maritime timber hall for Overseas Kingdoms (Gentlemen / Feathered Folk)
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.28, 0.4, 8), mats.stone), 0, 0.2, 0);
-    addPart(new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.15, 0.95), mats.stone), 0, 0.96, 0);
-    addPart(new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.18, 1.12), mats.vermilion), 0, 1.56, 0);
-    addPart(new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.75, 4), mats.jade), 0, 2.18, 0).rotation.y =
-      Math.PI / 4;
-    addPart(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 0.16), mats.gold), 0, 2.58, 0);
-    addPart(new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), mats.gold), 0, 2.86, 0);
-    return g;
-  }
-
-  if (style === 'avian_spirit') {
-    // Sculpted bronze & gold avian totem crest on jade pedestal
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.85, 0.95, 8), mats.jade), 0, 0.48, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 0.95, 8), mats.bronze), 0, 1.4, 0);
-    // Swept bronze-gold wings
-    const wingGeo = new THREE.BoxGeometry(1.35, 0.16, 0.52);
-    const leftWing = addPart(new THREE.Mesh(wingGeo, mats.gold), -0.78, 2.1, 0);
-    leftWing.rotation.z = 0.48;
-    const rightWing = addPart(new THREE.Mesh(wingGeo, mats.gold), 0.78, 2.1, 0);
-    rightWing.rotation.z = -0.48;
-    // Crested head & vermilion plume
-    addPart(new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.85, 6), mats.vermilion), 0, 2.48, 0.12);
-    return g;
-  }
-
-  if (style === 'serpent_deity') {
-    // Interlocking celestial armillary rings & carved jade stele core
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.88, 0.75, 8), mats.darkSlate), 0, 0.38, 0);
-    addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.36, 1.45, 8), mats.jade), 0, 1.4, 0);
-    const outerRing = addPart(
-      new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 10, 28), mats.gold),
-      0,
-      2.15,
-      0,
-    );
-    outerRing.rotation.y = Math.PI / 5;
-    const innerRing = addPart(
-      new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.08, 10, 24), mats.vermilion),
-      0,
-      2.15,
-      0,
-    );
-    innerRing.rotation.x = Math.PI / 3;
-    innerRing.rotation.y = -Math.PI / 4;
-    return g;
-  }
-
-  // Default: 'guardian_beast' — Ceremonial bronze stele with twin jade horns & vermilion seal disc
-  addPart(new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.55, 0.9), mats.stone), 0, 0.28, 0);
-  addPart(new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.55, 0.44), mats.bronze), 0, 1.32, 0);
-  addPart(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.14, 18), mats.vermilion), 0, 1.95, 0.25).rotation.x =
-    Math.PI / 2;
-  const hornGeo = new THREE.ConeGeometry(0.18, 0.9, 6);
-  const leftHorn = addPart(new THREE.Mesh(hornGeo, mats.gold), -0.45, 2.38, 0);
-  leftHorn.rotation.z = 0.35;
-  const rightHorn = addPart(new THREE.Mesh(hornGeo, mats.gold), 0.45, 2.38, 0);
-  rightHorn.rotation.z = -0.35;
-  return g;
 }
 
 /**
- * Creates InstancedMesh classical Chinese mountain pines and mineral boulders
+ * Creates InstancedMesh classical Chinese mountain pines (layered迎客松 pads) and angular mineral boulders
  * scattered organically across foothills while keeping clear of entity monuments.
  */
 export function buildInstancedLandscapeProps(
@@ -1183,16 +922,16 @@ export function buildInstancedLandscapeProps(
     const inland = getInlandSeaInfluence(x, z);
     if (river.carveDepth > 0.14 || inland.insideBasin) continue;
 
-    if (h > 0.85 && h < 7.6 && !isNearEntity(x, z, 3.6)) {
+    if (h > 0.85 && h < 7.6 && !isNearEntity(x, z, 3.8)) {
       pinePositions.push({
         x,
         y: h,
         z,
-        s: 0.75 + rand() * 0.48,
+        s: 0.72 + rand() * 0.48,
         rot: rand() * Math.PI * 2,
         tint: rand(),
       });
-    } else if (h > 0.4 && h < 10.2 && !isNearEntity(x, z, 3.0) && rockPositions.length < 180) {
+    } else if (h > 0.4 && h < 10.2 && !isNearEntity(x, z, 3.1) && rockPositions.length < 180) {
       rockPositions.push({
         x,
         y: h,
@@ -1205,36 +944,47 @@ export function buildInstancedLandscapeProps(
     }
   }
 
-  // Pine trunks & layered foliage crowns (3-part composite instanced look)
-  const trunkGeo = new THREE.CylinderGeometry(0.08, 0.14, 1.15, 6);
-  trunkGeo.translate(0, 0.52, 0);
+  // Classical Chinese mountain pine: gnarled leaning trunk + 3 layered flattened needle pads
+  const trunkGeo = new THREE.CylinderGeometry(0.06, 0.14, 1.32, 6);
+  trunkGeo.rotateZ(0.08);
+  trunkGeo.translate(0.04, 0.62, 0);
   const trunkMat = new THREE.MeshStandardMaterial({
-    color: 0x5d4a38,
+    color: 0x5c4634,
     roughness: 0.88,
     metalness: 0.02,
   });
 
-  const lowerCanopyGeo = new THREE.ConeGeometry(0.68, 0.78, 7);
-  lowerCanopyGeo.translate(0, 1.2, 0);
-  const upperCanopyGeo = new THREE.ConeGeometry(0.48, 0.68, 7);
-  upperCanopyGeo.translate(0, 1.68, 0);
+  const lowerPadGeo = new THREE.DodecahedronGeometry(0.68, 1);
+  lowerPadGeo.scale(1.18, 0.36, 0.96);
+  lowerPadGeo.translate(-0.18, 1.05, 0.08);
+
+  const midPadGeo = new THREE.DodecahedronGeometry(0.58, 1);
+  midPadGeo.scale(1.15, 0.34, 1.02);
+  midPadGeo.translate(0.24, 1.38, -0.06);
+
+  const crownPadGeo = new THREE.DodecahedronGeometry(0.46, 1);
+  crownPadGeo.scale(1.12, 0.38, 1.05);
+  crownPadGeo.translate(0.04, 1.72, 0);
 
   const foliageMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.78,
+    roughness: 0.8,
     metalness: 0.04,
   });
 
   const count = pinePositions.length;
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
-  const lowerCanopies = new THREE.InstancedMesh(lowerCanopyGeo, foliageMat, count);
-  const upperCanopies = new THREE.InstancedMesh(upperCanopyGeo, foliageMat, count);
+  const lowerPads = new THREE.InstancedMesh(lowerPadGeo, foliageMat, count);
+  const midPads = new THREE.InstancedMesh(midPadGeo, foliageMat, count);
+  const crownPads = new THREE.InstancedMesh(crownPadGeo, foliageMat, count);
 
   trunks.castShadow = castShadow;
-  lowerCanopies.castShadow = castShadow;
-  upperCanopies.castShadow = castShadow;
-  lowerCanopies.receiveShadow = true;
-  upperCanopies.receiveShadow = true;
+  lowerPads.castShadow = castShadow;
+  midPads.castShadow = castShadow;
+  crownPads.castShadow = castShadow;
+  lowerPads.receiveShadow = true;
+  midPads.receiveShadow = true;
+  crownPads.receiveShadow = true;
 
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
@@ -1246,27 +996,33 @@ export function buildInstancedLandscapeProps(
     dummy.scale.setScalar(p.s);
     dummy.updateMatrix();
     trunks.setMatrixAt(i, dummy.matrix);
-    lowerCanopies.setMatrixAt(i, dummy.matrix);
-    upperCanopies.setMatrixAt(i, dummy.matrix);
+    lowerPads.setMatrixAt(i, dummy.matrix);
+    midPads.setMatrixAt(i, dummy.matrix);
+    crownPads.setMatrixAt(i, dummy.matrix);
 
-    // Deep ink-pine & malachite tint variation
-    color.setRGB(0.08 + p.tint * 0.05, 0.21 + p.tint * 0.08, 0.15 + p.tint * 0.06);
-    lowerCanopies.setColorAt(i, color);
+    // Deep ink-pine & mineral malachite layered canopy variation
+    color.setRGB(0.08 + p.tint * 0.045, 0.2 + p.tint * 0.075, 0.145 + p.tint * 0.055);
+    lowerPads.setColorAt(i, color);
+    color.offsetHSL(0, 0.015, 0.025);
+    midPads.setColorAt(i, color);
     color.offsetHSL(0, 0.02, 0.03);
-    upperCanopies.setColorAt(i, color);
+    crownPads.setColorAt(i, color);
   }
 
   trunks.instanceMatrix.needsUpdate = true;
-  lowerCanopies.instanceMatrix.needsUpdate = true;
-  upperCanopies.instanceMatrix.needsUpdate = true;
-  if (lowerCanopies.instanceColor) lowerCanopies.instanceColor.needsUpdate = true;
-  if (upperCanopies.instanceColor) upperCanopies.instanceColor.needsUpdate = true;
+  lowerPads.instanceMatrix.needsUpdate = true;
+  midPads.instanceMatrix.needsUpdate = true;
+  crownPads.instanceMatrix.needsUpdate = true;
+  if (lowerPads.instanceColor) lowerPads.instanceColor.needsUpdate = true;
+  if (midPads.instanceColor) midPads.instanceColor.needsUpdate = true;
+  if (crownPads.instanceColor) crownPads.instanceColor.needsUpdate = true;
 
   trunks.computeBoundingSphere();
-  lowerCanopies.computeBoundingSphere();
-  upperCanopies.computeBoundingSphere();
+  lowerPads.computeBoundingSphere();
+  midPads.computeBoundingSphere();
+  crownPads.computeBoundingSphere();
 
-  group.add(trunks, lowerCanopies, upperCanopies);
+  group.add(trunks, lowerPads, midPads, crownPads);
 
   // Mountain boulders
   const rockGeo = new THREE.DodecahedronGeometry(0.75, 0);
@@ -1298,8 +1054,9 @@ export function buildInstancedLandscapeProps(
     dispose: () => {
       trunkGeo.dispose();
       trunkMat.dispose();
-      lowerCanopyGeo.dispose();
-      upperCanopyGeo.dispose();
+      lowerPadGeo.dispose();
+      midPadGeo.dispose();
+      crownPadGeo.dispose();
       foliageMat.dispose();
       rockGeo.dispose();
       rockMat.dispose();
