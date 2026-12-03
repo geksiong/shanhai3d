@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import type { PlacementMode, ShanHaiEntity } from '../types/atlas';
-import { getInlandSeaInfluence, getRiverCarveAndBank } from './hydrology';
+import {
+  getInlandSeaInfluence,
+  getRiverCarveAndBank,
+  getShiftingSandsInfluence,
+  SHIFTING_SANDS_SPEC,
+} from './hydrology';
 import { getTerrainHeight, getUncarvedTerrainHeight } from './terrainMath';
 import {
   createMonumentMaterials,
@@ -985,18 +990,174 @@ export function buildNestedSatellite(
 }
 
 /**
- * Creates InstancedMesh classical Chinese mountain pines (layered迎客松 pads) and angular mineral boulders
- * scattered organically across foothills while keeping clear of entity monuments.
+ * Builds an animated golden flowing Shifting Sands (流沙) ribbon issuing from Mount Zhong,
+ * sweeping west and south past Kunlun's western marches, and fanning into the southwestern sea.
+ */
+export function buildShiftingSandsRibbon(
+  textures: ProceduralTexturePack,
+): {
+  mesh: THREE.Mesh;
+  dispose: () => void;
+} {
+  const curvePoints = SHIFTING_SANDS_SPEC.waypoints.map(([wx, wz]) => new THREE.Vector3(wx, 0, wz));
+  const curve = new THREE.CatmullRomCurve3(curvePoints, false, 'catmullrom', 0.48);
+
+  const smoothstep = (e0: number, e1: number, x: number) => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  const maxSamples = 140;
+  const sampled: Array<{ x: number; y: number; z: number; t: number; alpha: number }> = [];
+
+  for (let i = 0; i <= maxSamples; i++) {
+    const t = i / maxSamples;
+    const pt = curve.getPoint(t);
+    const carvedH = getTerrainHeight(pt.x, pt.z);
+    const uncarvedH = getUncarvedTerrainHeight(pt.x, pt.z);
+
+    // Stop cleanly once the sand delta has dissolved into the southwestern sea
+    if (t > 0.78 && uncarvedH < -1.1) {
+      sampled.push({ x: pt.x, y: 0.04, z: pt.z, t, alpha: 0 });
+      break;
+    }
+
+    const sandY = Math.max(0.06, carvedH + 0.16);
+    const headFade = smoothstep(0.0, 0.08, t);
+    const mouthFade = 1 - smoothstep(0.84, 0.96, t);
+    const coastFade = smoothstep(-0.6, 0.65, uncarvedH);
+    const alpha = headFade * mouthFade * coastFade * 0.92;
+
+    sampled.push({ x: pt.x, y: sandY, z: pt.z, t, alpha });
+  }
+
+  const count = sampled.length;
+  const cols = 4;
+  const colU = [0.0, 0.26, 0.74, 1.0];
+  const positions = new Float32Array(count * cols * 3);
+  const uvs = new Float32Array(count * cols * 2);
+  const colors = new Float32Array(count * cols * 4);
+  const indices: number[] = [];
+
+  const tangent = new THREE.Vector3();
+  const side = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+  let arcLength = 0;
+
+  for (let i = 0; i < count; i++) {
+    const p = sampled[i];
+    if (i > 0) {
+      arcLength += Math.hypot(p.x - sampled[i - 1].x, p.z - sampled[i - 1].z);
+    }
+
+    const prev = sampled[Math.max(0, i - 1)];
+    const next = sampled[Math.min(count - 1, i + 1)];
+    tangent.set(next.x - prev.x, 0, next.z - prev.z);
+    if (tangent.lengthSq() < 1e-6) tangent.set(1, 0, 0);
+    tangent.normalize();
+    side.crossVectors(up, tangent).normalize();
+
+    const duneSwell = 1 + 0.18 * Math.sin(arcLength * 0.36 + p.t * 4.2);
+    const deltaFan = 1 + smoothstep(0.75, 0.96, p.t) * 0.65;
+    const taper = (0.48 + Math.pow(p.t, 0.68) * 0.62) * duneSwell * deltaFan;
+    const halfW = SHIFTING_SANDS_SPEC.width * 0.5 * taper;
+    const vCoord = arcLength * 0.16;
+
+    for (let c = 0; c < cols; c++) {
+      const u = colU[c];
+      const lateral = (u * 2 - 1) * halfW;
+      const vx = p.x + side.x * lateral;
+      const vz = p.z + side.z * lateral;
+      const isEdge = c === 0 || c === cols - 1;
+
+      const bankTerrain = getTerrainHeight(vx, vz);
+      const vy = isEdge
+        ? Math.max(0.03, Math.min(p.y + 0.02, bankTerrain + 0.08))
+        : Math.max(0.06, Math.max(p.y, bankTerrain + 0.12));
+
+      const vIdx = i * cols + c;
+      positions[vIdx * 3] = vx;
+      positions[vIdx * 3 + 1] = vy;
+      positions[vIdx * 3 + 2] = vz;
+
+      uvs[vIdx * 2] = u;
+      uvs[vIdx * 2 + 1] = vCoord;
+
+      const edgeTint = isEdge ? 0.88 : 1.0;
+      colors[vIdx * 4] = edgeTint;
+      colors[vIdx * 4 + 1] = edgeTint;
+      colors[vIdx * 4 + 2] = edgeTint;
+      colors[vIdx * 4 + 3] = isEdge ? p.alpha * 0.65 : p.alpha;
+    }
+
+    if (i < count - 1) {
+      for (let c = 0; c < cols - 1; c++) {
+        const a = i * cols + c;
+        const b = a + 1;
+        const d = (i + 1) * cols + c;
+        const e = d + 1;
+        indices.push(a, d, b, b, d, e);
+      }
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 4));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xdcb056,
+    emissive: 0x9b6e24,
+    emissiveIntensity: 0.14,
+    map: textures.riverFlowColor,
+    bumpMap: textures.riverFlowBump,
+    bumpScale: 0.22,
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    roughness: 0.62,
+    metalness: 0.06,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'shifting-sands-ribbon';
+  mesh.receiveShadow = true;
+  mesh.renderOrder = 2;
+
+  return {
+    mesh,
+    dispose: () => {
+      geo.dispose();
+      mat.dispose();
+    },
+  };
+}
+
+/**
+ * Altitude-zoned tree & boulder scatter across the terrain:
+ * - Lowland (0.48 < h <= 2.35): Broadleaf & spring blossom riverbank groves
+ * - Mid-altitude (2.35 < h <= 5.85): Classical Chinese mountain pines (迎客松)
+ * - High-altitude (5.85 < h <= 10.6): Tall alpine fir/cypress spires (with frost tips above 7.8)
  */
 export function buildInstancedLandscapeProps(
   entities: readonly ShanHaiEntity[],
   castShadow: boolean,
 ): {
   group: THREE.Group;
+  counts: { lowland: number; mid: number; alpine: number; rocks: number };
   dispose: () => void;
 } {
   const group = new THREE.Group();
-  const pinePositions: Array<{ x: number; y: number; z: number; s: number; rot: number; tint: number }> = [];
+  const lowlandPositions: Array<{ x: number; y: number; z: number; s: number; rot: number; tint: number }> = [];
+  const midPositions: Array<{ x: number; y: number; z: number; s: number; rot: number; tint: number }> = [];
+  const alpinePositions: Array<{ x: number; y: number; z: number; s: number; rot: number; tint: number; frost: number }> = [];
   const rockPositions: Array<{ x: number; y: number; z: number; sx: number; sy: number; sz: number; rot: number }> = [];
 
   // Deterministic pseudo-random helper so every session renders identically
@@ -1015,28 +1176,63 @@ export function buildInstancedLandscapeProps(
     return false;
   };
 
-  for (let i = 0; i < 960; i++) {
+  for (let i = 0; i < 2100; i++) {
     const angle = rand() * Math.PI * 2;
     const radius = 3 + rand() * 74;
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius;
     const h = getTerrainHeight(x, z);
 
-    // Keep pines and boulders out of carved river channels and inland sea basins
+    // Keep trees out of carved river channels, inland sea basins, and arid Shifting Sands dunes
     const river = getRiverCarveAndBank(x, z);
     const inland = getInlandSeaInfluence(x, z);
+    const sands = getShiftingSandsInfluence(x, z);
     if (river.carveDepth > 0.14 || inland.insideBasin) continue;
 
-    if (h > 0.85 && h < 7.6 && !isNearEntity(x, z, 3.8)) {
-      pinePositions.push({
+    if (sands.sandFactor > 0.24) {
+      if (h > 0.45 && !isNearEntity(x, z, 3.2) && rockPositions.length < 220 && rand() < 0.22) {
+        rockPositions.push({
+          x,
+          y: h,
+          z,
+          sx: 0.42 + rand() * 0.65,
+          sy: 0.28 + rand() * 0.42,
+          sz: 0.42 + rand() * 0.65,
+          rot: rand() * Math.PI * 2,
+        });
+      }
+      continue;
+    }
+
+    if (h > 0.48 && h <= 2.15 && !isNearEntity(x, z, 3.5) && lowlandPositions.length < 210) {
+      lowlandPositions.push({
         x,
         y: h,
         z,
-        s: 0.72 + rand() * 0.48,
+        s: 0.74 + rand() * 0.44,
         rot: rand() * Math.PI * 2,
         tint: rand(),
       });
-    } else if (h > 0.4 && h < 10.2 && !isNearEntity(x, z, 3.1) && rockPositions.length < 180) {
+    } else if (h > 2.15 && h <= 4.65 && !isNearEntity(x, z, 3.5) && midPositions.length < 220) {
+      midPositions.push({
+        x,
+        y: h,
+        z,
+        s: 0.74 + rand() * 0.46,
+        rot: rand() * Math.PI * 2,
+        tint: rand(),
+      });
+    } else if (h > 4.65 && h <= 10.6 && !isNearEntity(x, z, 2.85) && alpinePositions.length < 150) {
+      alpinePositions.push({
+        x,
+        y: h,
+        z,
+        s: 0.72 + rand() * 0.44,
+        rot: rand() * Math.PI * 2,
+        tint: rand(),
+        frost: Math.max(0, Math.min(1, (h - 6.8) / 2.8)),
+      });
+    } else if (h > 0.4 && h < 11.4 && !isNearEntity(x, z, 3.1) && rockPositions.length < 220) {
       rockPositions.push({
         x,
         y: h,
@@ -1049,122 +1245,309 @@ export function buildInstancedLandscapeProps(
     }
   }
 
-  // Classical Chinese mountain pine: gnarled leaning trunk + 3 layered flattened needle pads
-  const trunkGeo = new THREE.CylinderGeometry(0.06, 0.14, 1.32, 6);
-  trunkGeo.rotateZ(0.08);
-  trunkGeo.translate(0.04, 0.62, 0);
-  const trunkMat = new THREE.MeshStandardMaterial({
-    color: 0x5c4634,
-    roughness: 0.88,
-    metalness: 0.02,
-  });
-
-  const lowerPadGeo = new THREE.DodecahedronGeometry(0.68, 1);
-  lowerPadGeo.scale(1.18, 0.36, 0.96);
-  lowerPadGeo.translate(-0.18, 1.05, 0.08);
-
-  const midPadGeo = new THREE.DodecahedronGeometry(0.58, 1);
-  midPadGeo.scale(1.15, 0.34, 1.02);
-  midPadGeo.translate(0.24, 1.38, -0.06);
-
-  const crownPadGeo = new THREE.DodecahedronGeometry(0.46, 1);
-  crownPadGeo.scale(1.12, 0.38, 1.05);
-  crownPadGeo.translate(0.04, 1.72, 0);
-
-  const foliageMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.8,
-    metalness: 0.04,
-  });
-
-  const count = pinePositions.length;
-  const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
-  const lowerPads = new THREE.InstancedMesh(lowerPadGeo, foliageMat, count);
-  const midPads = new THREE.InstancedMesh(midPadGeo, foliageMat, count);
-  const crownPads = new THREE.InstancedMesh(crownPadGeo, foliageMat, count);
-
-  trunks.castShadow = castShadow;
-  lowerPads.castShadow = castShadow;
-  midPads.castShadow = castShadow;
-  crownPads.castShadow = castShadow;
-  lowerPads.receiveShadow = true;
-  midPads.receiveShadow = true;
-  crownPads.receiveShadow = true;
-
+  const disposables: Array<{ dispose: () => void }> = [];
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
 
-  for (let i = 0; i < count; i++) {
-    const p = pinePositions[i];
-    dummy.position.set(p.x, p.y - 0.12, p.z);
-    dummy.rotation.set(0, p.rot, 0);
-    dummy.scale.setScalar(p.s);
-    dummy.updateMatrix();
-    trunks.setMatrixAt(i, dummy.matrix);
-    lowerPads.setMatrixAt(i, dummy.matrix);
-    midPads.setMatrixAt(i, dummy.matrix);
-    crownPads.setMatrixAt(i, dummy.matrix);
+  // ---------------------------------------------------------------------------
+  // 1. Lowland Broadleaf & Spring Blossom Groves (0.50 < h <= 2.35)
+  // ---------------------------------------------------------------------------
+  if (lowlandPositions.length > 0) {
+    const lowTrunkGeo = new THREE.CylinderGeometry(0.055, 0.115, 1.15, 6);
+    lowTrunkGeo.rotateZ(-0.06);
+    lowTrunkGeo.translate(0.02, 0.55, 0);
+    const lowTrunkMat = new THREE.MeshStandardMaterial({
+      color: 0x6a503a,
+      roughness: 0.88,
+      metalness: 0.02,
+    });
 
-    // Deep ink-pine & mineral malachite layered canopy variation
-    color.setRGB(0.08 + p.tint * 0.045, 0.2 + p.tint * 0.075, 0.145 + p.tint * 0.055);
-    lowerPads.setColorAt(i, color);
-    color.offsetHSL(0, 0.015, 0.025);
-    midPads.setColorAt(i, color);
-    color.offsetHSL(0, 0.02, 0.03);
-    crownPads.setColorAt(i, color);
+    const domeMainGeo = new THREE.DodecahedronGeometry(0.56, 1);
+    domeMainGeo.scale(1.22, 0.88, 1.16);
+    domeMainGeo.translate(0.04, 1.38, 0);
+
+    const domeSideAGeo = new THREE.DodecahedronGeometry(0.42, 1);
+    domeSideAGeo.scale(1.14, 0.82, 1.08);
+    domeSideAGeo.translate(-0.34, 1.16, 0.14);
+
+    const domeSideBGeo = new THREE.DodecahedronGeometry(0.38, 1);
+    domeSideBGeo.scale(1.1, 0.85, 1.06);
+    domeSideBGeo.translate(0.35, 1.22, -0.12);
+
+    const lowFoliageMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.76,
+      metalness: 0.03,
+    });
+
+    disposables.push(lowTrunkGeo, lowTrunkMat, domeMainGeo, domeSideAGeo, domeSideBGeo, lowFoliageMat);
+
+    const n = lowlandPositions.length;
+    const lowTrunks = new THREE.InstancedMesh(lowTrunkGeo, lowTrunkMat, n);
+    const lowMain = new THREE.InstancedMesh(domeMainGeo, lowFoliageMat, n);
+    const lowSideA = new THREE.InstancedMesh(domeSideAGeo, lowFoliageMat, n);
+    const lowSideB = new THREE.InstancedMesh(domeSideBGeo, lowFoliageMat, n);
+
+    lowTrunks.castShadow = castShadow;
+    lowMain.castShadow = castShadow;
+    lowSideA.castShadow = castShadow;
+    lowSideB.castShadow = castShadow;
+    lowMain.receiveShadow = true;
+    lowSideA.receiveShadow = true;
+    lowSideB.receiveShadow = true;
+
+    for (let i = 0; i < n; i++) {
+      const p = lowlandPositions[i];
+      dummy.position.set(p.x, p.y - 0.1, p.z);
+      dummy.rotation.set(0, p.rot, 0);
+      dummy.scale.setScalar(p.s);
+      dummy.updateMatrix();
+      lowTrunks.setMatrixAt(i, dummy.matrix);
+      lowMain.setMatrixAt(i, dummy.matrix);
+      lowSideA.setMatrixAt(i, dummy.matrix);
+      lowSideB.setMatrixAt(i, dummy.matrix);
+
+      // Vibrant celadon/jade broadleaf with occasional poetic peach/plum blossom trees
+      if (p.tint > 0.86) {
+        color.setRGB(0.66 + (p.tint - 0.86) * 0.5, 0.37, 0.39);
+      } else {
+        color.setRGB(0.16 + p.tint * 0.11, 0.35 + p.tint * 0.13, 0.17 + p.tint * 0.08);
+      }
+      lowMain.setColorAt(i, color);
+      color.offsetHSL(0, 0.02, -0.025);
+      lowSideA.setColorAt(i, color);
+      color.offsetHSL(0.01, 0.01, 0.035);
+      lowSideB.setColorAt(i, color);
+    }
+
+    lowTrunks.instanceMatrix.needsUpdate = true;
+    lowMain.instanceMatrix.needsUpdate = true;
+    lowSideA.instanceMatrix.needsUpdate = true;
+    lowSideB.instanceMatrix.needsUpdate = true;
+    if (lowMain.instanceColor) lowMain.instanceColor.needsUpdate = true;
+    if (lowSideA.instanceColor) lowSideA.instanceColor.needsUpdate = true;
+    if (lowSideB.instanceColor) lowSideB.instanceColor.needsUpdate = true;
+
+    lowTrunks.computeBoundingSphere();
+    lowMain.computeBoundingSphere();
+    lowSideA.computeBoundingSphere();
+    lowSideB.computeBoundingSphere();
+    group.add(lowTrunks, lowMain, lowSideA, lowSideB);
   }
 
-  trunks.instanceMatrix.needsUpdate = true;
-  lowerPads.instanceMatrix.needsUpdate = true;
-  midPads.instanceMatrix.needsUpdate = true;
-  crownPads.instanceMatrix.needsUpdate = true;
-  if (lowerPads.instanceColor) lowerPads.instanceColor.needsUpdate = true;
-  if (midPads.instanceColor) midPads.instanceColor.needsUpdate = true;
-  if (crownPads.instanceColor) crownPads.instanceColor.needsUpdate = true;
+  // ---------------------------------------------------------------------------
+  // 2. Mid-Altitude Classical Mountain Pines / 迎客松 (2.35 < h <= 5.85)
+  // ---------------------------------------------------------------------------
+  if (midPositions.length > 0) {
+    const trunkGeo = new THREE.CylinderGeometry(0.06, 0.14, 1.32, 6);
+    trunkGeo.rotateZ(0.08);
+    trunkGeo.translate(0.04, 0.62, 0);
+    const trunkMat = new THREE.MeshStandardMaterial({
+      color: 0x5c4634,
+      roughness: 0.88,
+      metalness: 0.02,
+    });
 
-  trunks.computeBoundingSphere();
-  lowerPads.computeBoundingSphere();
-  midPads.computeBoundingSphere();
-  crownPads.computeBoundingSphere();
+    const lowerPadGeo = new THREE.DodecahedronGeometry(0.68, 1);
+    lowerPadGeo.scale(1.18, 0.36, 0.96);
+    lowerPadGeo.translate(-0.18, 1.05, 0.08);
 
-  group.add(trunks, lowerPads, midPads, crownPads);
+    const midPadGeo = new THREE.DodecahedronGeometry(0.58, 1);
+    midPadGeo.scale(1.15, 0.34, 1.02);
+    midPadGeo.translate(0.24, 1.38, -0.06);
 
-  // Mountain boulders
-  const rockGeo = new THREE.DodecahedronGeometry(0.75, 0);
-  const rockMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.88,
-    metalness: 0.06,
-  });
-  const rocks = new THREE.InstancedMesh(rockGeo, rockMat, rockPositions.length);
-  rocks.receiveShadow = true;
-  for (let i = 0; i < rockPositions.length; i++) {
-    const r = rockPositions[i];
-    dummy.position.set(r.x, r.y - 0.15, r.z);
-    dummy.rotation.set(r.rot * 0.3, r.rot, r.rot * 0.2);
-    dummy.scale.set(r.sx, r.sy, r.sz);
-    dummy.updateMatrix();
-    rocks.setMatrixAt(i, dummy.matrix);
-    const shade = 0.28 + (i % 7) * 0.025;
-    color.setRGB(shade * 0.98, shade * 0.92, shade * 0.82);
-    rocks.setColorAt(i, color);
+    const crownPadGeo = new THREE.DodecahedronGeometry(0.46, 1);
+    crownPadGeo.scale(1.12, 0.38, 1.05);
+    crownPadGeo.translate(0.04, 1.72, 0);
+
+    const foliageMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.8,
+      metalness: 0.04,
+    });
+
+    disposables.push(trunkGeo, trunkMat, lowerPadGeo, midPadGeo, crownPadGeo, foliageMat);
+
+    const count = midPositions.length;
+    const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
+    const lowerPads = new THREE.InstancedMesh(lowerPadGeo, foliageMat, count);
+    const midPads = new THREE.InstancedMesh(midPadGeo, foliageMat, count);
+    const crownPads = new THREE.InstancedMesh(crownPadGeo, foliageMat, count);
+
+    trunks.castShadow = castShadow;
+    lowerPads.castShadow = castShadow;
+    midPads.castShadow = castShadow;
+    crownPads.castShadow = castShadow;
+    lowerPads.receiveShadow = true;
+    midPads.receiveShadow = true;
+    crownPads.receiveShadow = true;
+
+    for (let i = 0; i < count; i++) {
+      const p = midPositions[i];
+      dummy.position.set(p.x, p.y - 0.12, p.z);
+      dummy.rotation.set(0, p.rot, 0);
+      dummy.scale.setScalar(p.s);
+      dummy.updateMatrix();
+      trunks.setMatrixAt(i, dummy.matrix);
+      lowerPads.setMatrixAt(i, dummy.matrix);
+      midPads.setMatrixAt(i, dummy.matrix);
+      crownPads.setMatrixAt(i, dummy.matrix);
+
+      color.setRGB(0.08 + p.tint * 0.045, 0.2 + p.tint * 0.075, 0.145 + p.tint * 0.055);
+      lowerPads.setColorAt(i, color);
+      color.offsetHSL(0, 0.015, 0.025);
+      midPads.setColorAt(i, color);
+      color.offsetHSL(0, 0.02, 0.03);
+      crownPads.setColorAt(i, color);
+    }
+
+    trunks.instanceMatrix.needsUpdate = true;
+    lowerPads.instanceMatrix.needsUpdate = true;
+    midPads.instanceMatrix.needsUpdate = true;
+    crownPads.instanceMatrix.needsUpdate = true;
+    if (lowerPads.instanceColor) lowerPads.instanceColor.needsUpdate = true;
+    if (midPads.instanceColor) midPads.instanceColor.needsUpdate = true;
+    if (crownPads.instanceColor) crownPads.instanceColor.needsUpdate = true;
+
+    trunks.computeBoundingSphere();
+    lowerPads.computeBoundingSphere();
+    midPads.computeBoundingSphere();
+    crownPads.computeBoundingSphere();
+    group.add(trunks, lowerPads, midPads, crownPads);
   }
-  rocks.instanceMatrix.needsUpdate = true;
-  if (rocks.instanceColor) rocks.instanceColor.needsUpdate = true;
-  rocks.computeBoundingSphere();
-  group.add(rocks);
+
+  // ---------------------------------------------------------------------------
+  // 3. High-Altitude Alpine Fir / Cypress Spires (5.85 < h <= 10.6)
+  // ---------------------------------------------------------------------------
+  if (alpinePositions.length > 0) {
+    const alpineTrunkGeo = new THREE.CylinderGeometry(0.04, 0.095, 1.56, 6);
+    alpineTrunkGeo.translate(0, 0.76, 0);
+    const alpineTrunkMat = new THREE.MeshStandardMaterial({
+      color: 0x453830,
+      roughness: 0.9,
+      metalness: 0.02,
+    });
+
+    const coneLowGeo = new THREE.ConeGeometry(0.54, 0.82, 7);
+    coneLowGeo.translate(0, 0.96, 0);
+    const coneMidGeo = new THREE.ConeGeometry(0.41, 0.78, 7);
+    coneMidGeo.translate(0, 1.44, 0);
+    const coneTopGeo = new THREE.ConeGeometry(0.28, 0.74, 7);
+    coneTopGeo.translate(0, 1.9, 0);
+
+    const alpineMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.82,
+      metalness: 0.04,
+    });
+
+    disposables.push(alpineTrunkGeo, alpineTrunkMat, coneLowGeo, coneMidGeo, coneTopGeo, alpineMat);
+
+    const n = alpinePositions.length;
+    const alpineTrunks = new THREE.InstancedMesh(alpineTrunkGeo, alpineTrunkMat, n);
+    const coneLow = new THREE.InstancedMesh(coneLowGeo, alpineMat, n);
+    const coneMid = new THREE.InstancedMesh(coneMidGeo, alpineMat, n);
+    const coneTop = new THREE.InstancedMesh(coneTopGeo, alpineMat, n);
+
+    alpineTrunks.castShadow = castShadow;
+    coneLow.castShadow = castShadow;
+    coneMid.castShadow = castShadow;
+    coneTop.castShadow = castShadow;
+    coneLow.receiveShadow = true;
+    coneMid.receiveShadow = true;
+    coneTop.receiveShadow = true;
+
+    for (let i = 0; i < n; i++) {
+      const p = alpinePositions[i];
+      dummy.position.set(p.x, p.y - 0.14, p.z);
+      dummy.rotation.set(0, p.rot, 0);
+      dummy.scale.set(p.s * 0.92, p.s * 1.12, p.s * 0.92);
+      dummy.updateMatrix();
+      alpineTrunks.setMatrixAt(i, dummy.matrix);
+      coneLow.setMatrixAt(i, dummy.matrix);
+      coneMid.setMatrixAt(i, dummy.matrix);
+      coneTop.setMatrixAt(i, dummy.matrix);
+
+      // Deep cold azurite-spruce at base, transitioning to frost/snow-dusted crown near alpine summits
+      const baseR = 0.06 + p.tint * 0.035;
+      const baseG = 0.15 + p.tint * 0.06;
+      const baseB = 0.19 + p.tint * 0.07;
+      color.setRGB(baseR, baseG, baseB);
+      coneLow.setColorAt(i, color);
+
+      const midFrost = p.frost * 0.32;
+      color.setRGB(
+        baseR * (1 - midFrost) + 0.56 * midFrost,
+        baseG * (1 - midFrost) + 0.62 * midFrost,
+        baseB * (1 - midFrost) + 0.66 * midFrost,
+      );
+      coneMid.setColorAt(i, color);
+
+      const topFrost = p.frost * 0.72;
+      color.setRGB(
+        baseR * (1 - topFrost) + 0.68 * topFrost,
+        baseG * (1 - topFrost) + 0.72 * topFrost,
+        baseB * (1 - topFrost) + 0.74 * topFrost,
+      );
+      coneTop.setColorAt(i, color);
+    }
+
+    alpineTrunks.instanceMatrix.needsUpdate = true;
+    coneLow.instanceMatrix.needsUpdate = true;
+    coneMid.instanceMatrix.needsUpdate = true;
+    coneTop.instanceMatrix.needsUpdate = true;
+    if (coneLow.instanceColor) coneLow.instanceColor.needsUpdate = true;
+    if (coneMid.instanceColor) coneMid.instanceColor.needsUpdate = true;
+    if (coneTop.instanceColor) coneTop.instanceColor.needsUpdate = true;
+
+    alpineTrunks.computeBoundingSphere();
+    coneLow.computeBoundingSphere();
+    coneMid.computeBoundingSphere();
+    coneTop.computeBoundingSphere();
+    group.add(alpineTrunks, coneLow, coneMid, coneTop);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4. Mountain & Desert Boulders
+  // ---------------------------------------------------------------------------
+  if (rockPositions.length > 0) {
+    const rockGeo = new THREE.DodecahedronGeometry(0.75, 0);
+    const rockMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.88,
+      metalness: 0.06,
+    });
+    disposables.push(rockGeo, rockMat);
+
+    const rocks = new THREE.InstancedMesh(rockGeo, rockMat, rockPositions.length);
+    rocks.receiveShadow = true;
+    for (let i = 0; i < rockPositions.length; i++) {
+      const r = rockPositions[i];
+      dummy.position.set(r.x, r.y - 0.15, r.z);
+      dummy.rotation.set(r.rot * 0.3, r.rot, r.rot * 0.2);
+      dummy.scale.set(r.sx, r.sy, r.sz);
+      dummy.updateMatrix();
+      rocks.setMatrixAt(i, dummy.matrix);
+      const shade = 0.28 + (i % 7) * 0.025;
+      color.setRGB(shade * 0.98, shade * 0.92, shade * 0.82);
+      rocks.setColorAt(i, color);
+    }
+    rocks.instanceMatrix.needsUpdate = true;
+    if (rocks.instanceColor) rocks.instanceColor.needsUpdate = true;
+    rocks.computeBoundingSphere();
+    group.add(rocks);
+  }
 
   return {
     group,
+    counts: {
+      lowland: lowlandPositions.length,
+      mid: midPositions.length,
+      alpine: alpinePositions.length,
+      rocks: rockPositions.length,
+    },
     dispose: () => {
-      trunkGeo.dispose();
-      trunkMat.dispose();
-      lowerPadGeo.dispose();
-      midPadGeo.dispose();
-      crownPadGeo.dispose();
-      foliageMat.dispose();
-      rockGeo.dispose();
-      rockMat.dispose();
+      for (const d of disposables) d.dispose();
     },
   };
 }

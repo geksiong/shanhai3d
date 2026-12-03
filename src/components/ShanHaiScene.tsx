@@ -15,6 +15,7 @@ import {
   buildNestedSatellite,
   buildRiverRibbon,
   buildSeaMarker,
+  buildShiftingSandsRibbon,
   createMonumentMaterials,
   createProceduralTextures,
   type MonumentHandle,
@@ -258,7 +259,7 @@ export function ShanHaiScene({
 
     // 1. Sculpted 3D Blue-and-Green Relief Terrain Mesh (Inner Continent + Inland Seas + Beyond-Sea Islands)
     const terrainSize = 184;
-    const terrainSegs = 168;
+    const terrainSegs = 224;
     const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, terrainSegs, terrainSegs);
     terrainGeo.rotateX(-Math.PI / 2);
 
@@ -393,6 +394,10 @@ export function ShanHaiScene({
       !isSoftwareGl,
     );
     scene.add(landscapeProps.group);
+
+    // 6b. Animated Shifting Sands (流沙) Flowing Golden Desert Stream issuing from Mount Zhong past Kunlun
+    const shiftingSandsRibbon = buildShiftingSandsRibbon(textures);
+    scene.add(shiftingSandsRibbon.mesh);
 
     // 7. Build all 3D atlas layers: world monuments, 3D rivers, Four Seas medallions, and nested satellites
     const entityMap = new Map<string, ShanHaiEntity>(entities.map((e) => [e.id, e]));
@@ -1696,6 +1701,7 @@ export function ShanHaiScene({
       cloudGeo.dispose();
       cloudMat.dispose();
       landscapeProps.dispose();
+      shiftingSandsRibbon.dispose();
       textures.dispose();
       monumentMaterials.dispose();
       envTarget.dispose();

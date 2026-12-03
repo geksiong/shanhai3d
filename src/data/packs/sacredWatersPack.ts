@@ -325,22 +325,22 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'west',
     chapterZh: '海内西经 · 大荒西经',
     chapterEn: 'Classic Within the Western Sea & Great Wilderness: West',
-    coordinates: { x: -75, z: -28 },
+    coordinates: { x: -46.8, z: 25.8 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#B68A45',
-    omenOrNature: 'Flowing Desert Sea Beyond Mount Buzhou',
+    omenOrNature: 'Flowing Golden Desert Stream Issuing from Mount Zhong',
     summary:
-      'The vast ocean of drifting golden dunes beyond the northwestern wilderness, stretching past Mount Buzhou toward the farthest sunset horizon.',
+      'A drifting river of golden desert dunes issuing from Mount Zhong, sweeping westward and then southward past the Mound of Kunlun before pouring into the southwestern sea.',
     historicalDescription: [
-      'In archaic Chinese geography, the Shifting Sands (Liusha)—reflecting real memory of the Taklamakan and Badain Jaran deserts—were conceived like a liquid frontier river or dry sea of moving sand dunes.',
-      'The Shan Hai Jing describes Liusha emerging from the western slopes and sweeping around the northwestern frontier, crossed only by heroes and celestial envoys.',
+      'In archaic Chinese geography, the Shifting Sands (Liusha)—reflecting real memory of the Taklamakan and Badain Jaran deserts—were conceived like a liquid frontier river of moving sand.',
+      'The Shan Hai Jing traces Liusha directly from Mount Zhong in the north, sweeping westward and turning south past Kunlun into the southwestern sea near the Black River.',
     ],
     originalChinese:
       '流沙出钟山，西行又南行昆仑之虚，西南入海，黑水之山。',
     englishTranslation:
       'The Shifting Sands issue from Mount Zhong, sweep westward and then southward past the Mound of Kunlun, and flow southwest into the sea near the Mountain of the Black River.',
     appearanceOrGeography:
-      'Golden-ochre sand-sea frontier beyond the broken cliffs of Mount Buzhou.',
+      'Sweeping golden-ochre sand course curving from Mount Zhong past Kunlun’s western marches into the southwestern coastal sea.',
     culturalSignificance:
       'Iconic western desert frontier of Chinese antiquity, later immortalized in Journey to the West.',
   },

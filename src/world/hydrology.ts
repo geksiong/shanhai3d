@@ -115,9 +115,9 @@ export const RIVER_HYDROLOGY_SPECS: readonly RiverHydrologySpec[] = [
     id: 'weak-river',
     waypoints: [
       [-32.2, -5.8],
-      [-35.4, -7.8],
-      [-38.2, -5.2],
-      [-40.6, -3.2],
+      [-35.0, -7.6],
+      [-37.2, -5.4],
+      [-38.8, -3.8],
     ],
     width: 1.65,
     carveDepth: 1.95,
@@ -128,6 +128,32 @@ export const RIVER_HYDROLOGY_SPECS: readonly RiverHydrologySpec[] = [
 export const RIVER_SPEC_BY_ID: Readonly<Record<string, RiverHydrologySpec>> = Object.fromEntries(
   RIVER_HYDROLOGY_SPECS.map((r) => [r.id, r]),
 );
+
+/**
+ * Canonical Shifting Sands (流沙): "流沙出钟山，西行又南行昆仑之虚，西南入海，黑水之山。"
+ * Issues from Mount Zhong's western flank (-2, -28), sweeps westward across the northern marches,
+ * curves southward past Mount Kunlun's western rim (-30, -3), and pours southwest into the sea
+ * near the mouth of the Black River (-46.8, 25.8).
+ */
+export const SHIFTING_SANDS_SPEC: RiverHydrologySpec = {
+  id: 'shifting-sands',
+  waypoints: [
+    [-4.6, -28.6],
+    [-11.2, -34.8],
+    [-20.5, -33.8],
+    [-29.5, -28.2],
+    [-37.2, -21.8],
+    [-39.6, -13.2],
+    [-40.8, -2.5],
+    [-39.8, 8.5],
+    [-40.0, 18.2],
+    [-43.5, 22.8],
+    [-46.8, 25.8],
+  ],
+  width: 2.55,
+  carveDepth: 0.46,
+  colorHex: '#C99A49',
+};
 
 // Pre-sample smooth Catmull-Rom polyline points for fast, deterministic terrain carving
 interface SampledRiverSegment {
@@ -219,6 +245,34 @@ const CARVE_SEGMENTS: readonly SampledRiverSegment[] = (() => {
   return segs;
 })();
 
+const SHIFTING_SANDS_SEGMENTS: readonly SampledRiverSegment[] = (() => {
+  const segs: SampledRiverSegment[] = [];
+  const pts = sampleRiverCenterline(SHIFTING_SANDS_SPEC.waypoints, 6);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const abx = b.x - a.x;
+    const abz = b.z - a.z;
+    const lenSq = abx * abx + abz * abz;
+    if (lenSq < 1e-6) continue;
+    const tMid = (a.t + b.t) * 0.5;
+    const widthScale = 0.55 + Math.pow(tMid, 0.65) * 0.72;
+    segs.push({
+      ax: a.x,
+      az: a.z,
+      bx: b.x,
+      bz: b.z,
+      abx,
+      abz,
+      lenSq,
+      halfWidth: SHIFTING_SANDS_SPEC.width * 0.5 * widthScale,
+      carveDepth: SHIFTING_SANDS_SPEC.carveDepth,
+      tMid,
+    });
+  }
+  return segs;
+})();
+
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
   return t * t * (3 - 2 * t);
@@ -305,3 +359,47 @@ export function getRiverCarveAndBank(x: number, z: number): {
 
   return { carveDepth: maxCarve, bankFactor: maxBank, minDist };
 }
+
+/**
+ * Returns shallow dune-trough depth and golden desert sand coverage [0..1]
+ * along the canonical Shifting Sands (流沙) path issuing from Mount Zhong past Kunlun into the sea.
+ */
+export function getShiftingSandsInfluence(x: number, z: number): {
+  carveDepth: number;
+  sandFactor: number;
+  minDist: number;
+} {
+  let maxCarve = 0;
+  let maxSand = 0;
+  let minDist = Infinity;
+
+  for (let i = 0; i < SHIFTING_SANDS_SEGMENTS.length; i++) {
+    const s = SHIFTING_SANDS_SEGMENTS[i];
+    const apx = x - s.ax;
+    const apz = z - s.az;
+    const proj = Math.max(0, Math.min(1, (apx * s.abx + apz * s.abz) / s.lenSq));
+    const cx = s.ax + s.abx * proj;
+    const cz = s.az + s.abz * proj;
+    const dist = Math.hypot(x - cx, z - cz);
+
+    if (dist < minDist) minDist = dist;
+
+    const troughRadius = s.halfWidth * 1.9;
+    if (dist < troughRadius) {
+      const headwaterFade = smoothstep(0.0, 0.11, s.tMid);
+      const profile = 1 - smoothstep(s.halfWidth * 0.25, troughRadius, dist);
+      const depth = s.carveDepth * profile * (0.2 + 0.8 * headwaterFade);
+      if (depth > maxCarve) maxCarve = depth;
+    }
+
+    const sandOuter = s.halfWidth * 2.45;
+    if (dist < sandOuter) {
+      const headwaterFade = smoothstep(0.0, 0.06, s.tMid);
+      const sand = (1 - smoothstep(s.halfWidth * 0.45, sandOuter, dist)) * (0.45 + 0.55 * headwaterFade);
+      if (sand > maxSand) maxSand = sand;
+    }
+  }
+
+  return { carveDepth: maxCarve, sandFactor: maxSand, minDist };
+}
+

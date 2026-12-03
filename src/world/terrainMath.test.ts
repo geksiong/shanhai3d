@@ -9,7 +9,15 @@ import {
   getTerrainHeight,
   getUncarvedTerrainHeight,
 } from './terrainMath';
-import { getInlandSeaInfluence, INLAND_SEA_BASINS, RIVER_HYDROLOGY_SPECS, sampleRiverCenterline } from './hydrology';
+import {
+  getInlandSeaInfluence,
+  getShiftingSandsInfluence,
+  INLAND_SEA_BASINS,
+  RIVER_HYDROLOGY_SPECS,
+  sampleRiverCenterline,
+  SHIFTING_SANDS_SPEC,
+} from './hydrology';
+import { buildInstancedLandscapeProps } from './proceduralAssets';
 import {
   ALL_ATLAS_ENTITIES,
   ENTITY_BY_ID,
@@ -188,4 +196,81 @@ test('realm, hub dive, and entity camera presets position camera above target el
       `Camera preset for ${sampleId} should sit well above target`,
     );
   }
+});
+
+test('Shifting Sands issues from Mount Zhong, sweeps west & south past Kunlun, and enters the southwestern sea', () => {
+  const zhong = ENTITY_BY_ID['mount-zhong'];
+  const kunlun = ENTITY_BY_ID['mount-kunlun'];
+  const sandsEntity = ENTITY_BY_ID['shifting-sands'];
+
+  const pts = sampleRiverCenterline(SHIFTING_SANDS_SPEC.waypoints, 6);
+  const start = pts[0];
+  const end = pts[pts.length - 1];
+
+  assert.ok(
+    Math.hypot(start.x - zhong.coordinates.x, start.z - zhong.coordinates.z) < 4.5,
+    'Shifting Sands must issue directly from Mount Zhong',
+  );
+  assert.ok(
+    Math.hypot(end.x - sandsEntity.coordinates.x, end.z - sandsEntity.coordinates.z) < 0.2,
+    'Shifting Sands must terminate at the shifting-sands sea mouth marker',
+  );
+
+  // Mid-western segment passes west of Kunlun over dry golden sand terrain
+  let minDistToKunlun = Infinity;
+  for (const pt of pts) {
+    const dKunlun = Math.hypot(pt.x - kunlun.coordinates.x, pt.z - kunlun.coordinates.z);
+    if (dKunlun < minDistToKunlun) minDistToKunlun = dKunlun;
+
+    if (pt.t <= 0.84) {
+      const h = getTerrainHeight(pt.x, pt.z);
+      assert.ok(
+        h > 0.05,
+        `Shifting Sands inland course at t=${pt.t.toFixed(2)} (${pt.x.toFixed(1)}, ${pt.z.toFixed(1)}) should sit on dry land (h=${h.toFixed(2)})`,
+      );
+      const inf = getShiftingSandsInfluence(pt.x, pt.z);
+      assert.ok(inf.sandFactor > 0.45, `Expected strong golden sand factor along course`);
+      const [r, g, b] = getTerrainColor(pt.x, pt.z, h);
+      assert.ok(r > g && g > b, `Expected warm golden sand pigment along course, got [${r}, ${g}, ${b}]`);
+    }
+  }
+  assert.ok(minDistToKunlun < 13, `Expected Shifting Sands to pass Kunlun western rim, minDist=${minDistToKunlun.toFixed(1)}`);
+  assert.ok(getTerrainHeight(end.x, end.z) < -0.5, 'Shifting Sands sea mouth must sit over open sea');
+});
+
+test('mountains form steep craggy alpine slopes and coastlines have organic bays and headlands', () => {
+  const kunlunSummit = getTerrainHeight(-30, -3);
+  const kunlunShoulder = getTerrainHeight(-30 + 6.1, -3);
+  assert.ok(
+    kunlunSummit - kunlunShoulder > 4.2,
+    `Expected steep alpine drop off Mount Kunlun summit (${kunlunSummit.toFixed(2)} -> ${kunlunShoulder.toFixed(2)})`,
+  );
+
+  // Measure coastline radius across 36 angles where uncarved height crosses sea level
+  const coastRadii: number[] = [];
+  for (let i = 0; i < 36; i++) {
+    const angle = (i / 36) * Math.PI * 2;
+    let coastR = 45;
+    for (let r = 34; r <= 50; r += 0.25) {
+      if (getUncarvedTerrainHeight(Math.cos(angle) * r, Math.sin(angle) * r) < 0) {
+        coastR = r;
+        break;
+      }
+    }
+    coastRadii.push(coastR);
+  }
+  const minCoastR = Math.min(...coastRadii);
+  const maxCoastR = Math.max(...coastRadii);
+  assert.ok(
+    maxCoastR - minCoastR > 4.5,
+    `Expected organic indented coastline radius variation > 4.5 units, got ${(maxCoastR - minCoastR).toFixed(2)} (${minCoastR.toFixed(1)}..${maxCoastR.toFixed(1)})`,
+  );
+});
+
+test('altitudinal tree zoning populates distinct lowland, mid-altitude, and alpine biomes', () => {
+  const props = buildInstancedLandscapeProps(ALL_ATLAS_ENTITIES, false);
+  assert.ok(props.counts.lowland >= 30, `Expected lowland grove trees, got ${props.counts.lowland}`);
+  assert.ok(props.counts.mid >= 30, `Expected mid-altitude pines, got ${props.counts.mid}`);
+  assert.ok(props.counts.alpine >= 15, `Expected high-altitude alpine firs, got ${props.counts.alpine}`);
+  props.dispose();
 });
