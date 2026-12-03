@@ -37,10 +37,10 @@ import {
   WORLD_EDGE_RADIUS,
 } from '../world/explorerMath';
 import {
-  advanceDayNightPhase,
-  DEFAULT_DAY_START_PHASE,
   evaluateDayNightLighting,
+  parseDayNightPhaseOverride,
   resolveInitialDayNightPhase,
+  syncOrAdvanceDayNightPhase,
 } from '../world/dayNightCycle';
 import {
   computeWaterAudioLevels,
@@ -497,10 +497,9 @@ export function ShanHaiScene({
     let lastDiscreteKey = '';
     let lastStepIndex = Math.floor(explorerSim.walkPhase / Math.PI);
     let footprintTracker = createFootprintStepTracker();
-    let dayNightPhase = resolveInitialDayNightPhase(
-      typeof window !== 'undefined' ? window.location.search : '',
-    );
-    const atlasDayAtmosphere = evaluateDayNightLighting(DEFAULT_DAY_START_PHASE);
+    const dayNightSearch = typeof window !== 'undefined' ? window.location.search : '';
+    const hasTimeOverride = parseDayNightPhaseOverride(dayNightSearch) !== null;
+    let dayNightPhase = resolveInitialDayNightPhase(dayNightSearch);
     const autoDiscoveredInSession = new Set<string>();
 
     // Camera transition state (smooth exponential damping)
@@ -870,10 +869,13 @@ export function ShanHaiScene({
           controls.enabled = false;
           activeFlight = null;
 
-          // Advance 1-hour real-time day/night cycle & update living sky dome + clouds
-          if (!stateRef.current.paused) {
-            dayNightPhase = advanceDayNightPhase(dayNightPhase, rawElapsed);
-          }
+          // 1-hour day/night cycle aligned to real-world minutes of the hour (or deterministic query override)
+          dayNightPhase = syncOrAdvanceDayNightPhase(
+            dayNightPhase,
+            rawElapsed,
+            hasTimeOverride,
+            stateRef.current.paused,
+          );
           const currentAtmosphere = evaluateDayNightLighting(dayNightPhase);
           applyAtmosphereToScene(
             currentAtmosphere,
@@ -1156,14 +1158,26 @@ export function ShanHaiScene({
           controls.enabled = true;
           travelerRig.root.visible = false;
           edgeBarrierMesh.visible = false;
-          applyAtmosphereToScene(atlasDayAtmosphere, 0, animTime + flowStep, false);
+          dayNightPhase = syncOrAdvanceDayNightPhase(
+            dayNightPhase,
+            rawElapsed,
+            hasTimeOverride,
+            stateRef.current.paused,
+          );
+          const currentAtlasAtmosphere = evaluateDayNightLighting(dayNightPhase);
+          applyAtmosphereToScene(currentAtlasAtmosphere, 0, animTime + flowStep, false);
+          const atlasViewportEl = container?.parentElement;
+          if (atlasViewportEl) {
+            atlasViewportEl.dataset.dayPeriod = currentAtlasAtmosphere.period;
+            atlasViewportEl.dataset.timePhase = currentAtlasAtmosphere.phase.toFixed(4);
+          }
           explorerAudio.update({
             active: false,
             muted: true,
             seaGain: 0,
             riverGain: 0,
-            dayFactor: 1,
-            nightFactor: 0,
+            dayFactor: currentAtlasAtmosphere.dayFactor,
+            nightFactor: currentAtlasAtmosphere.nightFactor,
             onLand: true,
             elevation: 2,
             dtSec: 0,
@@ -1410,6 +1424,9 @@ export function ShanHaiScene({
         controls.enabled = false;
         explorerCamInitialized = false;
         lastDiscreteKey = '';
+        if (!hasTimeOverride) {
+          dayNightPhase = resolveInitialDayNightPhase(dayNightSearch);
+        }
         explorerAudio.unlock();
         // Immediately set crystal/model states for every monument so frame 1 shows crystals cleanly
         for (const m of monuments) {
@@ -1427,14 +1444,18 @@ export function ShanHaiScene({
         footprintTrail.clear();
         footprintTracker = createFootprintStepTracker();
         controls.enabled = true;
-        applyAtmosphereToScene(atlasDayAtmosphere, 0, animTime, false);
+        if (!hasTimeOverride) {
+          dayNightPhase = resolveInitialDayNightPhase(dayNightSearch);
+        }
+        const atlasAtmosphere = evaluateDayNightLighting(dayNightPhase);
+        applyAtmosphereToScene(atlasAtmosphere, 0, animTime, false);
         explorerAudio.update({
           active: false,
           muted: true,
           seaGain: 0,
           riverGain: 0,
-          dayFactor: 1,
-          nightFactor: 0,
+          dayFactor: atlasAtmosphere.dayFactor,
+          nightFactor: atlasAtmosphere.nightFactor,
           onLand: true,
           elevation: 2,
           dtSec: 0,

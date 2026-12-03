@@ -40,6 +40,10 @@ import {
   WORLD_OVERVIEW_CAMERA,
 } from './world/terrainMath';
 import { EXPLORER_SPAWN } from './world/explorerMath';
+import {
+  evaluateDayNightLighting,
+  resolveInitialDayNightPhase,
+} from './world/dayNightCycle';
 import { ShanHaiScene } from './components/ShanHaiScene';
 import { TopBar } from './components/TopBar';
 import { ControlDock } from './components/ControlDock';
@@ -62,6 +66,16 @@ export default function App() {
 
   const [audioMuted, setAudioMuted] = useState(false);
 
+  const initialDayNight = useMemo(
+    () =>
+      evaluateDayNightLighting(
+        resolveInitialDayNightPhase(
+          typeof window !== 'undefined' ? window.location.search : '',
+        ),
+      ),
+    [],
+  );
+
   const explorerStateRef = useRef<ExplorerHudSnapshot>({
     x: EXPLORER_SPAWN.x,
     z: EXPLORER_SPAWN.z,
@@ -73,8 +87,8 @@ export default function App() {
     nearestDistance: Infinity,
     nearestReveal: 0,
     inspectEntityId: null,
-    dayPeriod: 'day',
-    clockLabel: '09:07',
+    dayPeriod: initialDayNight.period,
+    clockLabel: initialDayNight.clockLabel,
   });
 
   const [explorerHud, setExplorerHud] = useState<{
@@ -89,8 +103,8 @@ export default function App() {
     hitWorldEdge: false,
     nearestEntityId: null,
     inspectEntityId: null,
-    dayPeriod: 'day',
-    clockLabel: '09:07',
+    dayPeriod: initialDayNight.period,
+    clockLabel: initialDayNight.clockLabel,
   });
 
   const [activeDrawer, setActiveDrawer] = useState<DrawerTab | null>(null);

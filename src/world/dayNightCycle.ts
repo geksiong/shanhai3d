@@ -1,16 +1,15 @@
 /**
  * Pure 24-hour day/night cycle engine for Shan Hai Jing Explorer Mode.
- * Full day/night cycle completes in exactly 1 real-world hour (3600 seconds).
- *
- * Phase mapping [0, 1):
- *   0.00 = 00:00 Midnight
- *   0.25 = 06:00 Dawn / Sunrise
- *   0.50 = 12:00 High Noon
- *   0.75 = 18:00 Dusk / Sunset
+ * Full day/night cycle completes in exactly 1 real-world hour (3600 seconds),
+ * aligned to the minutes of the hour:
+ *   :00 -> 0.00 = 00:00 Midnight
+ *   :15 -> 0.25 = 06:00 Dawn / Sunrise
+ *   :30 -> 0.50 = 12:00 High Noon
+ *   :45 -> 0.75 = 18:00 Dusk / Sunset
  */
 
 export const DAY_NIGHT_CYCLE_SECONDS = 3600; // 1 hour per full day/night cycle
-export const DEFAULT_DAY_START_PHASE = 0.38; // ~09:07 crisp classical morning light
+export const DEFAULT_DAY_START_PHASE = 0.38; // ~09:07 crisp classical morning light (used for static Atlas view)
 
 export type DayPeriod = 'night' | 'dawn' | 'day' | 'dusk';
 
@@ -74,6 +73,16 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /**
+ * Maps a wall-clock Date to normalized cycle phase [0, 1) aligned to the minutes of the hour.
+ */
+export function getPhaseFromWallClock(now: Date = new Date()): number {
+  const secondsInHour =
+    now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+  const phase = (secondsInHour / DAY_NIGHT_CYCLE_SECONDS) % 1;
+  return phase < 0 ? phase + 1 : phase;
+}
+
+/**
  * Advances normalized cycle phase [0, 1) by dtSec seconds at 1 hour per full cycle.
  */
 export function advanceDayNightPhase(
@@ -109,9 +118,10 @@ export function getDayPeriod(phase: number): DayPeriod {
 }
 
 /**
- * Parses an optional URL query override (`?timePhase=0.05` or `?hour=22`) for deterministic previewing.
+ * Parses an optional URL query override (`?timePhase=0.05`, `?hour=22`, or `?minute=45`)
+ * for deterministic previewing. Returns null when no override is present.
  */
-export function resolveInitialDayNightPhase(search: string): number {
+export function parseDayNightPhaseOverride(search: string): number | null {
   try {
     const params = new URLSearchParams(search);
     const phaseParam = params.get('timePhase');
@@ -124,10 +134,39 @@ export function resolveInitialDayNightPhase(search: string): number {
       const parsed = Number.parseFloat(hourParam);
       if (Number.isFinite(parsed)) return (((parsed / 24) % 1) + 1) % 1;
     }
+    const minuteParam = params.get('minute') ?? params.get('min');
+    if (minuteParam !== null) {
+      const parsed = Number.parseFloat(minuteParam);
+      if (Number.isFinite(parsed)) return (((parsed / 60) % 1) + 1) % 1;
+    }
   } catch {
     // Ignore malformed query strings
   }
-  return DEFAULT_DAY_START_PHASE;
+  return null;
+}
+
+/**
+ * Resolves initial day/night phase from URL override if present, or aligned to wall-clock minutes.
+ */
+export function resolveInitialDayNightPhase(search: string, now: Date = new Date()): number {
+  const override = parseDayNightPhaseOverride(search);
+  return override !== null ? override : getPhaseFromWallClock(now);
+}
+
+/**
+ * Keeps day/night phase aligned to real-world minutes of the hour when unpaused without an override,
+ * or advances deterministically from an active URL override.
+ */
+export function syncOrAdvanceDayNightPhase(
+  currentPhase: number,
+  dtSec: number,
+  hasOverride: boolean,
+  paused: boolean,
+  now: Date = new Date(),
+): number {
+  if (paused) return ((currentPhase % 1) + 1) % 1;
+  if (hasOverride) return advanceDayNightPhase(currentPhase, dtSec);
+  return getPhaseFromWallClock(now);
 }
 
 // Classical Qinglu Shanshui palettes across the 24-hour sky arc
