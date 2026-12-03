@@ -47,15 +47,15 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
 
   // Inner North Realm — Mount Zhong & Northern Crags (6 inner sites)
   { x: -2, z: -28, height: 12.2, radius: 9.4, sharpness: 2.3 }, // Mount Zhong
-  { x: -17, z: -28, height: 9.4, radius: 8.2, sharpness: 2.2 }, // Zhulong
+  { x: -17, z: -28, height: 5.4, radius: 7.4, sharpness: 1.9 }, // Northern ridge foothill
   { x: 15, z: -24, height: 8.4, radius: 7.8, sharpness: 2.1 }, // Jingwei
   { x: -11, z: -39, height: 8.4, radius: 7.4, sharpness: 2.1 }, // Bo Steed
   { x: 15, z: -37, height: 8.0, radius: 7.2, sharpness: 2.1 }, // Feiyi
   { x: 24, z: -30, height: 8.0, radius: 7.4, sharpness: 2.1 }, // Zhujian
 
-  // Inner East Realm — Coastal Ridges framing the Bohai Inland Sea (3 inner sites + coastal spits)
+  // Inner East Realm — Coastal Ridges framing the Bohai Inland Sea (2 inner sites + coastal spits)
   { x: 20, z: 4, height: 6.2, radius: 7.4, sharpness: 1.9 }, // Dang Kang
-  { x: 26, z: -18, height: 7.5, radius: 7.4, sharpness: 2.0 }, // Yinglong
+  { x: 26, z: -18, height: 4.8, radius: 7.0, sharpness: 1.8 }, // Bohai northern coastal headland
   { x: 25, z: 14, height: 6.8, radius: 7.4, sharpness: 1.9 }, // Fei
   // Framing promontories partially enclosing Bohai Inland Sea like a natural classical gulf
   { x: 38, z: -15, height: 4.5, radius: 5.8, sharpness: 1.8 },
@@ -67,12 +67,13 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
  * Separated from the Inner Continent by the navigable Four Seas ocean channel.
  */
 export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
-  // Beyond the Eastern Sea (海外东经 · 大荒东经)
+  // Beyond the Eastern & Northeastern Sea (海外东经 · 大荒东经)
   { x: 61, z: -13, height: 7.8, radius: 7.8, sharpness: 2.0 }, // Penglai Isle
   { x: 70, z: -5, height: 6.2, radius: 8.2, sharpness: 1.8 }, // Country of Gentlemen (hub)
   { x: 66, z: 10, height: 6.6, radius: 8.4, sharpness: 1.9 }, // Fusang Sun-Tree Isle (hub)
   { x: 64, z: -27, height: 7.2, radius: 7.5, sharpness: 2.1 }, // Kui — Mount Liubo
   { x: 59, z: 24, height: 6.4, radius: 7.4, sharpness: 1.9 }, // Goumang Isle
+  { x: 50, z: -43, height: 8.2, radius: 7.6, sharpness: 2.0 }, // Yinglong — Xiongli Mound
 
   // Beyond the Southern Sea (海外南经 · 大荒南经)
   { x: 3, z: 66, height: 6.4, radius: 8.5, sharpness: 1.8 }, // Land of Feathered Folk (hub)
@@ -82,9 +83,10 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: -64, z: -18, height: 11.4, radius: 9.0, sharpness: 2.1 }, // Mount Buzhou (hub)
   { x: -66, z: 6, height: 7.8, radius: 8.0, sharpness: 1.9 }, // Xing Tian — Mount Changyang
 
-  // Beyond the Northern Sea (海外北经 · 大荒北经)
+  // Beyond the Northern & Northwestern Sea (海外北经 · 大荒北经)
   { x: -2, z: -66, height: 10.0, radius: 8.8, sharpness: 2.1 }, // Mount Youdu (hub)
-  { x: -26, z: -61, height: 8.0, radius: 7.8, sharpness: 2.0 }, // Xiangliu — Northern Flood Isle
+  { x: -26, z: -61, height: 8.0, radius: 7.8, sharpness: 2.0 }, // Xiangliu — Northern Flood Isle (hub)
+  { x: -46, z: -48, height: 9.6, radius: 8.2, sharpness: 2.1 }, // Zhulong — Mount Zhangwei
 ];
 
 export const MASSIF_PEAKS: readonly MountainPeakSpec[] = [

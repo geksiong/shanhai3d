@@ -84,7 +84,7 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
     category: 'location',
     realm: 'west',
     chapterZh: '大荒北经 · 海内经',
-    chapterEn: 'Classic of the Great Wilderness: North',
+    chapterEn: 'Classic Within the Seas & Great Wilderness',
     coordinates: { x: 0, z: 0 },
     monumentStyle: 'denglin_grove',
     accentHex: '#C64A2C',
@@ -269,13 +269,13 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
       'Archetypal coastal water sovereign reflecting eight-direction compass cosmology.',
   },
 
-  // ================= NESTED IN MOUNT QINGQIU (2) =================
+  // ================= NESTED IN LAND OF FEATHERED FOLK (2 — Beyond Southern Sea) =================
   {
     id: 'land-of-immortals',
     catalogNumber: 'SHJ-WL09',
     packId: 'wilderness-legends',
     placementMode: 'nested',
-    parentHubId: 'mount-qingqiu',
+    parentHubId: 'feathered-folk',
     nameEn: 'Land of Immortals',
     nameZh: '不死民',
     pinyin: 'Bùsǐ Mín',
@@ -288,9 +288,9 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
     accentHex: '#2E5E4E',
     omenOrNature: 'Undying Southern People of the Sweet-Water Spring',
     summary:
-      'A serene southern country east of the Tangled-Chest People whose dark-complexioned inhabitants drink from the Red Spring and live for boundless centuries without death.',
+      'A serene overseas southern country east of the Tangled-Chest People whose dark-complexioned inhabitants drink from the Red Spring and live for boundless centuries without death.',
     historicalDescription: [
-      'Beside the emerald hills of Mount Qingqiu and the southern coast lies the fabled Land of Immortals (Busi Min), nourished by the Tree of Immortality and the luminous Red Spring.',
+      'Beyond the Southern Sea beside the winged realm of the Feathered Folk lies the fabled Land of Immortals (Busi Min), nourished by the Tree of Immortality and the luminous Red Spring.',
       'Guo Pu’s classic commentary remarks that its people are born dark-skinned, serene of temperament, and eternally long-lived—a vision that profoundly shaped early Daoist ideals of physical longevity.',
     ],
     originalChinese:
@@ -298,7 +298,7 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
     englishTranslation:
       'The People of Immortality dwell to its east; they are dark in complexion, enjoy boundless longevity, and never die. In the Country of Immortality, of the clan A, they nourish themselves upon the Sweet Tree.',
     appearanceOrGeography:
-      'Tranquil southern courtyard pavilion sheltered by evergreen groves near Mount Qingqiu.',
+      'Tranquil overseas southern courtyard pavilion sheltered by evergreen groves beside the Land of Feathered Folk.',
     culturalSignificance:
       'Early literary seed of China’s quest for earthly immortality and the paradise islands.',
   },
@@ -307,7 +307,7 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
     catalogNumber: 'SHJ-WL10',
     packId: 'wilderness-legends',
     placementMode: 'nested',
-    parentHubId: 'mount-qingqiu',
+    parentHubId: 'feathered-folk',
     nameEn: 'Three-Headed Country',
     nameZh: '三首国',
     pinyin: 'Sānshǒu Guó',
@@ -322,7 +322,7 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
     summary:
       'An overseas southern realm east of the Kunlun ruins whose citizens share one torso crowned by three distinct heads—one waking while another rests.',
     historicalDescription: [
-      'The Overseas Southern Classic delights in cataloging remarkable human variations at the margins of the known world. The Three-Headed Country (Sanshou Guo) sits near the southern approaches to Qingqiu and the Feathered Folk, illustrated in virtually every Ming and Qing woodblock edition of the Shan Hai Jing.',
+      'The Overseas Southern Classic delights in cataloging remarkable human variations beyond the Four Seas. The Three-Headed Country (Sanshou Guo) sits on the southern outer island near the Feathered Folk, illustrated in virtually every Ming and Qing woodblock edition of the Shan Hai Jing.',
       'Later encyclopedias such as the Sancai Tuhui admired its people’s harmonious coordination, turning a strange distant report into a charming emblem of cooperative watchfulness.',
     ],
     originalChinese:
@@ -330,18 +330,18 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
     englishTranslation:
       'The Three-Headed Country lies to its east; its people have a single body and three heads. Some say it lies east of the Chisel-Tooth people.',
     appearanceOrGeography:
-      'Elevated timber watch-pavilion overlooking the southern foothills of Mount Qingqiu.',
+      'Elevated timber watch-pavilion overlooking the southern sea cliffs beside the Land of Feathered Folk.',
     culturalSignificance:
       'One of the most recognizable illustrated overseas nations in Ming-Qing Shan Hai Jing woodblocks.',
   },
 
-  // ================= NESTED IN MOUNT ZHONG (2) =================
+  // ================= NESTED IN MOUNT YOUDU (2 — Beyond Northern Sea) =================
   {
     id: 'yuqiang',
     catalogNumber: 'SHJ-WL11',
     packId: 'wilderness-legends',
     placementMode: 'nested',
-    parentHubId: 'mount-zhong',
+    parentHubId: 'mount-youdu',
     nameEn: 'Yuqiang',
     nameZh: '禺强',
     pinyin: 'Yúqiáng',
@@ -356,7 +356,7 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
     summary:
       'The avian-bodied, human-faced sovereign of the North who wears twin azure serpents at his ears and rides twin serpents to summon the winter gales.',
     historicalDescription: [
-      'Partnered with Zhulong in the shadowy northern realms around Mount Zhong, Yuqiang commands both the Northern Sea and the biting polar wind (Yufeng). Commentators note his dual epiphany: as sea deity he takes the form of a colossal whale or dark fish, while as wind deity he spreads vast feathered wings.',
+      'Dwelling on the polar islands beyond the Northern Sea around Mount Youdu, Yuqiang commands both the Northern Sea and the biting polar wind (Yufeng). Commentators note his dual epiphany: as sea deity he takes the form of a colossal whale or dark fish, while as wind deity he spreads vast feathered wings.',
       'This duality directly connects Yuqiang to the Peng bird and Kun fish of the Zhuangzi—transforming from abyssal leviathan into sky-spanning bird.',
     ],
     originalChinese:
@@ -364,16 +364,18 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
     englishTranslation:
       'In the North dwells Yuqiang: with a human face and the body of a bird, wearing two azure serpents at his ears and treading upon two azure serpents.',
     appearanceOrGeography:
-      'Winged azurite wind-spirit perched along Mount Zhong’s northern glacier ridge.',
+      'Winged azurite wind-spirit perched along Mount Youdu’s northern sea-crag beyond the Northern Sea.',
     culturalSignificance:
       'Sovereign of the Northern Quadrant and mythological cousin to the Kun-Peng transformation.',
   },
+
+  // ================= NESTED IN XIANGLIU ISLE (1 — Beyond Northern Sea) =================
   {
     id: 'yu-the-great',
     catalogNumber: 'SHJ-WL12',
     packId: 'wilderness-legends',
     placementMode: 'nested',
-    parentHubId: 'mount-zhong',
+    parentHubId: 'xiangliu',
     nameEn: 'Yu the Great',
     nameZh: '大禹',
     pinyin: 'Dà Yǔ',
@@ -386,17 +388,17 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
     accentHex: '#B68A45',
     omenOrNature: 'Heroic Tamer of the Great Flood & Cartographer of the Nine Provinces',
     summary:
-      'The legendary flood-taming sovereign who slew the venomous nine-headed Xiangliu north of Mount Kunlun, raised the Terrace of the Emperors, and ordered the rivers of China.',
+      'The legendary flood-taming sovereign who slew the venomous nine-headed Xiangliu beyond the Northern Sea, raised the Terrace of the Emperors, and ordered the rivers of China.',
     historicalDescription: [
       'Although the Shan Hai Jing was traditionally attributed to Yu the Great and his assistant Boyi surveying the mountains and seas after taming the deluge, Yu himself appears directly inside its pages as a tireless civilizing hero.',
-      'Near the northern wilderness he overcame Xiangliu, whose toxic blood fouled the marshlands, draining the swamp into a pond and erecting the sacred Terrace of the Sovereign Emperors.',
+      'On the outer northern flood island he overcame Xiangliu, whose toxic blood fouled the marshlands, draining the swamp into a pond and erecting the sacred Terrace of the Sovereign Emperors.',
     ],
     originalChinese:
       '禹杀相柳，其血腥，不可以树五谷种。禹厥之，三仞三沮，乃以为众帝之台，在昆仑之北，柔利之东。',
     englishTranslation:
       'Yu slew Xiangliu, whose foul blood rendered the soil unfit for the five grains. Yu dug away the tainted earth; three times to a depth of three ren it collapsed, so he transformed the basin into a pond and built the Terrace of the Emperors north of Kunlun and east of Rouli.',
     appearanceOrGeography:
-      'Stepped ritual jade survey altar commemorating Yu’s flood channels beside Mount Zhong.',
+      'Stepped ritual jade survey altar commemorating Yu’s flood channels beside Xiangliu’s outer northern isle.',
     culturalSignificance:
       'Traditional legendary patron of the Shan Hai Jing and archetype of selfless civic engineering.',
   },

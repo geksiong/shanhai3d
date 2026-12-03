@@ -90,12 +90,18 @@ test('Inland Seas carve below sea level inside the Inner Continent, while Four S
     'country-of-gentlemen',
     'kui',
     'goumang',
+    'yinglong',
     'feathered-folk',
     'zhurong',
     'mount-buzhou',
     'xing-tian',
     'mount-youdu',
     'xiangliu',
+    'zhulong',
+    'land-of-immortals',
+    'three-headed-country',
+    'yuqiang',
+    'yu-the-great',
   ];
   for (const id of outerIds) {
     const e = ENTITY_BY_ID[id];
