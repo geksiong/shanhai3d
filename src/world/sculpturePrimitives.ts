@@ -34,6 +34,7 @@ export function createTaperedTubeGeometry(
   options?: {
     squashY?: number;
     ridgeAmp?: number;
+    capStart?: boolean;
     capEnd?: boolean;
   },
 ): THREE.BufferGeometry {
@@ -41,11 +42,18 @@ export function createTaperedTubeGeometry(
   const frames = curve.computeFrenetFrames(tubularSegments, false);
   const squashY = options?.squashY ?? 1.0;
   const ridgeAmp = options?.ridgeAmp ?? 0;
+  const capStart = options?.capStart ?? true;
+  const capEnd = options?.capEnd ?? true;
 
   const rings = tubularSegments + 1;
   const cols = radialSegments + 1;
-  const positions = new Float32Array(rings * cols * 3);
-  const uvs = new Float32Array(rings * cols * 2);
+  const sideVertCount = rings * cols;
+  const startCapVerts = capStart ? cols + 1 : 0;
+  const endCapVerts = capEnd ? cols + 1 : 0;
+  const totalVerts = sideVertCount + startCapVerts + endCapVerts;
+
+  const positions = new Float32Array(totalVerts * 3);
+  const uvs = new Float32Array(totalVerts * 2);
   const indices: number[] = [];
 
   const pt = new THREE.Vector3();
@@ -88,8 +96,64 @@ export function createTaperedTubeGeometry(
         const b = (i + 1) * cols + j;
         const c = (i + 1) * cols + (j + 1);
         const d = i * cols + (j + 1);
-        indices.push(a, b, d, b, c, d);
+        // Outward-facing CCW winding: (d - a) x (b - a) = B x T = +N
+        indices.push(a, d, b, b, d, c);
       }
+    }
+  }
+
+  let cursor = sideVertCount;
+
+  // Solid start cap (t = 0, outward normal along -T)
+  if (capStart) {
+    const centerIdx = cursor++;
+    curve.getPointAt(0, pt);
+    positions[centerIdx * 3] = pt.x;
+    positions[centerIdx * 3 + 1] = pt.y;
+    positions[centerIdx * 3 + 2] = pt.z;
+    uvs[centerIdx * 2] = 0.5;
+    uvs[centerIdx * 2 + 1] = 0.5;
+
+    const rimStart = cursor;
+    for (let j = 0; j < cols; j++) {
+      const src = j;
+      positions[cursor * 3] = positions[src * 3];
+      positions[cursor * 3 + 1] = positions[src * 3 + 1];
+      positions[cursor * 3 + 2] = positions[src * 3 + 2];
+      const theta = (j / radialSegments) * Math.PI * 2;
+      uvs[cursor * 2] = 0.5 + Math.cos(theta) * 0.5;
+      uvs[cursor * 2 + 1] = 0.5 + Math.sin(theta) * 0.5;
+      cursor++;
+    }
+    for (let j = 0; j < radialSegments; j++) {
+      indices.push(centerIdx, rimStart + j + 1, rimStart + j);
+    }
+  }
+
+  // Solid end cap (t = 1, outward normal along +T)
+  if (capEnd) {
+    const centerIdx = cursor++;
+    curve.getPointAt(1, pt);
+    positions[centerIdx * 3] = pt.x;
+    positions[centerIdx * 3 + 1] = pt.y;
+    positions[centerIdx * 3 + 2] = pt.z;
+    uvs[centerIdx * 2] = 0.5;
+    uvs[centerIdx * 2 + 1] = 0.5;
+
+    const rimStart = cursor;
+    const lastRingOffset = (rings - 1) * cols;
+    for (let j = 0; j < cols; j++) {
+      const src = lastRingOffset + j;
+      positions[cursor * 3] = positions[src * 3];
+      positions[cursor * 3 + 1] = positions[src * 3 + 1];
+      positions[cursor * 3 + 2] = positions[src * 3 + 2];
+      const theta = (j / radialSegments) * Math.PI * 2;
+      uvs[cursor * 2] = 0.5 + Math.cos(theta) * 0.5;
+      uvs[cursor * 2 + 1] = 0.5 + Math.sin(theta) * 0.5;
+      cursor++;
+    }
+    for (let j = 0; j < radialSegments; j++) {
+      indices.push(centerIdx, rimStart + j, rimStart + j + 1);
     }
   }
 
@@ -103,7 +167,7 @@ export function createTaperedTubeGeometry(
 
 /**
  * Generates an authentic concave Chinese pagoda / pavilion roof with gracefully
- * sweeping eaves and flared corner ridges using a radial Lathe/custom profile.
+ * sweeping eaves, flared corner ridges, solid fascia thickness, and closed underside soffit.
  */
 export function createPagodaRoofGeometry(
   sides: number,
@@ -113,15 +177,23 @@ export function createPagodaRoofGeometry(
 ): THREE.BufferGeometry {
   const rings = 7;
   const cols = sides + 1;
-  const positions = new Float32Array((rings + 1) * cols * 3);
-  const uvs = new Float32Array((rings + 1) * cols * 2);
+  const eaveThickness = Math.max(0.035, height * 0.12);
+
+  // Vertices: top roof surface + outer fascia band (2 rows) + underside soffit (rim + center)
+  const topVertCount = (rings + 1) * cols;
+  const fasciaVertCount = 2 * cols;
+  const soffitVertCount = cols + 1;
+  const totalVerts = topVertCount + fasciaVertCount + soffitVertCount;
+
+  const positions = new Float32Array(totalVerts * 3);
+  const uvs = new Float32Array(totalVerts * 2);
   const indices: number[] = [];
 
   for (let i = 0; i <= rings; i++) {
-    const t = i / rings; // 0 = apex, 1 = outer eave
+    const t = i / rings; // 0 = closed apex, 1 = outer eave
     // Concave classical Chinese roof curvature
     const y = height * Math.pow(1 - t, 1.55) + (t > 0.78 ? (t - 0.78) * height * eaveFlare : 0);
-    const r = radius * (0.04 + 0.96 * Math.pow(t, 0.86));
+    const r = i === 0 ? 0 : radius * Math.pow(t, 0.86);
 
     for (let j = 0; j < cols; j++) {
       const u = j / sides;
@@ -146,9 +218,70 @@ export function createPagodaRoofGeometry(
         const b = (i + 1) * cols + j;
         const c = (i + 1) * cols + (j + 1);
         const d = i * cols + (j + 1);
-        indices.push(a, d, b, b, d, c);
+        if (i === 0) {
+          // Apex ring collapses to a single point; emit one non-degenerate outward fan triangle
+          indices.push(b, d, c);
+        } else {
+          indices.push(a, d, b, b, d, c);
+        }
       }
     }
+  }
+
+  // Outer eave fascia lip giving solid architectural edge thickness
+  const outerEaveOffset = rings * cols;
+  const fasciaTopStart = topVertCount;
+  const fasciaBotStart = topVertCount + cols;
+  for (let j = 0; j < cols; j++) {
+    const src = outerEaveOffset + j;
+    const tx = positions[src * 3];
+    const ty = positions[src * 3 + 1];
+    const tz = positions[src * 3 + 2];
+
+    const topIdx = fasciaTopStart + j;
+    positions[topIdx * 3] = tx;
+    positions[topIdx * 3 + 1] = ty;
+    positions[topIdx * 3 + 2] = tz;
+    uvs[topIdx * 2] = (j / sides) * sides * 0.5;
+    uvs[topIdx * 2 + 1] = 1;
+
+    const botIdx = fasciaBotStart + j;
+    positions[botIdx * 3] = tx * 0.96;
+    positions[botIdx * 3 + 1] = ty - eaveThickness;
+    positions[botIdx * 3 + 2] = tz * 0.96;
+    uvs[botIdx * 2] = (j / sides) * sides * 0.5;
+    uvs[botIdx * 2 + 1] = 0.92;
+  }
+  for (let j = 0; j < sides; j++) {
+    const t0 = fasciaTopStart + j;
+    const t1 = fasciaTopStart + j + 1;
+    const b0 = fasciaBotStart + j;
+    const b1 = fasciaBotStart + j + 1;
+    indices.push(t0, t1, b0, b0, t1, b1);
+  }
+
+  // Closed underside soffit so low-angle views never see a hollow open roof
+  const soffitCenterIdx = topVertCount + fasciaVertCount;
+  const eaveBaseY = positions[fasciaBotStart * 3 + 1];
+  positions[soffitCenterIdx * 3] = 0;
+  positions[soffitCenterIdx * 3 + 1] = eaveBaseY;
+  positions[soffitCenterIdx * 3 + 2] = 0;
+  uvs[soffitCenterIdx * 2] = 0.5;
+  uvs[soffitCenterIdx * 2 + 1] = 0.5;
+
+  const soffitRimStart = soffitCenterIdx + 1;
+  for (let j = 0; j < cols; j++) {
+    const src = fasciaBotStart + j;
+    const dst = soffitRimStart + j;
+    positions[dst * 3] = positions[src * 3];
+    positions[dst * 3 + 1] = positions[src * 3 + 1];
+    positions[dst * 3 + 2] = positions[src * 3 + 2];
+    const angle = (j / sides) * Math.PI * 2;
+    uvs[dst * 2] = 0.5 + Math.cos(angle) * 0.5;
+    uvs[dst * 2 + 1] = 0.5 + Math.sin(angle) * 0.5;
+  }
+  for (let j = 0; j < sides; j++) {
+    indices.push(soffitCenterIdx, soffitRimStart + j, soffitRimStart + j + 1);
   }
 
   const geo = new THREE.BufferGeometry();
@@ -308,9 +441,9 @@ export function createHumanDeityHead(
     }
   }
 
-  // Hair cap
-  const hairCap = addPart(head, new THREE.SphereGeometry(0.245, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat, 0, 0.05, -0.02, castShadow);
-  hairCap.scale.set(0.96, 1.05, 1.02);
+  // Solid closed sculpted hair volume framing the crown and nape (no open hemisphere rim)
+  const hairCap = addPart(head, new THREE.SphereGeometry(0.238, 12, 10), hairMat, 0, 0.075, -0.045, castShadow);
+  hairCap.scale.set(0.96, 0.96, 0.98);
 
   // Crown / Headdress
   const crown = options?.crownStyle ?? 'topknot';

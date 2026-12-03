@@ -164,14 +164,16 @@ export function buildTravelerAndBoat(
   rightLeg.add(rightLegMesh, rightBoot);
   travelerGroup.add(leftLeg, rightLeg);
 
-  // Flowing tapered scholar coat (LatheGeometry silhouette)
+  // Flowing tapered scholar coat (closed watertight LatheGeometry silhouette)
   const coatPoints = [
+    new THREE.Vector2(0.0, 0.0),
     new THREE.Vector2(0.36, 0.0),
     new THREE.Vector2(0.31, 0.25),
     new THREE.Vector2(0.24, 0.55),
     new THREE.Vector2(0.22, 0.82),
     new THREE.Vector2(0.27, 1.02),
     new THREE.Vector2(0.16, 1.1),
+    new THREE.Vector2(0.0, 1.1),
   ];
   const coatGeo = trackGeo(new THREE.LatheGeometry(coatPoints, 14));
   const coatMesh = new THREE.Mesh(coatGeo, robeMat);

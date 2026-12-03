@@ -13,6 +13,7 @@ import {
   buildRiverWaystone,
   buildSeaSculpture,
 } from '../world/shanhaiModels';
+import { createTaperedTubeGeometry } from '../world/sculpturePrimitives';
 import { computeModelFraming, computeZoomStep } from '../utils/mediaCarousel';
 import { ClassicalEmblemPlate } from './ClassicalEmblemPlate';
 
@@ -123,15 +124,18 @@ function buildShowcaseSubject(
       metalness: 0.3,
     });
     ownedMaterials.push(waterMat);
-    const channelCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-1.32, 0.23, 0.65),
-      new THREE.Vector3(-0.42, 0.23, 0.12),
-      new THREE.Vector3(0.42, 0.23, -0.16),
-      new THREE.Vector3(1.32, 0.23, -0.62),
-    ]);
-    const ribbon = new THREE.Mesh(new THREE.TubeGeometry(channelCurve, 24, 0.28, 8, false), waterMat);
+    const channelPoints = [
+      new THREE.Vector3(-1.26, 0, 0.62),
+      new THREE.Vector3(-0.42, 0, 0.12),
+      new THREE.Vector3(0.42, 0, -0.16),
+      new THREE.Vector3(1.26, 0, -0.58),
+    ];
+    const ribbon = new THREE.Mesh(
+      createTaperedTubeGeometry(channelPoints, (t) => 0.16 + Math.sin(t * Math.PI) * 0.14, 24, 10),
+      waterMat,
+    );
     ribbon.scale.set(1, 0.22, 1);
-    ribbon.position.y = 0.2;
+    ribbon.position.y = 0.23;
     group.add(ribbon);
 
     const rim = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.055, 8, 36), mats.bronze);

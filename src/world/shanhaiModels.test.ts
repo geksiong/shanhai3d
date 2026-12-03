@@ -147,3 +147,105 @@ test('All 9 sea markers and the river waystone build valid finite 3D sculptures'
     mats.dispose();
   }
 });
+
+function checkClosedOutwardMesh(mesh: THREE.Mesh): {
+  signedVolume: number;
+  openBoundaryEdges: number;
+} {
+  const geo = mesh.geometry;
+  const pos = geo.getAttribute('position');
+  if (!pos) return { signedVolume: 0, openBoundaryEdges: 0 };
+  const idx = geo.getIndex();
+  const triCount = idx ? idx.count / 3 : pos.count / 3;
+
+  const q = (n: number) => {
+    const v = Math.round(n * 1000);
+    return v === 0 ? 0 : v;
+  };
+  const keyOf = (p: THREE.Vector3) => `${q(p.x)},${q(p.y)},${q(p.z)}`;
+
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  const cross = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    center.x += pos.getX(i);
+    center.y += pos.getY(i);
+    center.z += pos.getZ(i);
+  }
+  center.divideScalar(Math.max(1, pos.count));
+
+  let signedVol6 = 0;
+  const edgeCounts = new Map<string, number>();
+  const recordEdge = (p1: THREE.Vector3, p2: THREE.Vector3) => {
+    const k1 = keyOf(p1);
+    const k2 = keyOf(p2);
+    if (k1 === k2) return;
+    const ek = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+    edgeCounts.set(ek, (edgeCounts.get(ek) || 0) + 1);
+  };
+
+  for (let t = 0; t < triCount; t++) {
+    const i0 = idx ? idx.getX(t * 3) : t * 3;
+    const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+    const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+    a.fromBufferAttribute(pos, i0);
+    b.fromBufferAttribute(pos, i1);
+    c.fromBufferAttribute(pos, i2);
+    ab.subVectors(b, a);
+    ac.subVectors(c, a);
+    cross.crossVectors(ab, ac);
+    if (cross.lengthSq() < 1e-12) continue;
+    signedVol6 += a.clone().sub(center).dot(cross);
+    recordEdge(a, b);
+    recordEdge(b, c);
+    recordEdge(c, a);
+  }
+
+  let openBoundaryEdges = 0;
+  for (const count of edgeCounts.values()) {
+    if (count === 1) openBoundaryEdges++;
+  }
+
+  return { signedVolume: signedVol6 / 6, openBoundaryEdges };
+}
+
+test('All 68 entity sculptures have outward-facing watertight solid meshes (zero inside-out or half-open parts)', () => {
+  const mats = createMonumentMaterials(null);
+  try {
+    for (const entity of ALL_ATLAS_ENTITIES) {
+      let root: THREE.Object3D;
+      if (entity.placementMode === 'sea') {
+        root = buildSeaSculpture(entity, mats, false);
+      } else if (entity.placementMode === 'waterway') {
+        root = buildRiverWaystone(mats, false);
+      } else {
+        root = buildEntitySculpture(entity, mats, false).sculpture;
+      }
+
+      root.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return;
+        const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+        const isDoubleSided = (mat as THREE.Material | undefined)?.side === THREE.DoubleSide;
+        const { signedVolume, openBoundaryEdges } = checkClosedOutwardMesh(obj);
+        assert.ok(
+          signedVolume > 0,
+          `${entity.id} contains an inverted inside-out ${obj.geometry.type} (signedVolume=${signedVolume.toFixed(5)})`,
+        );
+        if (!isDoubleSided) {
+          assert.equal(
+            openBoundaryEdges,
+            0,
+            `${entity.id} contains a half-open ${obj.geometry.type} with ${openBoundaryEdges} open boundary edges`,
+          );
+        }
+      });
+    }
+  } finally {
+    mats.dispose();
+  }
+});
+

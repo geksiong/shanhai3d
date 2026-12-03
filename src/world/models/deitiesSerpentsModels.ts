@@ -138,9 +138,23 @@ export const DEITY_SERPENT_SCULPTURE_BUILDERS: Record<string, SculptureBuilder> 
       addPart(g, new THREE.SphereGeometry(0.032, 6, 6), mats.eyeDark, side * 0.26, 2.22, 0.455, false);
     }
 
-    // FIERCE MOUTH AT NAVEL ("以脐为口")
-    const mouth = addPart(g, new THREE.TorusGeometry(0.14, 0.042, 6, 14, Math.PI), mats.crimson, 0, 1.66, 0.36, false);
-    mouth.rotation.z = Math.PI;
+    // FIERCE MOUTH AT NAVEL ("以脐为口") — solid closed curved lip arc
+    const mouthPts = [
+      new THREE.Vector3(-0.15, 1.66, 0.35),
+      new THREE.Vector3(-0.08, 1.56, 0.39),
+      new THREE.Vector3(0.0, 1.53, 0.4),
+      new THREE.Vector3(0.08, 1.56, 0.39),
+      new THREE.Vector3(0.15, 1.66, 0.35),
+    ];
+    const mouth = addPart(
+      g,
+      createTaperedTubeGeometry(mouthPts, (t) => 0.036 + Math.sin(t * Math.PI) * 0.012, 12, 7),
+      mats.crimson,
+      0,
+      0,
+      0,
+      false,
+    );
     mouth.userData.trait = 'navelMouth';
     addPart(g, new THREE.BoxGeometry(0.24, 0.08, 0.05), mats.ivoryHorn, 0, 1.64, 0.37, false);
 
@@ -485,11 +499,11 @@ export const DEITY_SERPENT_SCULPTURE_BUILDERS: Record<string, SculptureBuilder> 
     head.position.set(0, neckAnchor.y + 0.22, neckAnchor.z + 0.2);
     g.add(head);
 
-    // Sweeping slate-teal bird wings ("鸟翼")
+    // Sweeping slate-teal bird wings anchored cleanly to the jackal shoulders ("鸟翼")
     for (const side of [-1, 1]) {
       const wing = createSculptedWing(mats, mats.azurePlumage, mats.waterCrystal, 1.28, 0.5, castShadow, 5);
       wing.scale.x = side;
-      wing.position.set(side * 0.26, 0.94, 0.14);
+      wing.position.set(side * 0.22, 0.72, 0.14);
       wing.rotation.z = side * 0.38;
       wing.userData.animRole = side > 0 ? 'wingRight' : 'wingLeft';
       g.add(wing);
@@ -654,9 +668,24 @@ export const DEITY_SERPENT_SCULPTURE_BUILDERS: Record<string, SculptureBuilder> 
     head.position.set(0, 1.84, -0.4);
     g.add(head);
 
-    // Twin solar chariot wheels & dragon heads flanking
+    // Twin solar chariot wheels & harnessed golden dragon steeds flanking
     for (const side of [-1, 1]) {
       addPart(g, new THREE.TorusGeometry(0.45, 0.05, 6, 16), mats.gold, side * 0.92, 0.52, -0.18, castShadow).rotation.y = Math.PI / 2;
+      const steedPts = [
+        new THREE.Vector3(side * 0.88, 0.54, -0.14),
+        new THREE.Vector3(side * 0.86, 0.72, 0.22),
+        new THREE.Vector3(side * 0.78, 1.02, 0.44),
+        new THREE.Vector3(side * 0.76, 1.2, 0.56),
+      ];
+      addPart(
+        g,
+        createTaperedTubeGeometry(steedPts, (t) => 0.11 * (1 - t * 0.25), 14, 7, { ridgeAmp: 0.18 }),
+        mats.gold,
+        0,
+        0,
+        0,
+        castShadow,
+      );
       const dHead = createDragonSerpentHead(mats, mats.gold, castShadow, { scale: 0.56, horned: true });
       dHead.position.set(side * 0.76, 1.24, 0.62);
       g.add(dHead);

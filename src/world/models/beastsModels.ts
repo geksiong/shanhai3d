@@ -69,8 +69,12 @@ export const BEAST_SCULPTURE_BUILDERS: Record<string, SculptureBuilder> = {
         new THREE.Vector3(spreadX * 0.88, archY, backZ),
         new THREE.Vector3(spreadX * 1.06, archY + 0.32, backZ + 0.22),
       ];
-      const tailMesh = addPart(
-        g,
+      const tailGroup = new THREE.Group();
+      tailGroup.userData.trait = 'foxTail';
+      tailGroup.userData.animRole = 'tailSway';
+
+      addPart(
+        tailGroup,
         createTaperedTubeGeometry(tPts, (t) => 0.075 + Math.sin(t * Math.PI) * 0.13, 14, 7),
         mats.ivoryFur,
         0,
@@ -78,14 +82,13 @@ export const BEAST_SCULPTURE_BUILDERS: Record<string, SculptureBuilder> = {
         0,
         castShadow,
       );
-      tailMesh.userData.trait = 'foxTail';
-      tailMesh.userData.animRole = 'tailSway';
 
-      // Cinnabar-tipped tail plume
+      // Cinnabar-tipped tail plume parented to tailGroup so it sways seamlessly with the tail
       const tip = tPts[tPts.length - 1];
-      const tipCone = addPart(g, new THREE.ConeGeometry(0.105, 0.34, 7), mats.cinnabarTip, tip.x, tip.y + 0.08, tip.z, castShadow);
+      const tipCone = addPart(tailGroup, new THREE.ConeGeometry(0.105, 0.34, 7), mats.cinnabarTip, tip.x, tip.y + 0.08, tip.z, castShadow);
       tipCone.rotation.z = -u * 0.45;
       tipCone.rotation.x = 0.25;
+      g.add(tailGroup);
     }
     return g;
   },
@@ -360,12 +363,14 @@ export const BEAST_SCULPTURE_BUILDERS: Record<string, SculptureBuilder> = {
         new THREE.Vector3(u * 0.55, 1.15 - Math.abs(u) * 0.1, -1.25),
         new THREE.Vector3(u * 0.92, 0.52 + (1 - Math.abs(u)) * 0.35, -1.78),
       ];
-      const plume = addPart(g, createTaperedTubeGeometry(pPts, (t) => 0.055 * (1 - t * 0.4), 12, 6, { squashY: 0.35 }), plumeMats[i], 0, 0, 0, castShadow);
-      plume.userData.trait = 'phoenixTail';
-      plume.userData.animRole = 'tailSway';
+      const plumeGroup = new THREE.Group();
+      plumeGroup.userData.trait = 'phoenixTail';
+      plumeGroup.userData.animRole = 'tailSway';
+      addPart(plumeGroup, createTaperedTubeGeometry(pPts, (t) => 0.055 * (1 - t * 0.4), 12, 6, { squashY: 0.35 }), plumeMats[i], 0, 0, 0, castShadow);
       // Iridescent eye-spot medallion at plume tip
       const end = pPts[pPts.length - 1];
-      addPart(g, new THREE.SphereGeometry(0.1, 8, 6), mats.gold, end.x, end.y, end.z, castShadow).scale.set(1, 0.35, 1.4);
+      addPart(plumeGroup, new THREE.SphereGeometry(0.1, 8, 6), mats.gold, end.x, end.y, end.z, castShadow).scale.set(1, 0.35, 1.4);
+      g.add(plumeGroup);
     }
     return g;
   },
@@ -373,11 +378,20 @@ export const BEAST_SCULPTURE_BUILDERS: Record<string, SculptureBuilder> = {
   // 7. Xuan Gui (旋龟): Dark-shelled tortoise with BIRD HEAD and COILING VIPER TAIL ("状如龟而鸟首虺尾")
   'xuan-gui': (mats, castShadow) => {
     const g = new THREE.Group();
-    // Domed hexagonal tortoise carapace + golden rim
-    const shell = addPart(g, new THREE.SphereGeometry(0.86, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), mats.tortoiseShell, 0, 0.38, 0, castShadow);
+    // Closed solid domed hexagonal tortoise carapace sealed cleanly onto bronze plastron
+    const shellGeo = new THREE.SphereGeometry(0.86, 16, 12);
+    const shellPos = shellGeo.getAttribute('position');
+    for (let i = 0; i < shellPos.count; i++) {
+      const py = shellPos.getY(i);
+      if (py < 0) {
+        shellPos.setY(i, py * 0.12);
+      }
+    }
+    shellGeo.computeVertexNormals();
+    const shell = addPart(g, shellGeo, mats.tortoiseShell, 0, 0.38, 0, castShadow);
     shell.scale.set(1.05, 0.78, 1.24);
-    const plastron = addPart(g, new THREE.CylinderGeometry(0.82, 0.76, 0.16, 12), mats.bronze, 0, 0.34, 0, castShadow);
-    plastron.scale.set(1.02, 1, 1.2);
+    const plastron = addPart(g, new THREE.CylinderGeometry(0.86, 0.78, 0.16, 14), mats.bronze, 0, 0.33, 0, castShadow);
+    plastron.scale.set(1.04, 1, 1.22);
 
     // 4 sturdy clawed tortoise legs
     for (const sx of [-1, 1]) {

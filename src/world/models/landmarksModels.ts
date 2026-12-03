@@ -474,9 +474,11 @@ export const LANDMARK_SCULPTURE_BUILDERS: Record<string, SculptureBuilder> = {
       g.add(tiger);
     }
 
-    // Fragrant dawn Xunhua blossoms ("有薰华草")
+    // Fragrant dawn Xunhua blossoms rooted on the terrace ("有薰华草")
     for (const bx of [-0.92, 0.92]) {
-      addPart(g, new THREE.SphereGeometry(0.14, 8, 6), mats.blossom, bx, 0.56, -0.58, castShadow);
+      addPart(g, new THREE.CylinderGeometry(0.035, 0.045, 0.28, 6), mats.foliage, bx, 0.44, -0.58, castShadow);
+      addPart(g, new THREE.SphereGeometry(0.16, 8, 6), mats.foliage, bx, 0.42, -0.58, castShadow).scale.set(1.2, 0.5, 1.2);
+      addPart(g, new THREE.SphereGeometry(0.14, 8, 6), mats.blossom, bx, 0.6, -0.58, castShadow);
     }
     return g;
   },
