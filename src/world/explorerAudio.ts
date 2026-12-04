@@ -81,6 +81,12 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
   let isMuted = false;
   let isActive = false;
   let disposed = false;
+  let suspendTimer = 0;
+  let prevMaster = -1;
+  let prevSea = -1;
+  let prevRiver = -1;
+  let prevNightWind = -1;
+  let prevNightCrickets = -1;
 
   // Randomized wildlife timers (seconds until next organic sound)
   let birdTimer = 3.2;
@@ -246,8 +252,12 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
   };
 
   const unlock = () => {
-    if (disposed) return;
+    if (disposed || isMuted || !isActive) return;
     initContext();
+    if (suspendTimer) {
+      window.clearTimeout(suspendTimer);
+      suspendTimer = 0;
+    }
     if (ctx && ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
@@ -461,10 +471,39 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
     isActive = state.active;
     isMuted = state.muted;
 
+    const shouldSilence = !state.active || state.muted || document.hidden;
+
+    if (shouldSilence) {
+      if (ctx && masterGain && Math.abs(0.0001 - prevMaster) > 0.0005) {
+        prevMaster = 0.0001;
+        masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.14);
+      }
+      if (ctx && ctx.state === 'running' && !suspendTimer) {
+        suspendTimer = window.setTimeout(() => {
+          suspendTimer = 0;
+          if (!disposed && ctx && ctx.state === 'running') {
+            ctx.suspend().catch(() => {});
+          }
+        }, 320);
+      }
+      return;
+    }
+
+    if (suspendTimer) {
+      window.clearTimeout(suspendTimer);
+      suspendTimer = 0;
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+
     if (ctx && masterGain && seaGainNode && riverGainNode && nightBedGainNode && nightCricketBedGainNode) {
       const now = ctx.currentTime;
-      const targetMaster = state.active && !state.muted ? 0.85 : 0.0001;
-      masterGain.gain.setTargetAtTime(targetMaster, now, 0.14);
+      const targetMaster = 0.85;
+      if (Math.abs(targetMaster - prevMaster) > 0.001) {
+        prevMaster = targetMaster;
+        masterGain.gain.setTargetAtTime(targetMaster, now, 0.14);
+      }
 
       const targetSea = Math.max(0.0001, state.seaGain * 0.09);
       const targetRiver = Math.max(0.0001, state.riverGain * 0.032);
@@ -474,13 +513,25 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
         state.nightFactor * (state.onLand ? 0.012 : 0.003),
       );
 
-      seaGainNode.gain.setTargetAtTime(targetSea, now, 0.22);
-      riverGainNode.gain.setTargetAtTime(targetRiver, now, 0.22);
-      nightBedGainNode.gain.setTargetAtTime(targetNightWind, now, 0.35);
-      nightCricketBedGainNode.gain.setTargetAtTime(targetNightCrickets, now, 0.35);
+      if (Math.abs(targetSea - prevSea) > 0.0004) {
+        prevSea = targetSea;
+        seaGainNode.gain.setTargetAtTime(targetSea, now, 0.22);
+      }
+      if (Math.abs(targetRiver - prevRiver) > 0.0004) {
+        prevRiver = targetRiver;
+        riverGainNode.gain.setTargetAtTime(targetRiver, now, 0.22);
+      }
+      if (Math.abs(targetNightWind - prevNightWind) > 0.0004) {
+        prevNightWind = targetNightWind;
+        nightBedGainNode.gain.setTargetAtTime(targetNightWind, now, 0.35);
+      }
+      if (Math.abs(targetNightCrickets - prevNightCrickets) > 0.0004) {
+        prevNightCrickets = targetNightCrickets;
+        nightCricketBedGainNode.gain.setTargetAtTime(targetNightCrickets, now, 0.35);
+      }
     }
 
-    if (!state.active || state.muted || state.dtSec <= 0) return;
+    if (state.dtSec <= 0) return;
 
     // Schedule organic daytime vs nighttime wildlife calls
     if (state.onLand) {
@@ -533,6 +584,10 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
     },
     dispose: () => {
       disposed = true;
+      if (suspendTimer) {
+        window.clearTimeout(suspendTimer);
+        suspendTimer = 0;
+      }
       for (const node of startedNodes) {
         try {
           node.stop();

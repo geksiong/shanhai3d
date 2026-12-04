@@ -72,6 +72,7 @@ export function createBgmEngine(): BgmEngine {
   let startedNodes: AudioScheduledSourceNode[] = [];
 
   let schedulerTimer = 0;
+  let suspendTimer = 0;
   let nextStepTime = 0;
   let stepIndex = 0;
   let phraseCycle = 0;
@@ -82,6 +83,16 @@ export function createBgmEngine(): BgmEngine {
   let lastVolume = 0.55;
   let lastPaused = false;
   let lastEffectiveGain = 0;
+
+  // Cached audio parameter targets to avoid spamming setTargetAtTime at 60-120Hz
+  let prevTargetGain = -1;
+  let prevDroneRegion: BgmRegionId | null = null;
+  let prevReverbMix = -1;
+  let prevDroneHz = -1;
+  let prevFifthHz = -1;
+  let prevOvertoneHz = -1;
+  let prevOvertoneGain = -1;
+  let prevFilterHz = -1;
 
   const initContext = () => {
     if (ctx || disposed || typeof window === 'undefined') return;
@@ -181,8 +192,18 @@ export function createBgmEngine(): BgmEngine {
 
     noiseBuf = createNoiseBuffer(ctx, 1.2);
     nextStepTime = ctx.currentTime + 0.08;
+  };
 
-    schedulerTimer = window.setInterval(scheduleSteps, 110);
+  const startScheduler = () => {
+    if (schedulerTimer || disposed) return;
+    schedulerTimer = window.setInterval(scheduleSteps, 120);
+  };
+
+  const stopScheduler = () => {
+    if (schedulerTimer) {
+      window.clearInterval(schedulerTimer);
+      schedulerTimer = 0;
+    }
   };
 
   const scaleDegreeToHz = (theme: BgmThemeSpec, degree: number, octaveShift = 0): number => {
@@ -233,6 +254,9 @@ export function createBgmEngine(): BgmEngine {
         osc2.connect(h2Gain);
         h2Gain.connect(lp);
         lp.connect(noteOut);
+        osc1.onended = () => {
+          noteOut.disconnect();
+        };
         osc1.start(time);
         osc2.start(time);
         osc1.stop(time + dur * 1.5);
@@ -258,6 +282,9 @@ export function createBgmEngine(): BgmEngine {
 
         osc.connect(formant);
         formant.connect(noteOut);
+        osc.onended = () => {
+          noteOut.disconnect();
+        };
         osc.start(time);
         osc.stop(time + dur * 1.1);
         break;
@@ -290,6 +317,9 @@ export function createBgmEngine(): BgmEngine {
         osc.connect(noteOut);
         h2.connect(h2Gain);
         h2Gain.connect(noteOut);
+        osc.onended = () => {
+          noteOut.disconnect();
+        };
         osc.start(time);
         h2.start(time);
         vib.start(time);
@@ -324,6 +354,9 @@ export function createBgmEngine(): BgmEngine {
         oscB.connect(mixB);
         mixB.connect(lp);
         lp.connect(noteOut);
+        oscA.onended = () => {
+          noteOut.disconnect();
+        };
         oscA.start(time);
         oscB.start(time);
         oscA.stop(time + dur * 1.3);
@@ -349,6 +382,9 @@ export function createBgmEngine(): BgmEngine {
 
         osc.connect(lp);
         lp.connect(noteOut);
+        osc.onended = () => {
+          noteOut.disconnect();
+        };
         osc.start(time);
         osc.stop(time + dur * 1.3);
         break;
@@ -376,6 +412,9 @@ export function createBgmEngine(): BgmEngine {
         oscA.connect(bp);
         oscB.connect(bp);
         bp.connect(noteOut);
+        oscA.onended = () => {
+          noteOut.disconnect();
+        };
         oscA.start(time);
         oscB.start(time);
         oscA.stop(time + dur * 1.1);
@@ -395,7 +434,8 @@ export function createBgmEngine(): BgmEngine {
         noteOut.gain.linearRampToValueAtTime(0.18 * vel, time + 0.008);
         noteOut.gain.exponentialRampToValueAtTime(0.0001, time + dur * 1.65);
 
-        for (const [ratio, amp] of partials) {
+        for (let idx = 0; idx < partials.length; idx++) {
+          const [ratio, amp] = partials[idx];
           const osc = ctx.createOscillator();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq * ratio, time);
@@ -403,6 +443,11 @@ export function createBgmEngine(): BgmEngine {
           pGain.gain.value = amp;
           osc.connect(pGain);
           pGain.connect(noteOut);
+          if (idx === partials.length - 1) {
+            osc.onended = () => {
+              noteOut.disconnect();
+            };
+          }
           osc.start(time);
           osc.stop(time + dur * 1.7);
         }
@@ -434,6 +479,9 @@ export function createBgmEngine(): BgmEngine {
         osc2.connect(chimeGain);
         chimeGain.connect(lp);
         lp.connect(noteOut);
+        osc1.onended = () => {
+          noteOut.disconnect();
+        };
         osc1.start(time);
         osc2.start(time);
         osc1.stop(time + dur * 1.6);
@@ -460,6 +508,9 @@ export function createBgmEngine(): BgmEngine {
         fund.connect(noteOut);
         over.connect(overGain);
         overGain.connect(noteOut);
+        fund.onended = () => {
+          noteOut.disconnect();
+        };
         fund.start(time);
         over.start(time);
         fund.stop(time + dur * 1.8);
@@ -622,10 +673,17 @@ export function createBgmEngine(): BgmEngine {
   };
 
   const unlock = () => {
-    if (disposed) return;
+    if (disposed || !lastEnabled || lastVolume <= 0.001) return;
     initContext();
+    if (suspendTimer) {
+      window.clearTimeout(suspendTimer);
+      suspendTimer = 0;
+    }
     if (ctx && ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
+    }
+    if (ctx && !lastPaused && !document.hidden) {
+      startScheduler();
     }
   };
 
@@ -639,6 +697,34 @@ export function createBgmEngine(): BgmEngine {
     const targetGain = shouldSilence ? 0.0001 : Math.pow(lastVolume, 1.35) * 0.42;
     lastEffectiveGain = shouldSilence ? 0 : targetGain;
 
+    if (shouldSilence) {
+      stopScheduler();
+      if (ctx && masterGain && Math.abs(targetGain - prevTargetGain) > 0.0002) {
+        prevTargetGain = targetGain;
+        masterGain.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.12);
+      }
+      if (ctx && ctx.state === 'running' && !suspendTimer) {
+        suspendTimer = window.setTimeout(() => {
+          suspendTimer = 0;
+          if (!disposed && ctx && ctx.state === 'running') {
+            ctx.suspend().catch(() => {});
+          }
+        }, 320);
+      }
+      return buildSnapshot();
+    }
+
+    if (suspendTimer) {
+      window.clearTimeout(suspendTimer);
+      suspendTimer = 0;
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    if (ctx) {
+      startScheduler();
+    }
+
     if (
       ctx &&
       masterGain &&
@@ -651,18 +737,42 @@ export function createBgmEngine(): BgmEngine {
     ) {
       const now = ctx.currentTime;
       const theme = currentZone.theme;
-      masterGain.gain.setTargetAtTime(targetGain, now, 0.16);
-      reverbSend.gain.setTargetAtTime(theme.reverbMix, now, 0.55);
 
-      droneRootOsc.frequency.setTargetAtTime(midiToHz(theme.droneMidi), now, 0.85);
-      droneFifthOsc.frequency.setTargetAtTime(midiToHz(theme.droneFifthMidi), now, 0.85);
-      droneOvertoneOsc.frequency.setTargetAtTime(
-        midiToHz(theme.rootMidi + 12 + (currentZone.exoticness > 0.65 ? 1 : 0)),
-        now,
-        0.95,
-      );
-      droneOvertoneGain.gain.setTargetAtTime(theme.overtoneGain, now, 0.75);
-      droneFilter.frequency.setTargetAtTime(theme.droneBrightnessHz, now, 0.75);
+      if (Math.abs(targetGain - prevTargetGain) > 0.0005) {
+        prevTargetGain = targetGain;
+        masterGain.gain.setTargetAtTime(targetGain, now, 0.16);
+      }
+
+      if (prevDroneRegion !== currentZone.primaryRegion || Math.abs(theme.reverbMix - prevReverbMix) > 0.005) {
+        prevDroneRegion = currentZone.primaryRegion;
+        prevReverbMix = theme.reverbMix;
+        reverbSend.gain.setTargetAtTime(theme.reverbMix, now, 0.55);
+      }
+
+      const droneHz = midiToHz(theme.droneMidi);
+      const fifthHz = midiToHz(theme.droneFifthMidi);
+      const overtoneHz = midiToHz(theme.rootMidi + 12 + (currentZone.exoticness > 0.65 ? 1 : 0));
+
+      if (Math.abs(droneHz - prevDroneHz) > 0.05) {
+        prevDroneHz = droneHz;
+        droneRootOsc.frequency.setTargetAtTime(droneHz, now, 0.85);
+      }
+      if (Math.abs(fifthHz - prevFifthHz) > 0.05) {
+        prevFifthHz = fifthHz;
+        droneFifthOsc.frequency.setTargetAtTime(fifthHz, now, 0.85);
+      }
+      if (Math.abs(overtoneHz - prevOvertoneHz) > 0.05) {
+        prevOvertoneHz = overtoneHz;
+        droneOvertoneOsc.frequency.setTargetAtTime(overtoneHz, now, 0.95);
+      }
+      if (Math.abs(theme.overtoneGain - prevOvertoneGain) > 0.002) {
+        prevOvertoneGain = theme.overtoneGain;
+        droneOvertoneGain.gain.setTargetAtTime(theme.overtoneGain, now, 0.75);
+      }
+      if (Math.abs(theme.droneBrightnessHz - prevFilterHz) > 1) {
+        prevFilterHz = theme.droneBrightnessHz;
+        droneFilter.frequency.setTargetAtTime(theme.droneBrightnessHz, now, 0.75);
+      }
     }
 
     return buildSnapshot();
@@ -674,9 +784,10 @@ export function createBgmEngine(): BgmEngine {
     getSnapshot: buildSnapshot,
     dispose: () => {
       disposed = true;
-      if (schedulerTimer) {
-        window.clearInterval(schedulerTimer);
-        schedulerTimer = 0;
+      stopScheduler();
+      if (suspendTimer) {
+        window.clearTimeout(suspendTimer);
+        suspendTimer = 0;
       }
       for (const node of startedNodes) {
         try {

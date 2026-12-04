@@ -206,10 +206,11 @@ export function ShanHaiScene({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
 
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
@@ -476,20 +477,53 @@ export function ShanHaiScene({
     const explorerAudio = createExplorerAudioEngine();
     const bgmEngine = createBgmEngine();
 
-    const syncBgm = (posX: number, posZ: number) => {
+    const setDatasetIfChanged = (
+      el: HTMLElement | null | undefined,
+      key: string,
+      value: string,
+    ) => {
+      if (el && el.dataset[key] !== value) {
+        el.dataset[key] = value;
+      }
+    };
+
+    let lastBgmX = NaN;
+    let lastBgmZ = NaN;
+    let lastBgmEnabled: boolean | null = null;
+    let lastBgmVolume = -1;
+    let lastBgmPaused: boolean | null = null;
+
+    const syncBgm = (posX: number, posZ: number, force = false) => {
+      const { bgmEnabled: en, bgmVolume: vol, paused: ps } = stateRef.current;
+      const moved =
+        !Number.isFinite(lastBgmX) ||
+        Math.hypot(posX - lastBgmX, posZ - lastBgmZ) > 0.15;
+      if (
+        !force &&
+        !moved &&
+        en === lastBgmEnabled &&
+        Math.abs(vol - lastBgmVolume) < 0.002 &&
+        ps === lastBgmPaused
+      ) {
+        return;
+      }
+      lastBgmX = posX;
+      lastBgmZ = posZ;
+      lastBgmEnabled = en;
+      lastBgmVolume = vol;
+      lastBgmPaused = ps;
+
       const snap = bgmEngine.update({
         x: posX,
         z: posZ,
-        enabled: stateRef.current.bgmEnabled,
-        volume: stateRef.current.bgmVolume,
-        paused: stateRef.current.paused,
+        enabled: en,
+        volume: vol,
+        paused: ps,
       });
       const vp = container?.parentElement;
-      if (vp) {
-        vp.dataset.bgmRegion = snap.region;
-        vp.dataset.bgmExoticness = snap.exoticness.toFixed(2);
-        vp.dataset.bgmActive = snap.isPlaying ? 'true' : 'false';
-      }
+      setDatasetIfChanged(vp, 'bgmRegion', snap.region);
+      setDatasetIfChanged(vp, 'bgmExoticness', snap.exoticness.toFixed(2));
+      setDatasetIfChanged(vp, 'bgmActive', snap.isPlaying ? 'true' : 'false');
     };
 
     const edgeBarrierGeo = new THREE.CylinderGeometry(
@@ -538,12 +572,21 @@ export function ShanHaiScene({
     const pressedKeys = new Set<string>();
 
     // On-demand render scheduler with afterDraw() pacing on software WebGL
+    // and throttled ambient idle cadence on hardware GPUs
     let frameId = 0;
+    let idleTimerId = 0;
     let renderBusy = false;
     let renderDirty = false;
     let disposed = false;
     let lastTickMs = performance.now();
     let animTime = 0;
+    let shadowDirty = true;
+    let lastShadowSunX = NaN;
+    let lastShadowSunY = NaN;
+    let lastShadowSunZ = NaN;
+    let lastTravelerShadowMs = 0;
+    let labelsDirty = true;
+    let lastLabelSig = '';
 
     const applyAtmosphereToScene = (
       atmo: ReturnType<typeof evaluateDayNightLighting>,
@@ -565,7 +608,19 @@ export function ShanHaiScene({
       // Position key directional light along sun by day and moon by night
       const useSun = atmo.dayFactor >= 0.35;
       const dir = useSun ? atmo.sunDir : atmo.moonDir;
-      sunKey.position.set(dir[0] * 105, Math.max(18, dir[1] * 105), dir[2] * 105);
+      const sx = dir[0] * 105;
+      const sy = Math.max(18, dir[1] * 105);
+      const sz = dir[2] * 105;
+      sunKey.position.set(sx, sy, sz);
+      if (
+        !Number.isFinite(lastShadowSunX) ||
+        Math.hypot(sx - lastShadowSunX, sy - lastShadowSunY, sz - lastShadowSunZ) > 0.35
+      ) {
+        lastShadowSunX = sx;
+        lastShadowSunY = sy;
+        lastShadowSunZ = sz;
+        shadowDirty = true;
+      }
       sunKey.color.setRGB(atmo.keyLightColor.r, atmo.keyLightColor.g, atmo.keyLightColor.b);
       sunKey.intensity = atmo.keyLightIntensity;
 
@@ -612,22 +667,22 @@ export function ShanHaiScene({
 
       const viewportEl = container?.parentElement;
       if (viewportEl) {
-        viewportEl.dataset.travelerX = explorerSim.x.toFixed(2);
-        viewportEl.dataset.travelerZ = explorerSim.z.toFixed(2);
-        viewportEl.dataset.travelerYaw = explorerSim.yaw.toFixed(3);
-        viewportEl.dataset.cameraPitch = explorerCamPitch.toFixed(3);
-        viewportEl.dataset.travelerVehicle = explorerSim.vehicle;
-        viewportEl.dataset.worldEdge = explorerSim.hitWorldEdge ? 'true' : 'false';
-        viewportEl.dataset.collidingEntity = explorerSim.collidedObstacleId ?? '';
-        viewportEl.dataset.nearestEntity = nearestId ?? '';
-        viewportEl.dataset.nearestReveal = nearestReveal.toFixed(2);
-        viewportEl.dataset.dayPeriod = atmo.period;
-        viewportEl.dataset.timePhase = atmo.phase.toFixed(4);
-        viewportEl.dataset.activeFootprints = String(footprintTrail.activeCount);
-        viewportEl.dataset.cloudDrift = skyAtmosphere.driftPhase.toFixed(2);
-        viewportEl.dataset.seaAudio = seaAudio.toFixed(2);
-        viewportEl.dataset.riverAudio = riverAudio.toFixed(2);
-        viewportEl.dataset.lastWildlife = explorerAudio.lastWildlifeEvent;
+        setDatasetIfChanged(viewportEl, 'travelerX', explorerSim.x.toFixed(2));
+        setDatasetIfChanged(viewportEl, 'travelerZ', explorerSim.z.toFixed(2));
+        setDatasetIfChanged(viewportEl, 'travelerYaw', explorerSim.yaw.toFixed(3));
+        setDatasetIfChanged(viewportEl, 'cameraPitch', explorerCamPitch.toFixed(3));
+        setDatasetIfChanged(viewportEl, 'travelerVehicle', explorerSim.vehicle);
+        setDatasetIfChanged(viewportEl, 'worldEdge', explorerSim.hitWorldEdge ? 'true' : 'false');
+        setDatasetIfChanged(viewportEl, 'collidingEntity', explorerSim.collidedObstacleId ?? '');
+        setDatasetIfChanged(viewportEl, 'nearestEntity', nearestId ?? '');
+        setDatasetIfChanged(viewportEl, 'nearestReveal', nearestReveal.toFixed(2));
+        setDatasetIfChanged(viewportEl, 'dayPeriod', atmo.period);
+        setDatasetIfChanged(viewportEl, 'timePhase', atmo.phase.toFixed(4));
+        setDatasetIfChanged(viewportEl, 'activeFootprints', String(footprintTrail.activeCount));
+        setDatasetIfChanged(viewportEl, 'cloudDrift', skyAtmosphere.driftPhase.toFixed(2));
+        setDatasetIfChanged(viewportEl, 'seaAudio', seaAudio.toFixed(2));
+        setDatasetIfChanged(viewportEl, 'riverAudio', riverAudio.toFixed(2));
+        setDatasetIfChanged(viewportEl, 'lastWildlife', explorerAudio.lastWildlifeEvent);
       }
 
       const discreteKey = `${explorerSim.vehicle}|${explorerSim.hitWorldEdge}|${nearestId ?? ''}|${inspectId ?? ''}|${atmo.period}|${atmo.clockLabel}`;
@@ -685,6 +740,13 @@ export function ShanHaiScene({
 
       const w = renderer.domElement.clientWidth || window.innerWidth;
       const h = renderer.domElement.clientHeight || window.innerHeight;
+      const labelSig = `${w}x${h}|${labelsOn}|${mode}|${curHubId ?? ''}|${selId ?? ''}|${vis.size}|${discIds.size}|${favIds.size}|${camera.position.x.toFixed(3)},${camera.position.y.toFixed(3)},${camera.position.z.toFixed(3)}|${controls.target.x.toFixed(3)},${controls.target.y.toFixed(3)},${controls.target.z.toFixed(3)}`;
+      if (!labelsDirty && labelSig === lastLabelSig) {
+        return;
+      }
+      lastLabelSig = labelSig;
+      labelsDirty = false;
+
       const camDist = camera.position.distanceTo(controls.target);
 
       const candidates: Array<{
@@ -860,6 +922,8 @@ export function ShanHaiScene({
           riverMat.emissiveIntensity = isSelected ? 0.28 : isDiscovered ? 0.1 : 0.04;
         }
       }
+      labelsDirty = true;
+      shadowDirty = true;
       requestRender();
     };
 
@@ -884,8 +948,20 @@ export function ShanHaiScene({
       frameId = window.setTimeout(poll, 5);
     }
 
+    function scheduleIdleRender(delayMs: number) {
+      if (disposed || renderBusy || idleTimerId) return;
+      idleTimerId = window.setTimeout(() => {
+        idleTimerId = 0;
+        requestRender();
+      }, delayMs);
+    }
+
     function requestRender() {
       if (disposed) return;
+      if (idleTimerId) {
+        window.clearTimeout(idleTimerId);
+        idleTimerId = 0;
+      }
       if (renderBusy) {
         renderDirty = true;
         return;
@@ -1024,9 +1100,17 @@ export function ShanHaiScene({
           });
           syncBgm(explorerSim.x, explorerSim.z);
 
-          // Keep living sky clouds, footprints & ambient audio alive while in active Explorer Mode
-          if (!stateRef.current.paused) {
+          // Render at full frame rate only while moving, looking, or camera is settling;
+          // when standing still, smoothly pace ambient cloud & water drift at 20 FPS
+          if (
+            !stateRef.current.paused &&
+            (speed > 0.04 || fwd !== 0 || turn !== 0 || lookUp !== 0 || isExplorerLooking)
+          ) {
             needsMoreFrames = true;
+            if (now - lastTravelerShadowMs > 90) {
+              shadowDirty = true;
+              lastTravelerShadowMs = now;
+            }
           }
 
           const surfaceY = getExplorerSurfaceY(
@@ -1087,6 +1171,9 @@ export function ShanHaiScene({
             _expLookCurrent.x = THREE.MathUtils.damp(_expLookCurrent.x, _expLookDesired.x, camLambda, camDt);
             _expLookCurrent.y = THREE.MathUtils.damp(_expLookCurrent.y, _expLookDesired.y, camLambda, camDt);
             _expLookCurrent.z = THREE.MathUtils.damp(_expLookCurrent.z, _expLookDesired.z, camLambda, camDt);
+            if (camera.position.distanceToSquared(_expCamDesired) > 0.0025) {
+              needsMoreFrames = true;
+            }
           }
           camera.lookAt(_expLookCurrent);
 
@@ -1208,10 +1295,8 @@ export function ShanHaiScene({
           const currentAtlasAtmosphere = evaluateDayNightLighting(dayNightPhase);
           applyAtmosphereToScene(currentAtlasAtmosphere, 0, animTime + flowStep, false);
           const atlasViewportEl = container?.parentElement;
-          if (atlasViewportEl) {
-            atlasViewportEl.dataset.dayPeriod = currentAtlasAtmosphere.period;
-            atlasViewportEl.dataset.timePhase = currentAtlasAtmosphere.phase.toFixed(4);
-          }
+          setDatasetIfChanged(atlasViewportEl, 'dayPeriod', currentAtlasAtmosphere.period);
+          setDatasetIfChanged(atlasViewportEl, 'timePhase', currentAtlasAtmosphere.phase.toFixed(4));
           explorerAudio.update({
             active: false,
             muted: true,
@@ -1378,6 +1463,8 @@ export function ShanHaiScene({
             if (Math.abs(nh.bloomScale - target) > 0.008) {
               nh.bloomScale = THREE.MathUtils.damp(nh.bloomScale, target, bloomLambda, dt);
               needsMoreFrames = true;
+              labelsDirty = true;
+              shadowDirty = true;
             } else {
               nh.bloomScale = target;
             }
@@ -1404,9 +1491,11 @@ export function ShanHaiScene({
         textures.waterBump.offset.y = (textures.waterBump.offset.y - flowStep * 0.02) % 1;
 
         const viewportEl = container?.parentElement;
-        if (viewportEl) {
-          viewportEl.dataset.waterFlowPhase = Math.abs(textures.riverFlowColor.offset.y).toFixed(3);
-        }
+        setDatasetIfChanged(
+          viewportEl,
+          'waterFlowPhase',
+          Math.abs(textures.riverFlowColor.offset.y).toFixed(3),
+        );
 
         // Subtle rotation of celestial beacons & lightweight life animation on sculpted figures
         animTime += flowStep;
@@ -1432,6 +1521,10 @@ export function ShanHaiScene({
           }
         }
 
+        if (renderer.shadowMap.enabled && shadowDirty) {
+          renderer.shadowMap.needsUpdate = true;
+          shadowDirty = false;
+        }
         renderer.render(scene, camera);
         updateProjectedLabels();
 
@@ -1440,8 +1533,15 @@ export function ShanHaiScene({
 
         const done = () => {
           renderBusy = false;
-          if (renderDirty || needsMoreFrames || keepWaterFlowing) {
+          if (renderDirty || needsMoreFrames) {
             requestRender();
+          } else if (keepWaterFlowing) {
+            if (isSoftwareGl) {
+              requestRender();
+            } else {
+              // Pace idle ambient flow cleanly (15 FPS in Atlas, 20 FPS in Explorer) to save GPU/CPU
+              scheduleIdleRender(isExplorerMode ? 50 : 66);
+            }
           }
         };
 
@@ -1521,6 +1621,8 @@ export function ShanHaiScene({
         syncEntityVisuals();
       }
       lastTickMs = performance.now();
+      labelsDirty = true;
+      shadowDirty = true;
       requestRender();
     };
 
@@ -1556,6 +1658,15 @@ export function ShanHaiScene({
       }
     };
 
+    const visibleProxyScratch: THREE.Mesh[] = [];
+    const getVisibleProxies = () => {
+      visibleProxyScratch.length = 0;
+      for (let i = 0; i < hitProxies.length; i++) {
+        if (hitProxies[i].visible) visibleProxyScratch.push(hitProxies[i]);
+      }
+      return visibleProxyScratch;
+    };
+
     const onPointerMove = (ev: PointerEvent) => {
       if (stateRef.current.viewMode === 'explorer' && isExplorerLooking) {
         const dx = ev.clientX - lastLookPointer.x;
@@ -1577,8 +1688,7 @@ export function ShanHaiScene({
 
       updatePointerNdc(ev);
       raycaster.setFromCamera(pointerNdc, camera);
-      const visibleProxies = hitProxies.filter((p) => p.visible);
-      const hits = raycaster.intersectObjects(visibleProxies, false);
+      const hits = raycaster.intersectObjects(getVisibleProxies(), false);
       renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
     };
 
@@ -1592,8 +1702,7 @@ export function ShanHaiScene({
 
       updatePointerNdc(ev);
       raycaster.setFromCamera(pointerNdc, camera);
-      const visibleProxies = hitProxies.filter((p) => p.visible);
-      const hits = raycaster.intersectObjects(visibleProxies, false);
+      const hits = raycaster.intersectObjects(getVisibleProxies(), false);
       if (hits.length > 0) {
         const entityId = hits[0].object.userData.entityId as string | undefined;
         if (entityId) {
@@ -1707,6 +1816,7 @@ export function ShanHaiScene({
       camera.aspect = nextW / nextH;
       camera.updateProjectionMatrix();
       renderer.setSize(nextW, nextH);
+      labelsDirty = true;
       requestRender();
     };
     window.addEventListener('resize', onResize);
@@ -1715,11 +1825,15 @@ export function ShanHaiScene({
       if (document.hidden) {
         pressedKeys.clear();
         isExplorerLooking = false;
+        if (idleTimerId) {
+          window.clearTimeout(idleTimerId);
+          idleTimerId = 0;
+        }
         const pos =
           stateRef.current.viewMode === 'explorer'
             ? { x: explorerSim.x, z: explorerSim.z }
             : { x: controls.target.x, z: controls.target.z };
-        syncBgm(pos.x, pos.z);
+        syncBgm(pos.x, pos.z, true);
       } else {
         lastTickMs = performance.now();
         requestRender();
@@ -1736,7 +1850,7 @@ export function ShanHaiScene({
         stateRef.current.viewMode === 'explorer'
           ? { x: explorerSim.x, z: explorerSim.z }
           : { x: controls.target.x, z: controls.target.z };
-      syncBgm(pos.x, pos.z);
+      syncBgm(pos.x, pos.z, true);
     };
     window.addEventListener('pointerdown', onAnyUserGesture, { passive: true });
     window.addEventListener('keydown', onAnyUserGesture, { passive: true });
@@ -1753,6 +1867,10 @@ export function ShanHaiScene({
       disposed = true;
       cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
+      if (idleTimerId) {
+        window.clearTimeout(idleTimerId);
+        idleTimerId = 0;
+      }
       sceneApiRef.current = null;
 
       document.removeEventListener('visibilitychange', onVisibilityChange);
