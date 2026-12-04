@@ -209,14 +209,14 @@ export function ShanHaiScene({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
 
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const horizonHex = 0xe6dec8;
+    const horizonHex = 0xdbe8e6;
     scene.background = new THREE.Color(horizonHex);
     scene.fog = new THREE.FogExp2(horizonHex, 0.0031);
 
@@ -242,10 +242,10 @@ export function ShanHaiScene({
     controls.update();
 
     // Balanced warm/cool three-point landscape lighting rig
-    const hemiLight = new THREE.HemisphereLight(0xd4e5e0, 0x6f5a3e, 0.72);
+    const hemiLight = new THREE.HemisphereLight(0xd9ece9, 0x5e7060, 0.72);
     scene.add(hemiLight);
 
-    const sunKey = new THREE.DirectionalLight(0xffecc9, 1.55);
+    const sunKey = new THREE.DirectionalLight(0xfffaf0, 1.55);
     sunKey.position.set(58, 76, 46);
     sunKey.castShadow = !isSoftwareGl;
     sunKey.shadow.mapSize.set(1024, 1024);
@@ -269,7 +269,7 @@ export function ShanHaiScene({
 
     // 1. Sculpted 3D Blue-and-Green Relief Terrain Mesh (Inner Continent + Inland Seas + Beyond-Sea Islands)
     const terrainSize = 184;
-    const terrainSegs = 224;
+    const terrainSegs = 160;
     const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, terrainSegs, terrainSegs);
     terrainGeo.rotateX(-Math.PI / 2);
 
@@ -572,11 +572,15 @@ export function ShanHaiScene({
     const pressedKeys = new Set<string>();
 
     // On-demand render scheduler with afterDraw() pacing on software WebGL
-    // and throttled ambient idle cadence on hardware GPUs
+    // and smooth 30 FPS idle / vsync-capped active cadence on hardware GPUs
+    const EXPLORER_VIEW_DISTANCE = 112;
+    const EXPLORER_VIEW_DIST_SQ = EXPLORER_VIEW_DISTANCE * EXPLORER_VIEW_DISTANCE;
     let frameId = 0;
     let idleTimerId = 0;
     let renderBusy = false;
     let renderDirty = false;
+    let wasActiveMotion = false;
+    let lastRenderedAtMs = 0;
     let disposed = false;
     let lastTickMs = performance.now();
     let animTime = 0;
@@ -603,6 +607,7 @@ export function ShanHaiScene({
       );
       if (scene.fog instanceof THREE.FogExp2) {
         scene.fog.color.setRGB(atmo.fogColor.r, atmo.fogColor.g, atmo.fogColor.b);
+        scene.fog.density = showHighClouds ? 0.0112 : 0.0031;
       }
 
       // Position key directional light along sun by day and moon by night
@@ -967,14 +972,27 @@ export function ShanHaiScene({
         return;
       }
       renderBusy = true;
-      frameId = requestAnimationFrame((now) => {
-        if (disposed) return;
-        renderDirty = false;
-        const rawElapsed = Math.min(0.45, Math.max(0.004, (now - lastTickMs) / 1000));
-        const dt = Math.min(0.06, rawElapsed);
-        lastTickMs = now;
+      frameId = requestAnimationFrame(runFrame);
+    }
+    const runFrame = (now: number) => {
+      if (disposed) return;
+      if (
+        !isSoftwareGl &&
+        wasActiveMotion &&
+        !renderDirty &&
+        lastRenderedAtMs > 0 &&
+        now - lastRenderedAtMs < 13.2
+      ) {
+        frameId = requestAnimationFrame(runFrame);
+        return;
+      }
+      lastRenderedAtMs = now;
+      renderDirty = false;
+      const rawElapsed = Math.min(0.45, Math.max(0.004, (now - lastTickMs) / 1000));
+      const dt = Math.min(0.06, rawElapsed);
+      lastTickMs = now;
 
-        let needsMoreFrames = false;
+      let needsMoreFrames = false;
         const isExplorerMode = stateRef.current.viewMode === 'explorer';
         const flowStep = isSoftwareGl ? Math.max(dt, 0.07) : dt;
 
@@ -1193,6 +1211,16 @@ export function ShanHaiScene({
           const morphLambda = isSoftwareGl ? 14 : 7.5;
 
           for (const m of monuments) {
+            const dx = m.worldPos.x - explorerSim.x;
+            const dz = m.worldPos.z - explorerSim.z;
+            const dSq = dx * dx + dz * dz;
+            if (dSq > EXPLORER_VIEW_DIST_SQ && m.entityId !== stateRef.current.selectedEntityId) {
+              m.root.visible = false;
+              m.hitProxy.visible = false;
+              if (m.tetherMesh) m.tetherMesh.visible = false;
+              continue;
+            }
+
             const isNested = m.placementMode === 'nested';
             let activeInExplorer = true;
 
@@ -1224,10 +1252,7 @@ export function ShanHaiScene({
 
             if (!activeInExplorer) continue;
 
-            const d = Math.hypot(
-              m.worldPos.x - explorerSim.x,
-              m.worldPos.z - explorerSim.z,
-            );
+            const d = Math.sqrt(dSq);
             const targetReveal = computeCrystalRevealTarget(d);
             if (Math.abs(m.morphProgress - targetReveal) > 0.008) {
               m.morphProgress = THREE.MathUtils.damp(m.morphProgress, targetReveal, morphLambda, dt);
@@ -1533,14 +1558,15 @@ export function ShanHaiScene({
 
         const done = () => {
           renderBusy = false;
+          wasActiveMotion = renderDirty || needsMoreFrames;
           if (renderDirty || needsMoreFrames) {
             requestRender();
           } else if (keepWaterFlowing) {
             if (isSoftwareGl) {
               requestRender();
             } else {
-              // Pace idle ambient flow cleanly (15 FPS in Atlas, 20 FPS in Explorer) to save GPU/CPU
-              scheduleIdleRender(isExplorerMode ? 50 : 66);
+              // Smooth 30 FPS idle ambient flow (eliminates 20 FPS jerkiness while cutting GPU vs 60+ FPS)
+              scheduleIdleRender(32);
             }
           }
         };
@@ -1550,8 +1576,7 @@ export function ShanHaiScene({
         } else {
           done();
         }
-      });
-    }
+      };
 
     const flyTo = (preset: CameraViewPreset) => {
       if (stateRef.current.viewMode === 'explorer') return;
@@ -1569,19 +1594,31 @@ export function ShanHaiScene({
       if (nextMode === 'explorer') {
         activeFlight = null;
         controls.enabled = false;
+        camera.far = 380;
+        camera.updateProjectionMatrix();
         explorerCamInitialized = false;
         lastDiscreteKey = '';
         if (!hasTimeOverride) {
           dayNightPhase = resolveInitialDayNightPhase(dayNightSearch);
         }
         explorerAudio.unlock();
-        // Immediately set crystal/model states for every monument so frame 1 shows crystals cleanly
+        // Immediately set crystal/model states & cull beyond view distance so frame 1 is lean
         for (const m of monuments) {
-          const d = Math.hypot(
-            m.worldPos.x - explorerSim.x,
-            m.worldPos.z - explorerSim.z,
-          );
-          m.morphProgress = computeCrystalRevealTarget(d);
+          const dx = m.worldPos.x - explorerSim.x;
+          const dz = m.worldPos.z - explorerSim.z;
+          const dSq = dx * dx + dz * dz;
+          if (
+            m.placementMode === 'nested' ||
+            (dSq > EXPLORER_VIEW_DIST_SQ && m.entityId !== stateRef.current.selectedEntityId)
+          ) {
+            m.root.visible = false;
+            m.hitProxy.visible = false;
+            if (m.tetherMesh) m.tetherMesh.visible = false;
+            continue;
+          }
+          m.root.visible = true;
+          m.hitProxy.visible = true;
+          m.morphProgress = computeCrystalRevealTarget(Math.sqrt(dSq));
           applyMonumentMorphVisual(m, m.morphProgress, animTime);
         }
         travelerRig.root.visible = true;
@@ -1591,6 +1628,8 @@ export function ShanHaiScene({
         footprintTrail.clear();
         footprintTracker = createFootprintStepTracker();
         controls.enabled = true;
+        camera.far = 560;
+        camera.updateProjectionMatrix();
         if (!hasTimeOverride) {
           dayNightPhase = resolveInitialDayNightPhase(dayNightSearch);
         }

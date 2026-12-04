@@ -2,13 +2,33 @@ import * as THREE from 'three';
 import type { DayNightAtmosphere } from './dayNightCycle';
 
 interface SkyCloudCluster {
-  group: THREE.Group;
   x: number;
   y: number;
   z: number;
+  rotY: number;
   speed: number;
   bobPhase: number;
+  baseScale: number;
+  puffStart: number;
+  puffCount: number;
 }
+
+interface PuffOffsetSpec {
+  lx: number;
+  ly: number;
+  lz: number;
+  sx: number;
+  sy: number;
+  sz: number;
+}
+
+const _cloudClusterMatrix = new THREE.Matrix4();
+const _cloudLocalMatrix = new THREE.Matrix4();
+const _cloudFinalMatrix = new THREE.Matrix4();
+const _cloudPos = new THREE.Vector3();
+const _cloudQuat = new THREE.Quaternion();
+const _cloudScale = new THREE.Vector3();
+const _cloudEuler = new THREE.Euler();
 
 export interface SkyAtmosphereHandle {
   root: THREE.Group;
@@ -63,7 +83,7 @@ function createCelestialGlowTexture(coreRgba: string, midRgba: string): THREE.Ca
  * - Vertical gradient sky dome with soft sun/moon atmospheric glow
  * - Orbiting sun & moon discs
  * - Nighttime starfield dome
- * - 30 sculpted multi-puff high-altitude clouds slowly drifting overhead when you look up
+ * - 42 instanced multi-puff high-altitude clouds (2 draw calls total) drifting overhead
  */
 export function createSkyAtmosphere(cloudPuffTexture: THREE.Texture): SkyAtmosphereHandle {
   const root = new THREE.Group();
@@ -88,8 +108,8 @@ export function createSkyAtmosphere(cloudPuffTexture: THREE.Texture): SkyAtmosph
 
   // 1. Gradient Sky Dome (BackSide sphere with smooth horizon-to-zenith vertical gradient)
   const skyUniforms = {
-    uZenithColor: { value: new THREE.Color(0x7ca9bc) },
-    uHorizonColor: { value: new THREE.Color(0xe6dec8) },
+    uZenithColor: { value: new THREE.Color(0x5b95b8) },
+    uHorizonColor: { value: new THREE.Color(0xdbe8e6) },
     uSunDir: { value: new THREE.Vector3(0.5, 0.7, 0.3).normalize() },
     uSunGlowColor: { value: new THREE.Color(0xffe7b8) },
     uSunGlowStrength: { value: 0.32 },
@@ -119,7 +139,7 @@ export function createSkyAtmosphere(cloudPuffTexture: THREE.Texture): SkyAtmosph
         void main() {
           vec3 dir = normalize(vWorldDir);
           float h = clamp(dir.y, 0.0, 1.0);
-          float grad = pow(h, 0.44);
+          float grad = pow(h, 0.52);
           vec3 col = mix(uHorizonColor, uZenithColor, grad);
           float sunAlign = max(dot(dir, normalize(uSunDir)), 0.0);
           float sunHalo = pow(sunAlign, 10.0) * uSunGlowStrength;
@@ -210,12 +230,11 @@ export function createSkyAtmosphere(cloudPuffTexture: THREE.Texture): SkyAtmosph
   starPoints.renderOrder = -16;
   root.add(starPoints);
 
-  // 4. Slowly Floating High-Altitude Sky Clouds (composite multi-puff clusters)
+  // 4. Slowly Floating High-Altitude Sky Clouds (instanced puffs + veils = 2 draw calls)
   const skyCloudsGroup = new THREE.Group();
   skyCloudsGroup.name = 'sky-drifting-clouds';
   root.add(skyCloudsGroup);
 
-  // Sculpted volumetric puff + soft silk cloud veil material (fog: false keeps high clouds crisp across the sky)
   const cloudSolidMat = trackMat(
     new THREE.MeshLambertMaterial({
       color: 0xfdfaf2,
@@ -241,49 +260,82 @@ export function createSkyAtmosphere(cloudPuffTexture: THREE.Texture): SkyAtmosph
   const veilGeo = trackGeo(new THREE.PlaneGeometry(15, 8));
 
   const clouds: SkyCloudCluster[] = [];
+  const puffSpecs: PuffOffsetSpec[] = [];
   const cloudCount = 42;
   for (let i = 0; i < cloudCount; i++) {
-    const cluster = new THREE.Group();
-    const x = (rand() - 0.5) * 260;
-    const z = (rand() - 0.5) * 260;
+    const x = (rand() - 0.5) * 240;
+    const z = (rand() - 0.5) * 240;
     const y = 17 + rand() * 17;
     const baseScale = 1.9 + rand() * 2.3;
-
-    // 4-5 overlapping flattened sculptural cloud puffs per cluster
     const lobes = 4 + (i % 2);
+    const puffStart = puffSpecs.length;
+
     for (let l = 0; l < lobes; l++) {
       const lx = (l - (lobes - 1) * 0.5) * 2.3 * baseScale * 0.56;
       const ly = (l === Math.floor(lobes / 2) ? 0.48 : (rand() - 0.35) * 0.35) * baseScale;
       const lz = (rand() - 0.5) * 1.45 * baseScale;
-      const puff = new THREE.Mesh(puffGeo, cloudSolidMat);
-      puff.position.set(lx, ly, lz);
       const sx = (1.7 + rand() * 0.9) * baseScale;
       const sy = (0.58 + rand() * 0.32) * baseScale;
       const sz = (1.15 + rand() * 0.68) * baseScale;
-      puff.scale.set(sx, sy, sz);
-      cluster.add(puff);
+      puffSpecs.push({ lx, ly, lz, sx, sy, sz });
     }
 
-    // Soft classical silk-cloud under-veil visible cleanly when looking straight up
-    const veil = new THREE.Mesh(veilGeo, cloudVeilMat);
-    veil.rotation.x = Math.PI / 2;
-    veil.position.y = -0.35 * baseScale;
-    veil.scale.setScalar(baseScale * 0.6);
-    cluster.add(veil);
-
-    cluster.position.set(x, y, z);
-    cluster.rotation.y = rand() * Math.PI * 2;
-    skyCloudsGroup.add(cluster);
-
+    const rotY = rand() * Math.PI * 2;
     clouds.push({
-      group: cluster,
       x,
       y,
       z,
-      speed: 0.9 + rand() * 1.05, // gentle majestic cloud drift (units/sec)
+      rotY,
+      speed: 0.9 + rand() * 1.05,
       bobPhase: rand() * Math.PI * 2,
+      baseScale,
+      puffStart,
+      puffCount: lobes,
     });
   }
+
+  const puffInstanced = new THREE.InstancedMesh(puffGeo, cloudSolidMat, puffSpecs.length);
+  puffInstanced.frustumCulled = false;
+  skyCloudsGroup.add(puffInstanced);
+
+  const veilInstanced = new THREE.InstancedMesh(veilGeo, cloudVeilMat, clouds.length);
+  veilInstanced.frustumCulled = false;
+  skyCloudsGroup.add(veilInstanced);
+
+  const syncCloudMatrices = (animTime: number) => {
+    for (let i = 0; i < clouds.length; i++) {
+      const c = clouds[i];
+      const cy = c.y + Math.sin(animTime * 0.35 + c.bobPhase) * 0.45;
+      _cloudPos.set(c.x, cy, c.z);
+      _cloudEuler.set(0, c.rotY, 0);
+      _cloudQuat.setFromEuler(_cloudEuler);
+      _cloudScale.set(1, 1, 1);
+      _cloudClusterMatrix.compose(_cloudPos, _cloudQuat, _cloudScale);
+
+      for (let p = 0; p < c.puffCount; p++) {
+        const spec = puffSpecs[c.puffStart + p];
+        _cloudPos.set(spec.lx, spec.ly, spec.lz);
+        _cloudQuat.identity();
+        _cloudScale.set(spec.sx, spec.sy, spec.sz);
+        _cloudLocalMatrix.compose(_cloudPos, _cloudQuat, _cloudScale);
+        _cloudFinalMatrix.multiplyMatrices(_cloudClusterMatrix, _cloudLocalMatrix);
+        puffInstanced.setMatrixAt(c.puffStart + p, _cloudFinalMatrix);
+      }
+
+      // Under-veil rotated flat in XZ plane below cluster
+      _cloudPos.set(0, -0.35 * c.baseScale, 0);
+      _cloudEuler.set(Math.PI / 2, 0, 0);
+      _cloudQuat.setFromEuler(_cloudEuler);
+      const vs = c.baseScale * 0.6;
+      _cloudScale.set(vs, vs, vs);
+      _cloudLocalMatrix.compose(_cloudPos, _cloudQuat, _cloudScale);
+      _cloudFinalMatrix.multiplyMatrices(_cloudClusterMatrix, _cloudLocalMatrix);
+      veilInstanced.setMatrixAt(i, _cloudFinalMatrix);
+    }
+    puffInstanced.instanceMatrix.needsUpdate = true;
+    veilInstanced.instanceMatrix.needsUpdate = true;
+  };
+  syncCloudMatrices(0);
 
   let driftPhase = 0;
 
@@ -360,14 +412,10 @@ export function createSkyAtmosphere(cloudPuffTexture: THREE.Texture): SkyAtmosph
         const c = clouds[i];
         c.x += c.speed * dtSec;
         c.z += c.speed * 0.18 * dtSec;
-        if (c.x > 150) c.x = -150;
-        if (c.z > 150) c.z = -150;
-        c.group.position.set(
-          c.x,
-          c.y + Math.sin(animTime * 0.35 + c.bobPhase) * 0.45,
-          c.z,
-        );
+        if (c.x > 135) c.x = -135;
+        if (c.z > 135) c.z = -135;
       }
+      syncCloudMatrices(animTime);
     }
   };
 

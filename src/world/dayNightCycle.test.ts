@@ -88,6 +88,14 @@ test('day/night periods, stars, moon, and lighting stay smooth and legible acros
   assert.ok(noon.dayFactor > 0.95);
   assert.equal(noon.starOpacity, 0);
   assert.ok(noon.keyLightIntensity > 1.4);
+  assert.ok(
+    noon.fogColor.b >= 0.85 && noon.fogColor.b >= noon.fogColor.r,
+    'Daytime horizon fog should stay crisp cool celadon without yellowing',
+  );
+  assert.ok(
+    noon.keyLightColor.b >= 0.9,
+    'Daytime sunlight should remain clean neutral daylight without yellow wash',
+  );
 
   const midnight = evaluateDayNightLighting(0.0);
   assert.ok(midnight.nightFactor > 0.95);

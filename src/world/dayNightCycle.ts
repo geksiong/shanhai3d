@@ -173,23 +173,23 @@ export function syncOrAdvanceDayNightPhase(
 const PALETTE = {
   nightZenith: hexToRgb(0x0c1729),
   dawnZenith: hexToRgb(0x527894),
-  dayZenith: hexToRgb(0x5b8fb0),
+  dayZenith: hexToRgb(0x5b95b8),
   duskZenith: hexToRgb(0x3a4d70),
 
   nightHorizon: hexToRgb(0x1b2c42),
   dawnHorizon: hexToRgb(0xe8bd92),
-  dayHorizon: hexToRgb(0xe6dec8),
+  dayHorizon: hexToRgb(0xdbe8e6),
   duskHorizon: hexToRgb(0xda8d63),
 
-  daySunKey: hexToRgb(0xffecc9),
+  daySunKey: hexToRgb(0xfffaf0),
   twilightSunKey: hexToRgb(0xffad70),
   moonKey: hexToRgb(0x9cbbe0),
 
-  dayHemiSky: hexToRgb(0xd4e5e0),
+  dayHemiSky: hexToRgb(0xd9ece9),
   dawnHemiSky: hexToRgb(0xf0ccb0),
   nightHemiSky: hexToRgb(0x3a5478),
 
-  dayHemiGround: hexToRgb(0x6f5a3e),
+  dayHemiGround: hexToRgb(0x5e7060),
   nightHemiGround: hexToRgb(0x1d2633),
 
   dayRim: hexToRgb(0x88b4bf),
@@ -220,8 +220,8 @@ export function evaluateDayNightLighting(rawPhase: number): DayNightAtmosphere {
 
   const dayFactor = smoothstep(-0.14, 0.24, sunY);
   const nightFactor = 1 - dayFactor;
-  // Bell curve peaking right around horizon crossings (dawn & dusk)
-  const twilightFactor = Math.exp(-Math.pow((sunY - 0.02) / 0.22, 2));
+  // Bell curve peaking strictly around horizon crossings (dawn & dusk)
+  const twilightFactor = Math.exp(-Math.pow((sunY - 0.02) / 0.16, 2));
   const isDawnSide = phase < 0.5;
 
   const baseZenith = lerpRgb(PALETTE.nightZenith, PALETTE.dayZenith, dayFactor);
