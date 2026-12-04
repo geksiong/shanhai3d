@@ -373,6 +373,21 @@ export function getRealmCameraPreset(realm: RealmId | 'all'): CameraViewPreset {
   }
 }
 
+export function getFilteredAtlasCameraPreset(
+  entities: readonly ShanHaiEntity[],
+  explicitRealm: RealmId | 'all',
+): CameraViewPreset {
+  if (explicitRealm !== 'all') {
+    return getRealmCameraPreset(explicitRealm);
+  }
+  if (entities.length === 0) {
+    return WORLD_OVERVIEW_CAMERA;
+  }
+  const firstRealm = entities[0].realm;
+  const allSameRealm = entities.every((e) => e.realm === firstRealm);
+  return allSameRealm ? getRealmCameraPreset(firstRealm) : WORLD_OVERVIEW_CAMERA;
+}
+
 /**
  * Deterministically positions a nested satellite around its parent landmark hub
  * using golden-offset radial angles so satellites bloom cleanly without overlapping.

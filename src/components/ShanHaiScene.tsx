@@ -669,12 +669,24 @@ export function ShanHaiScene({
         priority: number;
       }> = [];
 
+      const effectiveHubId = curHubId !== null && vis.has(curHubId) ? curHubId : null;
+
       for (const m of monuments) {
         const el = labelRefs.current[m.entityId];
         if (!el) continue;
 
         const isNested = m.placementMode === 'nested';
-        const isNestedVisible = isNested && curHubId !== null && m.parentHubId === curHubId && m.bloomScale > 0.25;
+        const isOrphanedNestedVisible =
+          isNested &&
+          vis.has(m.entityId) &&
+          m.parentHubId !== undefined &&
+          !vis.has(m.parentHubId);
+        const isNestedVisible =
+          isNested &&
+          vis.has(m.entityId) &&
+          ((effectiveHubId !== null && m.parentHubId === effectiveHubId) ||
+            isOrphanedNestedVisible) &&
+          m.bloomScale > 0.25;
 
         if (!labelsOn || !vis.has(m.entityId) || (isNested && !isNestedVisible)) {
           el.style.opacity = '0';
@@ -704,7 +716,7 @@ export function ShanHaiScene({
         let priority = 0;
         if (m.entityId === selId) priority += 1200;
         if (isNested) priority += 650;
-        if (curHubId && m.entityId === curHubId) priority += 550;
+        if (effectiveHubId && m.entityId === effectiveHubId) priority += 550;
         if (m.placementMode === 'sea') priority += 180;
         if (m.placementMode === 'waterway') priority += 140;
         if (hubIdSet.has(m.entityId)) priority += 120;
@@ -717,8 +729,8 @@ export function ShanHaiScene({
 
       candidates.sort((a, b) => b.priority - a.priority);
 
-      const padX = curHubId ? 58 : camDist > 72 ? 112 : camDist > 42 ? 82 : 54;
-      const padY = curHubId ? 22 : camDist > 72 ? 30 : camDist > 42 ? 25 : 20;
+      const padX = effectiveHubId ? 58 : camDist > 72 ? 112 : camDist > 42 ? 82 : 54;
+      const padY = effectiveHubId ? 22 : camDist > 72 ? 30 : camDist > 42 ? 25 : 20;
       const placed: Array<{ sx: number; sy: number }> = [];
 
       for (const c of candidates) {
@@ -730,7 +742,9 @@ export function ShanHaiScene({
           }
         }
 
-        const forceShow = c.m.entityId === selId || c.m.placementMode === 'nested';
+        const forceShow =
+          c.m.entityId === selId ||
+          (effectiveHubId !== null && c.m.placementMode === 'nested');
         if (!collides || forceShow) {
           placed.push({ sx: c.sx, sy: c.sy });
           c.el.style.transform = `translate3d(${c.sx.toFixed(1)}px, ${c.sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
@@ -1286,15 +1300,16 @@ export function ShanHaiScene({
             needsMoreFrames = true;
           }
 
-          // Zoom-to-Dive proximity detection (only during user-driven camera motion)
+          // Zoom-to-Dive proximity detection (only during user-driven camera motion on visible hubs)
+          const { activeHubId: curHubId, visibleEntityIds: vis } = stateRef.current;
           if (!activeFlight) {
             const camDist = camera.position.distanceTo(controls.target);
-            const curHubId = stateRef.current.activeHubId;
 
             if (!curHubId && camDist < 26) {
               let bestHubId: string | null = null;
               let bestDist = 11;
               for (const hub of hubEntities) {
+                if (!vis.has(hub.id)) continue;
                 const d = Math.hypot(
                   controls.target.x - hub.coordinates.x,
                   controls.target.z - hub.coordinates.z,
@@ -1315,18 +1330,22 @@ export function ShanHaiScene({
                     controls.target.z - activeHubEntity.coordinates.z,
                   )
                 : 999;
-              if (camDist > 36 || hubDrift > 20) {
+              if (!vis.has(curHubId) || camDist > 36 || hubDrift > 20) {
                 onAutoDiveHubRef.current(null);
               }
             }
           }
 
-          // Smooth satellite bloom animation for nested hub worlds
-          const { activeHubId: curHubId, visibleEntityIds: vis } = stateRef.current;
+          // Smooth satellite bloom animation for nested hub worlds & standalone filtered matches
+          const effectiveHubId = curHubId !== null && vis.has(curHubId) ? curHubId : null;
           const bloomLambda = isSoftwareGl ? 14 : 8.5;
           for (const nh of nestedHandles) {
+            const isParentHidden =
+              nh.parentHubId !== undefined && !vis.has(nh.parentHubId);
             const shouldBloom =
-              curHubId !== null && nh.parentHubId === curHubId && vis.has(nh.entityId);
+              vis.has(nh.entityId) &&
+              ((effectiveHubId !== null && nh.parentHubId === effectiveHubId) ||
+                isParentHidden);
             const target = shouldBloom ? 1 : 0;
             if (Math.abs(nh.bloomScale - target) > 0.008) {
               nh.bloomScale = THREE.MathUtils.damp(nh.bloomScale, target, bloomLambda, dt);
@@ -1342,7 +1361,7 @@ export function ShanHaiScene({
               nh.root.scale.setScalar(Math.max(0.001, nh.bloomScale));
             }
             if (nh.tetherMesh) {
-              nh.tetherMesh.visible = isShown;
+              nh.tetherMesh.visible = !isParentHidden && isShown;
               (nh.tetherMesh.material as THREE.MeshBasicMaterial).opacity = nh.bloomScale * 0.58;
             }
           }
@@ -1788,6 +1807,7 @@ export function ShanHaiScene({
       data-view-mode={viewMode}
       data-selected-entity={selectedEntityId ?? ''}
       data-active-hub={activeHubId ?? ''}
+      data-visible-count={String(visibleEntityIds.size)}
       data-discovered-count={String(discoveredIds.size)}
     >
       {/* Dedicated empty mount ref for Three.js WebGL canvas */}

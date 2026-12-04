@@ -1,21 +1,31 @@
 import type {
   AtlasFilterState,
   AtlasProgressSummary,
-  ExpansionPackMetadata,
+  ClassicDivisionId,
+  DrawerTab,
+  EntityArchetype,
   PersistedProgress,
   RealmId,
+  ScrollId,
   ShanHaiEntity,
 } from '../types/atlas';
-import { EXPANSION_PACKS } from '../data/expansionRegistry';
+import {
+  ARCHETYPE_LOOKUP,
+  CLASSIC_DIVISIONS,
+  CLASSIC_DIVISION_LOOKUP,
+  getEntityArchetype,
+  getEntityClassicDivision,
+  getEntityScrollIds,
+} from '../data/classicTaxonomy';
 
 export const STORAGE_KEY = 'shanhaijing_atlas_progress_v1';
 
 const REALM_ORDER: ReadonlyArray<{ id: RealmId; nameEn: string; nameZh: string }> = [
-  { id: 'west', nameEn: 'West Mountains', nameZh: '西山经' },
-  { id: 'south', nameEn: 'South Mountains', nameZh: '南山经' },
-  { id: 'east', nameEn: 'East Sea & Peaks', nameZh: '东山经' },
-  { id: 'north', nameEn: 'North Wilderness', nameZh: '北山经' },
-  { id: 'central', nameEn: 'Central Realm', nameZh: '中山经' },
+  { id: 'west', nameEn: 'West Mountains', nameZh: '西方 · 西山经' },
+  { id: 'south', nameEn: 'South Mountains', nameZh: '南方 · 南山经' },
+  { id: 'east', nameEn: 'East Sea & Peaks', nameZh: '东方 · 东山经' },
+  { id: 'north', nameEn: 'North Wilderness', nameZh: '北方 · 北山经' },
+  { id: 'central', nameEn: 'Central Realm', nameZh: '中央 · 中山经' },
 ];
 
 export const EMPTY_PROGRESS: PersistedProgress = {
@@ -149,11 +159,21 @@ export function filterEntities(
     if (filters.realm !== 'all' && entity.realm !== filters.realm) {
       return false;
     }
-    if (filters.category !== 'all' && entity.category !== filters.category) {
+    if (filters.archetype !== 'all' && getEntityArchetype(entity) !== filters.archetype) {
       return false;
     }
-    if (filters.pack !== 'all' && entity.packId !== filters.pack) {
-      return false;
+    if (filters.classic !== 'all') {
+      if (filters.classic.startsWith('div:')) {
+        const divisionId = filters.classic.slice(4) as ClassicDivisionId;
+        if (getEntityClassicDivision(entity) !== divisionId) {
+          return false;
+        }
+      } else if (filters.classic.startsWith('scroll:')) {
+        const scrollId = filters.classic.slice(7) as ScrollId;
+        if (!getEntityScrollIds(entity).includes(scrollId)) {
+          return false;
+        }
+      }
     }
     if (filters.discovery === 'discovered' && !discoveredSet.has(entity.id)) {
       return false;
@@ -162,6 +182,8 @@ export function filterEntities(
       return false;
     }
     if (query.length > 0) {
+      const divisionMeta = CLASSIC_DIVISION_LOOKUP[getEntityClassicDivision(entity)];
+      const archetypeMeta = ARCHETYPE_LOOKUP[getEntityArchetype(entity)];
       const haystack = stripDiacritics(
         [
           entity.nameEn,
@@ -169,6 +191,10 @@ export function filterEntities(
           entity.pinyin,
           entity.chapterEn,
           entity.chapterZh,
+          divisionMeta.nameEn,
+          divisionMeta.nameZh,
+          archetypeMeta.nameEn,
+          archetypeMeta.nameZh,
           entity.omenOrNature,
           entity.summary,
           entity.historicalDescription.join(' '),
@@ -185,10 +211,74 @@ export function filterEntities(
   });
 }
 
+export interface GroupedEntityNode {
+  entity: ShanHaiEntity;
+  children: ShanHaiEntity[];
+  isOrphanedNested: boolean;
+}
+
+/**
+ * Groups nested inhabitants directly beneath their parent Homeland hub when both
+ * are present in `entities`, while surfacing matching nested entries standalone
+ * whenever their parent hub is filtered out.
+ */
+export function groupEntitiesByHomeland(
+  entities: readonly ShanHaiEntity[],
+): GroupedEntityNode[] {
+  const presentIds = new Set(entities.map((e) => e.id));
+  const childrenByParent = new Map<string, ShanHaiEntity[]>();
+
+  for (const entity of entities) {
+    if (entity.parentHubId && presentIds.has(entity.parentHubId)) {
+      const bucket = childrenByParent.get(entity.parentHubId);
+      if (bucket) {
+        bucket.push(entity);
+      } else {
+        childrenByParent.set(entity.parentHubId, [entity]);
+      }
+    }
+  }
+
+  const result: GroupedEntityNode[] = [];
+  for (const entity of entities) {
+    if (entity.parentHubId && presentIds.has(entity.parentHubId)) {
+      continue;
+    }
+    result.push({
+      entity,
+      children: childrenByParent.get(entity.id) ?? [],
+      isOrphanedNested: Boolean(entity.parentHubId),
+    });
+  }
+  return result;
+}
+
+/**
+ * Resolves which entities should be rendered on the 3D Atlas map.
+ * While the Entity Index drawer is open, the map mirrors the active Index filters
+ * in real time; otherwise it follows the ControlDock's mythic archetype filter.
+ */
+export function resolveVisibleAtlasEntityIds(
+  allEntities: readonly ShanHaiEntity[],
+  activeDrawer: DrawerTab | null,
+  filteredIndexEntities: readonly ShanHaiEntity[],
+  mapArchetype: EntityArchetype | 'all',
+): Set<string> {
+  if (activeDrawer === 'index') {
+    return new Set(filteredIndexEntities.map((e) => e.id));
+  }
+  const ids = new Set<string>();
+  for (const entity of allEntities) {
+    if (mapArchetype === 'all' || getEntityArchetype(entity) === mapArchetype) {
+      ids.add(entity.id);
+    }
+  }
+  return ids;
+}
+
 export function computeProgress(
   entities: readonly ShanHaiEntity[],
   progress: PersistedProgress,
-  packs: readonly ExpansionPackMetadata[] = EXPANSION_PACKS,
 ): AtlasProgressSummary {
   const discoveredSet = new Set(progress.discoveredIds);
   const favoriteSet = new Set(progress.favoriteIds);
@@ -196,6 +286,10 @@ export function computeProgress(
   const totalCount = entities.length;
   let discoveredCount = 0;
   let favoriteCount = 0;
+  let deitiesTotal = 0;
+  let deitiesDiscovered = 0;
+  let beastsTotal = 0;
+  let beastsDiscovered = 0;
   let creaturesTotal = 0;
   let creaturesDiscovered = 0;
   let locationsTotal = 0;
@@ -208,10 +302,18 @@ export function computeProgress(
     if (isDiscovered) discoveredCount++;
     if (favoriteSet.has(entity.id)) favoriteCount++;
 
-    if (entity.category === 'creature') {
+    const archetype = getEntityArchetype(entity);
+    if (archetype === 'deity') {
+      deitiesTotal++;
+      if (isDiscovered) deitiesDiscovered++;
       creaturesTotal++;
       if (isDiscovered) creaturesDiscovered++;
-    } else if (entity.category === 'water') {
+    } else if (archetype === 'beast') {
+      beastsTotal++;
+      if (isDiscovered) beastsDiscovered++;
+      creaturesTotal++;
+      if (isDiscovered) creaturesDiscovered++;
+    } else if (archetype === 'water') {
       watersTotal++;
       if (isDiscovered) watersDiscovered++;
     } else {
@@ -234,28 +336,30 @@ export function computeProgress(
     };
   });
 
-  const byPack = [...packs]
-    .sort((a, b) => a.order - b.order)
-    .map((p) => {
-      const packEntities = entities.filter((e) => e.packId === p.id);
-      const packDiscovered = packEntities.filter((e) => discoveredSet.has(e.id)).length;
-      const total = packEntities.length;
-      return {
-        packId: p.id,
-        nameEn: p.nameEn,
-        nameZh: p.nameZh,
-        shortLabel: p.shortLabel,
-        discovered: packDiscovered,
-        total,
-        percentage: total === 0 ? 0 : Math.round((packDiscovered / total) * 100),
-      };
-    });
+  const byClassic = CLASSIC_DIVISIONS.map((div) => {
+    const divEntities = entities.filter((e) => getEntityClassicDivision(e) === div.id);
+    const divDiscovered = divEntities.filter((e) => discoveredSet.has(e.id)).length;
+    const total = divEntities.length;
+    return {
+      divisionId: div.id,
+      nameEn: div.nameEn,
+      nameZh: div.nameZh,
+      scrollRangeLabel: div.scrollRangeLabel,
+      discovered: divDiscovered,
+      total,
+      percentage: total === 0 ? 0 : Math.round((divDiscovered / total) * 100),
+    };
+  });
 
   return {
     discoveredCount,
     totalCount,
     percentage: totalCount === 0 ? 0 : Math.round((discoveredCount / totalCount) * 100),
     favoriteCount,
+    deitiesDiscovered,
+    deitiesTotal,
+    beastsDiscovered,
+    beastsTotal,
     creaturesDiscovered,
     creaturesTotal,
     locationsDiscovered,
@@ -263,7 +367,7 @@ export function computeProgress(
     watersDiscovered,
     watersTotal,
     byRealm,
-    byPack,
+    byClassic,
   };
 }
 

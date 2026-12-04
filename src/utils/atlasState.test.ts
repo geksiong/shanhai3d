@@ -5,12 +5,14 @@ import {
   EMPTY_PROGRESS,
   filterEntities,
   getNextUnchartedEntity,
+  groupEntitiesByHomeland,
   markEntityDiscovered,
   normalizeProgress,
+  resolveVisibleAtlasEntityIds,
   toggleEntityFavorite,
   updateEntityNote,
 } from './atlasState';
-import { EXPANSION_PACKS, SHAN_HAI_ENTITIES } from '../data/expansionRegistry';
+import { SHAN_HAI_ENTITIES } from '../data/expansionRegistry';
 
 test('markEntityDiscovered adds id once without duplicates', () => {
   const p1 = markEntityDiscovered(EMPTY_PROGRESS, 'mount-kunlun');
@@ -36,77 +38,167 @@ test('updateEntityNote saves trimmed notes and removes blank ones', () => {
   assert.equal(p2.notes['zhulong'], undefined);
 });
 
-test('filterEntities searches English, Chinese characters, Pinyin, category, and expansion pack', () => {
+test('filterEntities searches English, Chinese, archetype, Classic division, and canonical scrolls', () => {
   const byEn = filterEntities(
     SHAN_HAI_ENTITIES,
-    { searchQuery: 'phoenix', realm: 'all', category: 'all', pack: 'all', discovery: 'all' },
+    { searchQuery: 'phoenix', realm: 'all', archetype: 'all', classic: 'all', discovery: 'all' },
     [],
   );
   assert.ok(byEn.some((e) => e.id === 'fenghuang'));
 
   const byZh = filterEntities(
     SHAN_HAI_ENTITIES,
-    { searchQuery: '九尾狐', realm: 'all', category: 'all', pack: 'all', discovery: 'all' },
+    { searchQuery: '九尾狐', realm: 'all', archetype: 'all', classic: 'all', discovery: 'all' },
     [],
   );
   assert.equal(byZh.length, 1);
   assert.equal(byZh[0].id, 'nine-tailed-fox');
 
-  const byRealmAndCategory = filterEntities(
+  const byDeities = filterEntities(
     SHAN_HAI_ENTITIES,
-    { searchQuery: '', realm: 'west', category: 'location', pack: 'core-atlas', discovery: 'all' },
+    { searchQuery: '', realm: 'all', archetype: 'deity', classic: 'all', discovery: 'all' },
     [],
   );
-  assert.deepEqual(
-    byRealmAndCategory.map((e) => e.id),
-    ['mount-kunlun', 'mount-buzhou'],
-  );
+  assert.equal(byDeities.length, 21);
+  assert.ok(byDeities.some((e) => e.id === 'xiwangmu'));
+  assert.ok(byDeities.some((e) => e.id === 'nuwa'));
+  assert.ok(!byDeities.some((e) => e.id === 'nine-tailed-fox'));
 
-  const byWatersPack = filterEntities(
+  const byBeasts = filterEntities(
     SHAN_HAI_ENTITIES,
-    { searchQuery: '', realm: 'all', category: 'water', pack: 'sacred-waters', discovery: 'all' },
+    { searchQuery: '', realm: 'all', archetype: 'beast', classic: 'all', discovery: 'all' },
     [],
   );
-  assert.equal(byWatersPack.length, 13);
+  assert.equal(byBeasts.length, 36);
+  assert.ok(byBeasts.some((e) => e.id === 'nine-tailed-fox'));
+  assert.ok(byBeasts.some((e) => e.id === 'boyi'));
 
-  const byWildernessPack = filterEntities(
+  const byWaters = filterEntities(
+    SHAN_HAI_ENTITIES,
+    { searchQuery: '', realm: 'all', archetype: 'water', classic: 'all', discovery: 'all' },
+    [],
+  );
+  assert.equal(byWaters.length, 13);
+
+  const mountainsDiv = filterEntities(
+    SHAN_HAI_ENTITIES,
+    { searchQuery: '', realm: 'all', archetype: 'all', classic: 'div:mountains', discovery: 'all' },
+    [],
+  );
+  const seasDiv = filterEntities(
+    SHAN_HAI_ENTITIES,
+    { searchQuery: '', realm: 'all', archetype: 'all', classic: 'div:seas', discovery: 'all' },
+    [],
+  );
+  const wildernessDiv = filterEntities(
+    SHAN_HAI_ENTITIES,
+    { searchQuery: '', realm: 'all', archetype: 'all', classic: 'div:wilderness', discovery: 'all' },
+    [],
+  );
+  assert.equal(mountainsDiv.length + seasDiv.length + wildernessDiv.length, 108);
+  assert.ok(mountainsDiv.length > 0 && seasDiv.length > 0 && wildernessDiv.length > 0);
+
+  // Scroll filter surfaces cross-cited entities (e.g. Mount Buzhou cites 西次三经 · 大荒西经)
+  const wildernessWestScroll = filterEntities(
     SHAN_HAI_ENTITIES,
     {
       searchQuery: '',
       realm: 'all',
-      category: 'all',
-      pack: 'wilderness-legends',
+      archetype: 'all',
+      classic: 'scroll:wilderness-west',
       discovery: 'all',
     },
     [],
   );
-  assert.equal(byWildernessPack.length, 15);
+  assert.ok(wildernessWestScroll.some((e) => e.id === 'mount-buzhou'));
+  assert.ok(wildernessWestScroll.some((e) => e.id === 'nuwa'));
 
-  const byBestiaryPack = filterEntities(
+  const southMountainsScroll = filterEntities(
     SHAN_HAI_ENTITIES,
     {
       searchQuery: '',
-      realm: 'all',
-      category: 'all',
-      pack: 'bestiary-homelands',
+      realm: 'south',
+      archetype: 'all',
+      classic: 'scroll:south-mountains',
       discovery: 'all',
     },
     [],
   );
-  assert.equal(byBestiaryPack.length, 40);
+  assert.ok(southMountainsScroll.some((e) => e.id === 'mount-ji'));
+  assert.ok(southMountainsScroll.some((e) => e.id === 'boyi'));
 });
 
-test('computeProgress tallies overall, category, per-realm, and per-pack completion accurately', () => {
+test('groupEntitiesByHomeland nests inhabitants beneath hubs and promotes orphaned matches', () => {
+  const groupedAll = groupEntitiesByHomeland(SHAN_HAI_ENTITIES);
+  const mountJiNode = groupedAll.find((n) => n.entity.id === 'mount-ji');
+  assert.ok(mountJiNode);
+  assert.ok(mountJiNode.children.some((c) => c.id === 'boyi'));
+  assert.equal(groupedAll.some((n) => n.entity.id === 'boyi'), false);
+
+  // When filtering strictly to Deities, nested deities whose parent hub is absent surface standalone
+  const deitiesOnly = filterEntities(
+    SHAN_HAI_ENTITIES,
+    { searchQuery: '', realm: 'all', archetype: 'deity', classic: 'all', discovery: 'all' },
+    [],
+  );
+  const groupedDeities = groupEntitiesByHomeland(deitiesOnly);
+  const nuwaNode = groupedDeities.find((n) => n.entity.id === 'nuwa');
+  assert.ok(nuwaNode);
+  assert.equal(nuwaNode.isOrphanedNested, true);
+});
+
+test('resolveVisibleAtlasEntityIds mirrors Index filters while in Index and falls back to ControlDock archetype outside Index', () => {
+  const southFiltered = filterEntities(
+    SHAN_HAI_ENTITIES,
+    {
+      searchQuery: '',
+      realm: 'all',
+      archetype: 'all',
+      classic: 'scroll:south-mountains',
+      discovery: 'all',
+    },
+    [],
+  );
+
+  // While in Entity Index, visible map entities strictly match the Index filter results
+  const visibleInIndex = resolveVisibleAtlasEntityIds(
+    SHAN_HAI_ENTITIES,
+    'index',
+    southFiltered,
+    'all',
+  );
+  assert.equal(visibleInIndex.size, southFiltered.length);
+  assert.ok(visibleInIndex.has('mount-ji'));
+  assert.ok(visibleInIndex.has('boyi'));
+  assert.equal(visibleInIndex.has('mount-kunlun'), false);
+
+  // When Index drawer closes or switches to Progress, ControlDock archetype filter governs the map
+  const visibleWhenClosed = resolveVisibleAtlasEntityIds(
+    SHAN_HAI_ENTITIES,
+    null,
+    southFiltered,
+    'deity',
+  );
+  assert.equal(visibleWhenClosed.size, 21);
+  assert.ok(visibleWhenClosed.has('nuwa'));
+  assert.equal(visibleWhenClosed.has('mount-ji'), false);
+});
+
+test('computeProgress tallies deities, beasts, lands, waters, cardinal directions, and classic divisions', () => {
   let progress = markEntityDiscovered(EMPTY_PROGRESS, 'mount-kunlun');
   progress = toggleEntityFavorite(progress, 'nine-tailed-fox');
   progress = markEntityDiscovered(progress, 'yellow-river');
   progress = markEntityDiscovered(progress, 'nuwa');
   progress = markEntityDiscovered(progress, 'boyi');
 
-  const summary = computeProgress(SHAN_HAI_ENTITIES, progress, EXPANSION_PACKS);
+  const summary = computeProgress(SHAN_HAI_ENTITIES, progress);
   assert.equal(summary.totalCount, 108);
   assert.equal(summary.discoveredCount, 5);
   assert.equal(summary.favoriteCount, 1);
+  assert.equal(summary.deitiesDiscovered, 1);
+  assert.equal(summary.deitiesTotal, 21);
+  assert.equal(summary.beastsDiscovered, 2);
+  assert.equal(summary.beastsTotal, 36);
   assert.equal(summary.locationsDiscovered, 1);
   assert.equal(summary.creaturesDiscovered, 3);
   assert.equal(summary.watersDiscovered, 1);
@@ -115,19 +207,15 @@ test('computeProgress tallies overall, category, per-realm, and per-pack complet
   assert.equal(summary.watersTotal, 13);
   assert.equal(summary.percentage, Math.round((5 / 108) * 100));
 
-  const corePack = summary.byPack.find((p) => p.packId === 'core-atlas');
-  const watersPack = summary.byPack.find((p) => p.packId === 'sacred-waters');
-  const wildernessPack = summary.byPack.find((p) => p.packId === 'wilderness-legends');
-  const bestiaryPack = summary.byPack.find((p) => p.packId === 'bestiary-homelands');
-
-  assert.equal(corePack?.discovered, 2);
-  assert.equal(corePack?.total, 40);
-  assert.equal(watersPack?.discovered, 1);
-  assert.equal(watersPack?.total, 13);
-  assert.equal(wildernessPack?.discovered, 1);
-  assert.equal(wildernessPack?.total, 15);
-  assert.equal(bestiaryPack?.discovered, 1);
-  assert.equal(bestiaryPack?.total, 40);
+  assert.equal(summary.byClassic.length, 3);
+  assert.equal(
+    summary.byClassic.reduce((acc, c) => acc + c.total, 0),
+    108,
+  );
+  assert.equal(
+    summary.byClassic.reduce((acc, c) => acc + c.discovered, 0),
+    5,
+  );
 
   const westStat = summary.byRealm.find((r) => r.realm === 'west');
   assert.equal(westStat?.discovered, 2);

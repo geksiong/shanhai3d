@@ -13,15 +13,16 @@ import type {
   AtlasFilterState,
   AtlasViewMode,
   CameraViewPreset,
+  ClassicFilterValue,
   DrawerTab,
-  EntityCategory,
-  ExpansionPackId,
+  EntityArchetype,
   ExplorerDayPeriod,
   ExplorerHudSnapshot,
   PersistedProgress,
   RealmId,
   ShanHaiEntity,
 } from './types/atlas';
+import { getEntityArchetype } from './data/classicTaxonomy';
 import {
   computeProgress,
   EMPTY_PROGRESS,
@@ -29,12 +30,14 @@ import {
   getNextUnchartedEntity,
   loadPersistedProgress,
   markEntityDiscovered,
+  resolveVisibleAtlasEntityIds,
   savePersistedProgress,
   toggleEntityFavorite,
   updateEntityNote,
 } from './utils/atlasState';
 import {
   getEntityCameraPreset,
+  getFilteredAtlasCameraPreset,
   getHubDiveCameraPreset,
   getRealmCameraPreset,
   WORLD_OVERVIEW_CAMERA,
@@ -59,7 +62,7 @@ export default function App() {
     loadPersistedProgress(VALID_ENTITY_IDS),
   );
   const [activeRealm, setActiveRealm] = useState<RealmId | 'all'>('all');
-  const [mapCategory, setMapCategory] = useState<EntityCategory | 'all'>('all');
+  const [mapArchetype, setMapArchetype] = useState<EntityArchetype | 'all'>('all');
   const [showLabels, setShowLabels] = useState(true);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [viewMode, setViewMode] = useState<AtlasViewMode>('atlas');
@@ -116,8 +119,8 @@ export default function App() {
   const [drawerFilters, setDrawerFilters] = useState<AtlasFilterState>({
     searchQuery: '',
     realm: 'all',
-    category: 'all',
-    pack: 'all',
+    archetype: 'all',
+    classic: 'all',
     discovery: 'all',
   });
 
@@ -142,22 +145,30 @@ export default function App() {
     [progress],
   );
 
-  // Entities visible on the 3D map (respects map category filter)
-  const visibleMapEntityIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (const entity of SHAN_HAI_ENTITIES) {
-      if (mapCategory === 'all' || entity.category === mapCategory) {
-        ids.add(entity.id);
-      }
-    }
-    return ids;
-  }, [mapCategory]);
-
   // Filtered entities in the interactive Index drawer
   const filteredIndexEntities = useMemo(
     () => filterEntities(SHAN_HAI_ENTITIES, drawerFilters, progress.discoveredIds),
     [drawerFilters, progress.discoveredIds],
   );
+
+  // Entities visible on the 3D map: tracks Index filters live while in Entity Index,
+  // or follows the ControlDock mythic archetype filter otherwise.
+  const visibleMapEntityIds = useMemo(
+    () =>
+      resolveVisibleAtlasEntityIds(
+        SHAN_HAI_ENTITIES,
+        activeDrawer,
+        filteredIndexEntities,
+        mapArchetype,
+      ),
+    [activeDrawer, filteredIndexEntities, mapArchetype],
+  );
+
+  useEffect(() => {
+    if (activeHubId && !visibleMapEntityIds.has(activeHubId)) {
+      setActiveHubId(null);
+    }
+  }, [activeHubId, visibleMapEntityIds]);
 
   const selectedEntity = useMemo(
     () => (selectedEntityId ? ENTITY_BY_ID[selectedEntityId] ?? null : null),
@@ -270,8 +281,8 @@ export default function App() {
       if (viewMode === 'atlas') {
         if (entity.placementMode === 'nested' && entity.parentHubId) {
           setActiveHubId(entity.parentHubId);
-          if (mapCategory !== 'all' && entity.category !== mapCategory) {
-            setMapCategory('all');
+          if (mapArchetype !== 'all' && getEntityArchetype(entity) !== mapArchetype) {
+            setMapArchetype('all');
           }
         } else if ((HUB_CHILDREN_MAP[entity.id]?.length ?? 0) > 0) {
           // Keep hub active if already diving into it, otherwise wait for Dive or Zoom
@@ -284,7 +295,7 @@ export default function App() {
 
       setIsLoreOpen(true);
     },
-    [issueCameraFlight, mapCategory, viewMode],
+    [issueCameraFlight, mapArchetype, viewMode],
   );
 
   const handleSelectEntity = useCallback(
@@ -307,7 +318,7 @@ export default function App() {
       setSelectedEntityId(hub.id);
       setActiveRealm(hub.realm);
       setActiveHubId(hub.id);
-      setMapCategory('all');
+      setMapArchetype('all');
       issueCameraFlight(getHubDiveCameraPreset(hub));
     },
     [issueCameraFlight],
@@ -321,17 +332,33 @@ export default function App() {
     (realm: RealmId | 'all') => {
       setActiveHubId(null);
       setActiveRealm(realm);
+      if (activeDrawer === 'index') {
+        setDrawerFilters((prev) => ({ ...prev, realm }));
+      }
       issueCameraFlight(getRealmCameraPreset(realm));
     },
-    [issueCameraFlight],
+    [activeDrawer, issueCameraFlight],
+  );
+
+  const handleSelectMapArchetype = useCallback(
+    (archetype: EntityArchetype | 'all') => {
+      setMapArchetype(archetype);
+      if (activeDrawer === 'index') {
+        setDrawerFilters((prev) => ({ ...prev, archetype }));
+      }
+    },
+    [activeDrawer],
   );
 
   const handleResetCamera = useCallback(() => {
     setActiveHubId(null);
     setActiveRealm('all');
     setSelectedEntityId(null);
+    if (activeDrawer === 'index') {
+      setDrawerFilters((prev) => ({ ...prev, realm: 'all' }));
+    }
     issueCameraFlight(WORLD_OVERVIEW_CAMERA);
-  }, [issueCameraFlight]);
+  }, [activeDrawer, issueCameraFlight]);
 
   const handleExploreNext = useCallback(() => {
     const next = getNextUnchartedEntity(
@@ -340,13 +367,13 @@ export default function App() {
       selectedEntityId,
     );
     if (next) {
-      if (mapCategory !== 'all' && next.category !== mapCategory) {
-        setMapCategory('all');
+      if (mapArchetype !== 'all' && getEntityArchetype(next) !== mapArchetype) {
+        setMapArchetype('all');
       }
       setActiveDrawer(null);
       handleSelectEntity(next.id);
     }
-  }, [progress.discoveredIds, selectedEntityId, mapCategory, handleSelectEntity]);
+  }, [progress.discoveredIds, selectedEntityId, mapArchetype, handleSelectEntity]);
 
   const handleToggleFavorite = useCallback((entityId: string) => {
     setProgress((prev) => toggleEntityFavorite(prev, entityId));
@@ -380,12 +407,12 @@ export default function App() {
       if (entity.placementMode === 'nested' && entity.parentHubId) {
         setActiveHubId(entity.parentHubId);
       }
-      if (mapCategory !== 'all' && entity.category !== mapCategory) {
-        setMapCategory('all');
+      if (mapArchetype !== 'all' && getEntityArchetype(entity) !== mapArchetype) {
+        setMapArchetype('all');
       }
       issueCameraFlight(getEntityCameraPreset(entity));
     },
-    [issueCameraFlight, mapCategory],
+    [issueCameraFlight, mapArchetype],
   );
 
   const handleFlyToRealmFromProgress = useCallback(
@@ -396,16 +423,52 @@ export default function App() {
     [handleSelectRealm],
   );
 
-  const handleFilterByPackFromProgress = useCallback((packId: ExpansionPackId) => {
-    setDrawerFilters({
-      searchQuery: '',
-      realm: 'all',
-      category: 'all',
-      pack: packId,
-      discovery: 'all',
-    });
-    setActiveDrawer('index');
-  }, []);
+  const handleUpdateDrawerFilters = useCallback(
+    (patch: Partial<AtlasFilterState>) => {
+      const nextFilters: AtlasFilterState = { ...drawerFilters, ...patch };
+      setDrawerFilters(nextFilters);
+
+      if (patch.archetype !== undefined) {
+        setMapArchetype(patch.archetype);
+      }
+      if (patch.realm !== undefined) {
+        setActiveRealm(patch.realm);
+      }
+
+      if (patch.realm !== undefined || patch.classic !== undefined) {
+        const nextFiltered = filterEntities(
+          SHAN_HAI_ENTITIES,
+          nextFilters,
+          progress.discoveredIds,
+        );
+        if (activeHubId && !nextFiltered.some((e) => e.id === activeHubId)) {
+          setActiveHubId(null);
+        }
+        issueCameraFlight(getFilteredAtlasCameraPreset(nextFiltered, nextFilters.realm));
+      }
+    },
+    [activeHubId, drawerFilters, issueCameraFlight, progress.discoveredIds],
+  );
+
+  const handleFilterByClassicFromProgress = useCallback(
+    (classic: ClassicFilterValue) => {
+      const nextFilters: AtlasFilterState = {
+        searchQuery: '',
+        realm: 'all',
+        archetype: 'all',
+        classic,
+        discovery: 'all',
+      };
+      setDrawerFilters(nextFilters);
+      setActiveRealm('all');
+      setMapArchetype('all');
+      setActiveHubId(null);
+      const nextFiltered = filterEntities(SHAN_HAI_ENTITIES, nextFilters, progress.discoveredIds);
+      issueCameraFlight(getFilteredAtlasCameraPreset(nextFiltered, 'all'));
+      setActiveDrawer('index');
+    },
+    [issueCameraFlight, progress.discoveredIds],
+  );
 
   const handleResetProgress = useCallback(() => {
     setProgress(EMPTY_PROGRESS);
@@ -484,13 +547,13 @@ export default function App() {
       {viewMode === 'atlas' && (
         <ControlDock
           activeRealm={activeRealm}
-          activeCategory={mapCategory}
+          activeArchetype={mapArchetype}
           showLabels={showLabels}
           isCollapsed={dockCollapsed}
           discoveredCount={progressSummary.discoveredCount}
           totalCount={progressSummary.totalCount}
           onSelectRealm={handleSelectRealm}
-          onSelectCategory={setMapCategory}
+          onSelectArchetype={handleSelectMapArchetype}
           onToggleLabels={() => setShowLabels((prev) => !prev)}
           onResetCamera={handleResetCamera}
           onToggleCollapse={() => setDockCollapsed((prev) => !prev)}
@@ -533,16 +596,14 @@ export default function App() {
           progress={progressSummary}
           onChangeTab={setActiveDrawer}
           onClose={() => setActiveDrawer(null)}
-          onUpdateFilters={(patch) =>
-            setDrawerFilters((prev) => ({ ...prev, ...patch }))
-          }
+          onUpdateFilters={handleUpdateDrawerFilters}
           onSelectEntity={(id) => {
             setActiveDrawer(null);
             handleOpenFullCard(id);
           }}
           onToggleFavorite={handleToggleFavorite}
           onFlyToRealm={handleFlyToRealmFromProgress}
-          onFilterByPack={handleFilterByPackFromProgress}
+          onFilterByClassic={handleFilterByClassicFromProgress}
           onResetProgress={handleResetProgress}
         />
       )}

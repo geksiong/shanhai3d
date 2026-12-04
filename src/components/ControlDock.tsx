@@ -1,15 +1,15 @@
 import { ChevronDown, ChevronUp, Compass, Eye, EyeOff, RotateCcw } from 'lucide-react';
-import type { EntityCategory, RealmId } from '../types/atlas';
+import type { EntityArchetype, RealmId } from '../types/atlas';
 
 interface ControlDockProps {
   activeRealm: RealmId | 'all';
-  activeCategory: EntityCategory | 'all';
+  activeArchetype: EntityArchetype | 'all';
   showLabels: boolean;
   isCollapsed: boolean;
   discoveredCount: number;
   totalCount: number;
   onSelectRealm: (realm: RealmId | 'all') => void;
-  onSelectCategory: (category: EntityCategory | 'all') => void;
+  onSelectArchetype: (archetype: EntityArchetype | 'all') => void;
   onToggleLabels: () => void;
   onResetCamera: () => void;
   onToggleCollapse: () => void;
@@ -17,7 +17,7 @@ interface ControlDockProps {
 }
 
 const REALM_OPTIONS: ReadonlyArray<{ id: RealmId | 'all'; label: string }> = [
-  { id: 'all', label: 'All Realms' },
+  { id: 'all', label: 'All Directions' },
   { id: 'west', label: 'West' },
   { id: 'south', label: 'South' },
   { id: 'east', label: 'East' },
@@ -25,10 +25,11 @@ const REALM_OPTIONS: ReadonlyArray<{ id: RealmId | 'all'; label: string }> = [
   { id: 'central', label: 'Central' },
 ];
 
-const CATEGORY_OPTIONS: ReadonlyArray<{ id: EntityCategory | 'all'; label: string }> = [
+const ARCHETYPE_OPTIONS: ReadonlyArray<{ id: EntityArchetype | 'all'; label: string }> = [
   { id: 'all', label: 'All' },
-  { id: 'creature', label: 'Creatures' },
-  { id: 'location', label: 'Locations' },
+  { id: 'deity', label: 'Deities' },
+  { id: 'beast', label: 'Beasts' },
+  { id: 'location', label: 'Lands' },
   { id: 'water', label: 'Waters' },
 ];
 
@@ -38,13 +39,13 @@ const CATEGORY_OPTIONS: ReadonlyArray<{ id: EntityCategory | 'all'; label: strin
  */
 export function ControlDock({
   activeRealm,
-  activeCategory,
+  activeArchetype,
   showLabels,
   isCollapsed,
   discoveredCount,
   totalCount,
   onSelectRealm,
-  onSelectCategory,
+  onSelectArchetype,
   onToggleLabels,
   onResetCamera,
   onToggleCollapse,
@@ -80,10 +81,10 @@ export function ControlDock({
         <div
           role="region"
           aria-label="3D Atlas Controls"
-          className="pointer-events-auto flex max-w-[min(1120px,96vw)] flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-lg border border-[#D8CEBC] bg-[#F7F3EA]/96 px-3 py-2 shadow-lg sm:flex-nowrap"
+          className="pointer-events-auto flex max-w-[min(1160px,96vw)] flex-wrap items-center justify-center gap-x-2.5 gap-y-2 rounded-lg border border-[#D8CEBC] bg-[#F7F3EA]/96 px-3 py-2 shadow-lg xl:flex-nowrap"
         >
-          {/* Realm Camera Jump Presets */}
-          <div className="flex items-center gap-0.5 overflow-x-auto" role="group" aria-label="Jump to realm">
+          {/* Cardinal Direction Camera Jump Presets */}
+          <div className="flex items-center gap-0.5 overflow-x-auto" role="group" aria-label="Jump to cardinal direction">
             <Compass className="mr-1 hidden h-4 w-4 shrink-0 text-[#7A7164] sm:block" aria-hidden="true" />
             {REALM_OPTIONS.map((r) => {
               const isActive = activeRealm === r.id;
@@ -107,27 +108,27 @@ export function ControlDock({
 
           <div className="hidden h-5 w-px bg-[#D8CEBC] sm:block" aria-hidden="true" />
 
-          {/* Entity Category Segmented Filter */}
+          {/* Mythic Archetype Segmented Filter */}
           <div
             className="flex items-center gap-0.5 rounded-md bg-[#EAE2D0] p-0.5"
             role="group"
-            aria-label="Filter map markers by type"
+            aria-label="Filter map markers by mythic archetype"
           >
-            {CATEGORY_OPTIONS.map((c) => {
-              const isActive = activeCategory === c.id;
+            {ARCHETYPE_OPTIONS.map((a) => {
+              const isActive = activeArchetype === a.id;
               return (
                 <button
-                  key={c.id}
+                  key={a.id}
                   type="button"
-                  onClick={() => onSelectCategory(c.id)}
+                  onClick={() => onSelectArchetype(a.id)}
                   aria-pressed={isActive}
-                  className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22] ${
+                  className={`rounded px-2 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22] ${
                     isActive
                       ? 'bg-[#FBF8F1] text-[#1A1815] shadow-xs'
                       : 'text-[#5A5247] hover:text-[#1A1815]'
                   }`}
                 >
-                  {c.label}
+                  {a.label}
                 </button>
               );
             })}

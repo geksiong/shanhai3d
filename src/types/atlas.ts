@@ -89,11 +89,40 @@ export interface RealmMetadata {
 
 export type DiscoveryFilter = 'all' | 'discovered' | 'undiscovered';
 
+export type EntityArchetype = 'deity' | 'beast' | 'location' | 'water';
+
+export type ClassicDivisionId = 'mountains' | 'seas' | 'wilderness';
+
+export type ScrollId =
+  | 'south-mountains'
+  | 'west-mountains'
+  | 'north-mountains'
+  | 'east-mountains'
+  | 'central-mountains'
+  | 'overseas-south'
+  | 'overseas-west'
+  | 'overseas-north'
+  | 'overseas-east'
+  | 'within-seas-south'
+  | 'within-seas-west'
+  | 'within-seas-north'
+  | 'within-seas-east'
+  | 'wilderness-east'
+  | 'wilderness-south'
+  | 'wilderness-west'
+  | 'wilderness-north'
+  | 'within-seas-classic';
+
+export type ClassicFilterValue =
+  | 'all'
+  | `div:${ClassicDivisionId}`
+  | `scroll:${ScrollId}`;
+
 export interface AtlasFilterState {
   searchQuery: string;
   realm: RealmId | 'all';
-  category: EntityCategory | 'all';
-  pack: ExpansionPackId | 'all';
+  archetype: EntityArchetype | 'all';
+  classic: ClassicFilterValue;
   discovery: DiscoveryFilter;
 }
 
@@ -137,11 +166,11 @@ export interface RealmProgressStat {
   percentage: number;
 }
 
-export interface PackProgressStat {
-  packId: ExpansionPackId;
+export interface ClassicProgressStat {
+  divisionId: ClassicDivisionId;
   nameEn: string;
   nameZh: string;
-  shortLabel: string;
+  scrollRangeLabel: string;
   discovered: number;
   total: number;
   percentage: number;
@@ -152,6 +181,10 @@ export interface AtlasProgressSummary {
   totalCount: number;
   percentage: number;
   favoriteCount: number;
+  deitiesDiscovered: number;
+  deitiesTotal: number;
+  beastsDiscovered: number;
+  beastsTotal: number;
   creaturesDiscovered: number;
   creaturesTotal: number;
   locationsDiscovered: number;
@@ -159,5 +192,5 @@ export interface AtlasProgressSummary {
   watersDiscovered: number;
   watersTotal: number;
   byRealm: RealmProgressStat[];
-  byPack: PackProgressStat[];
+  byClassic: ClassicProgressStat[];
 }

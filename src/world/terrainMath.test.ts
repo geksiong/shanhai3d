@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import {
   computeNestedSatelliteCoords,
   getEntityCameraPreset,
+  getFilteredAtlasCameraPreset,
   getHubDiveCameraPreset,
   getRealmCameraPreset,
   getTerrainColor,
   getTerrainHeight,
   getUncarvedTerrainHeight,
+  WORLD_OVERVIEW_CAMERA,
 } from './terrainMath';
 import {
   getInlandSeaInfluence,
@@ -281,4 +283,24 @@ test('altitudinal tree zoning populates distinct lowland, mid-altitude, and alpi
   assert.ok(props.counts.mid >= 30, `Expected mid-altitude pines, got ${props.counts.mid}`);
   assert.ok(props.counts.alpine >= 15, `Expected high-altitude alpine firs, got ${props.counts.alpine}`);
   props.dispose();
+});
+
+test('getFilteredAtlasCameraPreset focuses shared cardinal realms and falls back to overview for multi-realm sets', () => {
+  const southOnly = ALL_ATLAS_ENTITIES.filter((e) => e.realm === 'south');
+  assert.deepEqual(
+    getFilteredAtlasCameraPreset(southOnly, 'all'),
+    getRealmCameraPreset('south'),
+  );
+  assert.deepEqual(
+    getFilteredAtlasCameraPreset(ALL_ATLAS_ENTITIES, 'west'),
+    getRealmCameraPreset('west'),
+  );
+  assert.deepEqual(
+    getFilteredAtlasCameraPreset(ALL_ATLAS_ENTITIES, 'all'),
+    WORLD_OVERVIEW_CAMERA,
+  );
+  assert.deepEqual(
+    getFilteredAtlasCameraPreset([], 'all'),
+    WORLD_OVERVIEW_CAMERA,
+  );
 });

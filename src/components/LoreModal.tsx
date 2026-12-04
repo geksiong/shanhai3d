@@ -12,7 +12,12 @@ import {
 } from 'lucide-react';
 import type { LoreReadingMode, ShanHaiEntity } from '../types/atlas';
 import { REALM_LOOKUP } from '../data/shanhaijing';
-import { PACK_LOOKUP } from '../data/expansionRegistry';
+import {
+  ARCHETYPE_LOOKUP,
+  CLASSIC_DIVISION_LOOKUP,
+  getEntityArchetype,
+  getEntityClassicDivision,
+} from '../data/classicTaxonomy';
 import { EntityMediaCarousel } from './EntityMediaCarousel';
 
 interface LoreModalProps {
@@ -66,20 +71,24 @@ export function LoreModal({
   }, [entity.id, personalNote]);
 
   const realmMeta = REALM_LOOKUP[entity.realm];
-  const packMeta = PACK_LOOKUP[entity.packId];
+  const archetype = getEntityArchetype(entity);
+  const archetypeMeta = ARCHETYPE_LOOKUP[archetype];
+  const classicDivisionMeta = CLASSIC_DIVISION_LOOKUP[getEntityClassicDivision(entity)];
   const hasNestedChildren = Boolean(nestedChildren && nestedChildren.length > 0);
 
   const categoryTitle =
-    entity.category === 'creature'
-      ? 'Mythical Creature'
-      : entity.category === 'water'
-        ? 'Sacred Waters & Seas'
-        : 'Legendary Location';
+    archetype === 'deity'
+      ? 'Deity & Spirit'
+      : archetype === 'beast'
+        ? 'Mythical Beast'
+        : archetype === 'water'
+          ? 'Sacred Waters & Seas'
+          : 'Sacred Land & Flora';
 
   const geographyHeading =
-    entity.category === 'creature'
+    archetype === 'deity' || archetype === 'beast'
       ? 'Iconography'
-      : entity.category === 'water'
+      : archetype === 'water'
         ? 'Hydrography'
         : 'Topography';
 
@@ -389,19 +398,25 @@ export function LoreModal({
               </h3>
               <dl className="mt-3 divide-y divide-[#DFD6C3] border-t border-b border-[#DFD6C3] text-sm">
                 <div className="py-2.5">
-                  <dt className="text-xs text-[#7A7164]">Realm &amp; Direction</dt>
+                  <dt className="text-xs text-[#7A7164]">Cardinal Direction</dt>
                   <dd className="mt-0.5 text-[#1A1815]">
                     {realmMeta?.nameEn} ({realmMeta?.nameZh}) · {realmMeta?.directionLabel}
                   </dd>
                 </div>
-                {packMeta && (
-                  <div className="py-2.5">
-                    <dt className="text-xs text-[#7A7164]">Expansion Pack</dt>
-                    <dd className="mt-0.5 text-[#1A1815]">
-                      {packMeta.nameEn} · <span className="font-classical">{packMeta.nameZh}</span>
-                    </dd>
-                  </div>
-                )}
+                <div className="py-2.5">
+                  <dt className="text-xs text-[#7A7164]">Classic &amp; Scroll</dt>
+                  <dd className="mt-0.5 text-[#1A1815]">
+                    {classicDivisionMeta.nameEn} (
+                    <span className="font-classical">{classicDivisionMeta.nameZh}</span>) ·{' '}
+                    <span className="font-classical">{entity.chapterZh}</span>
+                  </dd>
+                </div>
+                <div className="py-2.5">
+                  <dt className="text-xs text-[#7A7164]">Mythic Archetype</dt>
+                  <dd className="mt-0.5 text-[#35302A]">
+                    {archetypeMeta.nameEn} (<span className="font-classical">{archetypeMeta.nameZh}</span>)
+                  </dd>
+                </div>
                 <div className="py-2.5">
                   <dt className="text-xs text-[#7A7164]">{geographyHeading}</dt>
                   <dd className="mt-0.5 text-[#35302A]">{entity.appearanceOrGeography}</dd>
