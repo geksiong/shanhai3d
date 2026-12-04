@@ -23,16 +23,16 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: 11, z: 5, height: 5.6, radius: 7.4, sharpness: 1.85 }, // Ming She
   { x: -1, z: -11, height: 6.2, radius: 7.4, sharpness: 1.9 }, // Mount Gumi
   { x: -3, z: 12, height: 5.6, radius: 7.2, sharpness: 1.8 }, // Hua She
-  { x: 6, z: -15, height: 5.2, radius: 8.2, sharpness: 1.65 }, // Rolling Yellow River valley foothills
+  { x: 1.5, z: -19.8, height: 5.0, radius: 8.2, sharpness: 1.65 }, // Rolling Yellow River valley foothills
   { x: 11.5, z: -13.5, height: 4.8, radius: 7.6, sharpness: 1.65 }, // Yellow River mid-valley saddle
-  { x: -7, z: -17, height: 4.7, radius: 7.4, sharpness: 1.7 }, // Youze Marsh eastern rim saddle
+  { x: -12.5, z: -17.2, height: 5.1, radius: 7.6, sharpness: 1.7 }, // Youze Marsh eastern rim saddle
   { x: 16, z: -12, height: 4.8, radius: 7.8, sharpness: 1.7 }, // Yellow River lower valley approaching Bohai
   { x: -20, z: 16, height: 5.7, radius: 8.8, sharpness: 1.65 }, // Red River southwestern highland valley
   { x: -26, z: -23, height: 5.5, radius: 8.4, sharpness: 1.75 }, // Black River northwestern gorge saddle
 
   // Inner West Realm — Kunlun Massif, Jade Mountain & Western Ranges (6 inner sites + Shifting Sands shelf)
   { x: -30, z: -3, height: 15.6, radius: 12.2, sharpness: 2.25 }, // Mount Kunlun
-  { x: -23, z: -13, height: 10.4, radius: 8.6, sharpness: 2.15 }, // Xiwangmu
+  { x: -25.0, z: -13.5, height: 10.4, radius: 8.6, sharpness: 2.15 }, // Xiwangmu
   { x: -28, z: 11, height: 9.4, radius: 8.5, sharpness: 2.0 }, // Luwu
   { x: -19, z: 1, height: 7.6, radius: 7.8, sharpness: 1.9 }, // Di Jiang
   { x: -37, z: 17, height: 8.6, radius: 8.0, sharpness: 2.0 }, // Qiongqi
@@ -60,7 +60,7 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: 24, z: -30, height: 9.0, radius: 7.8, sharpness: 2.15 }, // Zhujian
 
   // Inner East Realm — Coastal Ridges framing the Bohai Inland Sea (2 inner sites + coastal spits)
-  { x: 20, z: 4, height: 6.9, radius: 7.8, sharpness: 1.95 }, // Dang Kang
+  { x: 22.5, z: 3.0, height: 6.9, radius: 7.8, sharpness: 1.95 }, // Dang Kang
   { x: 26, z: -18, height: 5.3, radius: 7.4, sharpness: 1.85 }, // Bohai northern coastal headland
   { x: 25, z: 14, height: 7.5, radius: 7.8, sharpness: 1.95 }, // Fei
   // Framing promontories partially enclosing Bohai Inland Sea like a natural classical gulf
@@ -69,17 +69,17 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
 
   // Bestiary & Sacred Homelands — 12 Inner Continent Peaks
   { x: -24, z: 32, height: 8.6, radius: 7.8, sharpness: 2.0 }, // Mount Zhaoyao (招摇之山)
-  { x: 23.5, z: 23.5, height: 8.2, radius: 7.6, sharpness: 2.0 }, // Mount Niuyang (杻阳之山)
-  { x: -27, z: 22.5, height: 7.6, radius: 7.2, sharpness: 1.95 }, // Mount Xiaoci (小次之山)
+  { x: 14.5, z: 34.5, height: 8.2, radius: 7.6, sharpness: 2.0 }, // Mount Niuyang (杻阳之山)
+  { x: -27.5, z: 18.0, height: 7.6, radius: 7.2, sharpness: 1.95 }, // Mount Xiaoci (小次之山)
   { x: -38.5, z: -12.5, height: 8.2, radius: 7.8, sharpness: 2.0 }, // Mount Taiqi (泰器之山)
   { x: -14.5, z: -27.5, height: 7.8, radius: 7.2, sharpness: 2.0 }, // Mount Danxun (丹熏之山)
-  { x: 30.2, z: -26.5, height: 9.6, radius: 9.6, sharpness: 1.85 }, // Mount Qiaoming (谯明之山)
+  { x: -2.0, z: -40.5, height: 9.8, radius: 9.0, sharpness: 1.85 }, // Mount Qiaoming (谯明之山)
   { x: 27, z: -18.5, height: 7.2, radius: 7.2, sharpness: 1.95 }, // Mount Xunzhuang (栒状之山)
   { x: 37, z: 2, height: 7.4, radius: 7.4, sharpness: 1.95 }, // Mount Yuyue (余峩之山)
-  { x: -13.5, z: 14.5, height: 7.4, radius: 7.0, sharpness: 1.95 }, // Mount Huo (霍山)
-  { x: 15.5, z: 13.5, height: 7.6, radius: 7.2, sharpness: 1.95 }, // Mount Qingyao (青要之山)
-  { x: 16.5, z: -2.5, height: 7.2, radius: 7.0, sharpness: 1.95 }, // Mount Manqu (蔓渠之山)
-  { x: 6.5, z: -22.5, height: 7.4, radius: 7.0, sharpness: 2.0 }, // Mount Jinli (堇理之山)
+  { x: -11.0, z: 13.0, height: 7.4, radius: 7.0, sharpness: 1.95 }, // Mount Huo (霍山)
+  { x: 12.0, z: 12.0, height: 7.6, radius: 7.2, sharpness: 1.95 }, // Mount Qingyao (青要之山)
+  { x: 16.0, z: -1.0, height: 7.2, radius: 7.0, sharpness: 1.95 }, // Mount Manqu (蔓渠之山)
+  { x: 6.5, z: -15.8, height: 7.4, radius: 7.0, sharpness: 2.0 }, // Mount Jinli (堇理之山)
 ];
 
 /**
@@ -92,7 +92,7 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: 70, z: -5, height: 7.4, radius: 9.0, sharpness: 1.8 }, // Country of Gentlemen (hub)
   { x: 66, z: 10, height: 7.6, radius: 9.2, sharpness: 1.85 }, // Fusang Sun-Tree Isle (hub)
   { x: 64, z: -27, height: 8.2, radius: 7.9, sharpness: 2.1 }, // Kui — Mount Liubo
-  { x: 59, z: 24, height: 7.2, radius: 7.8, sharpness: 1.95 }, // Goumang Isle
+  { x: 61.5, z: 20.5, height: 7.2, radius: 7.8, sharpness: 1.95 }, // Goumang Isle
   { x: 50, z: -43, height: 9.3, radius: 8.0, sharpness: 2.05 }, // Yinglong — Xiongli Mound
 
   // Beyond the Southern Sea (海外南经 · 大荒南经)
@@ -106,17 +106,17 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   // Beyond the Northern & Northwestern Sea (海外北经 · 大荒北经)
   { x: -2, z: -66, height: 11.4, radius: 9.2, sharpness: 2.15 }, // Mount Youdu (hub)
   { x: -26, z: -61, height: 9.2, radius: 8.8, sharpness: 1.95 }, // Xiangliu — Northern Flood Isle (hub)
-  { x: -46, z: -48, height: 10.8, radius: 8.6, sharpness: 2.15 }, // Zhulong — Mount Zhangwei
+  { x: -41.0, z: -52.0, height: 10.8, radius: 8.6, sharpness: 2.15 }, // Zhulong — Mount Zhangwei
 
   // Bestiary & Sacred Homelands — 8 Outer Sea Islands
   { x: 16.5, z: 62, height: 8.2, radius: 8.8, sharpness: 1.95 }, // Mount Ji (基山)
   { x: -13, z: 64, height: 8.6, radius: 8.8, sharpness: 2.0 }, // Mount Luwu (鹿吴之山)
-  { x: -49, z: 44, height: 8.8, radius: 9.0, sharpness: 2.0 }, // Mount Yiwang (翼望之山)
+  { x: -60.5, z: 22.5, height: 8.8, radius: 9.0, sharpness: 2.0 }, // Mount Yiwang (翼望之山)
   { x: -59, z: 34, height: 8.0, radius: 9.0, sharpness: 1.85 }, // Country of White Folk (白民之国)
   { x: 22, z: -62, height: 8.2, radius: 8.8, sharpness: 1.9 }, // Linshi Country (林氏国)
   { x: 34, z: -55, height: 9.4, radius: 9.0, sharpness: 2.1 }, // North Pole Heaven Pillar (北极天柜)
-  { x: 48, z: 46, height: 8.6, radius: 9.0, sharpness: 2.0 }, // Mount Gufeng (姑逢之山)
-  { x: 36, z: 56, height: 7.4, radius: 9.0, sharpness: 1.8 }, // Thunder Marsh (雷泽)
+  { x: 51.5, z: 41.5, height: 8.6, radius: 9.0, sharpness: 2.0 }, // Mount Gufeng (姑逢之山)
+  { x: 57.5, z: 31.0, height: 7.4, radius: 9.0, sharpness: 1.8 }, // Thunder Marsh (雷泽)
 ];
 
 export const MASSIF_PEAKS: readonly MountainPeakSpec[] = [
@@ -397,9 +397,9 @@ export function computeNestedSatelliteCoords(
   index: number,
   total: number,
   radius = 4.6,
+  startAngle = Math.PI * 0.28,
 ): { x: number; z: number } {
   const safeTotal = Math.max(1, total);
-  const startAngle = Math.PI * 0.28;
   const angle = startAngle + (index / safeTotal) * Math.PI * 2;
   const x = Number((hubCoords.x + Math.cos(angle) * radius).toFixed(2));
   const z = Number((hubCoords.z + Math.sin(angle) * radius).toFixed(2));

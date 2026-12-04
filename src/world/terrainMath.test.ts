@@ -13,12 +13,14 @@ import {
 } from './terrainMath';
 import {
   getInlandSeaInfluence,
+  getRiverCarveAndBank,
   getShiftingSandsInfluence,
   INLAND_SEA_BASINS,
   RIVER_HYDROLOGY_SPECS,
   sampleRiverCenterline,
   SHIFTING_SANDS_SPEC,
 } from './hydrology';
+import { evaluateBgmZone } from './bgmComposition';
 import { buildInstancedLandscapeProps } from './proceduralAssets';
 import {
   ALL_ATLAS_ENTITIES,
@@ -303,4 +305,53 @@ test('getFilteredAtlasCameraPreset focuses shared cardinal realms and falls back
     getFilteredAtlasCameraPreset([], 'all'),
     WORLD_OVERVIEW_CAMERA,
   );
+});
+
+test('every one of the 108 entities sits cleanly inside its assigned cardinal or central realm', () => {
+  for (const entity of ALL_ATLAS_ENTITIES) {
+    const { x, z } = entity.coordinates;
+    const bgm = evaluateBgmZone(x, z);
+    const actualRealm = bgm.primaryRegion === 'central' ? 'central' : bgm.primaryDirection;
+    assert.equal(
+      actualRealm,
+      entity.realm,
+      `Entity ${entity.catalogNumber} ${entity.id} (${entity.placementMode}) at (${x}, ${z}) mapped to ${actualRealm} (${bgm.primaryRegion}) instead of ${entity.realm}`,
+    );
+
+    if (entity.realm !== 'central') {
+      const angDeg = (Math.atan2(z, x) * 180) / Math.PI;
+      const mod90 = ((angDeg % 90) + 90) % 90;
+      const diagonalMarginDeg = Math.abs(mod90 - 45);
+      assert.ok(
+        diagonalMarginDeg >= 4.0,
+        `Entity ${entity.id} (${entity.realm}) sits too close to cardinal diagonal boundary (${diagonalMarginDeg.toFixed(1)} deg)`,
+      );
+    }
+  }
+});
+
+test('all 35 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
+  const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
+  const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
+
+  for (const nested of nestedEntities) {
+    const { x, z } = nested.coordinates;
+    const h = getTerrainHeight(x, z);
+    assert.ok(h > 0.8, `Nested entity ${nested.id} at (${x}, ${z}) is too low (h=${h.toFixed(2)})`);
+
+    const river = getRiverCarveAndBank(x, z);
+    assert.ok(
+      river.minDist >= 1.5,
+      `Nested entity ${nested.id} sits inside river valley (dist=${river.minDist.toFixed(2)})`,
+    );
+
+    for (const otherWorld of worldEntities) {
+      if (otherWorld.id === nested.parentHubId) continue;
+      const dist = Math.hypot(x - otherWorld.coordinates.x, z - otherWorld.coordinates.z);
+      assert.ok(
+        dist >= 5.5,
+        `Nested entity ${nested.id} too close to non-parent hub ${otherWorld.id} (${dist.toFixed(2)})`,
+      );
+    }
+  }
 });

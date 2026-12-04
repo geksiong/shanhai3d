@@ -84,13 +84,33 @@ for (const raw of allRawNestedEntities) {
   rawGroupedByHub.set(raw.parentHubId, list);
 }
 
+const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
+  'mount-kunlun': 0.3491,
+  'mount-taishi': 0,
+  'denglin-grove': 4.5379,
+  'mount-niuyang': 3.927,
+  'mount-xiaoci': 2.0944,
+  'mount-taiqi': 1.7453,
+  'mount-huo': 3.927,
+  'mount-qingyao': 2.4435,
+  'mount-manqu': 4.7997,
+  'mount-jinli': 1.7453,
+};
+
 const resolvedNestedEntities: ShanHaiEntity[] = allRawNestedEntities.map((raw) => {
   if (!raw.parentHubId) return raw;
   const hub = baseById.get(raw.parentHubId);
   if (!hub) return raw;
   const siblings = rawGroupedByHub.get(raw.parentHubId) ?? [raw];
   const idx = siblings.findIndex((s) => s.id === raw.id);
-  const coords = computeNestedSatelliteCoords(hub.coordinates, Math.max(0, idx), siblings.length);
+  const startAngle = HUB_SATELLITE_START_ANGLES[raw.parentHubId];
+  const coords = computeNestedSatelliteCoords(
+    hub.coordinates,
+    Math.max(0, idx),
+    siblings.length,
+    4.6,
+    startAngle,
+  );
   return {
     ...raw,
     coordinates: coords,
