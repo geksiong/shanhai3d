@@ -31,20 +31,20 @@ test('Mount Kunlun peak is the tallest western massif above sea level', () => {
   assert.ok(oceanHeight <= -2.0, `Expected outer ocean <= -2.0, got ${oceanHeight}`);
 });
 
-test('atlas registry contains 68 entries across Core (40), Waters (13), and Nested Realms (15)', () => {
-  assert.equal(ALL_ATLAS_ENTITIES.length, 68);
+test('atlas registry contains 108 entries across Core (40), Waters (13), Nested Realms (15), and Bestiary & Homelands (40)', () => {
+  assert.equal(ALL_ATLAS_ENTITIES.length, 108);
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const riverEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'waterway');
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
-  assert.equal(worldEntities.length, 40);
+  assert.equal(worldEntities.length, 60);
   assert.equal(riverEntities.length, 4);
   assert.equal(seaEntities.length, 9); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas
-  assert.equal(nestedEntities.length, 15);
+  assert.equal(nestedEntities.length, 35);
 });
 
-test('all 40 core world entities sit on dry land with clean spatial separation', () => {
+test('all 60 world entities sit on dry land with clean spatial separation', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
 
   for (const entity of worldEntities) {
@@ -110,6 +110,14 @@ test('Inland Seas carve below sea level inside the Inner Continent, while Four S
     'three-headed-country',
     'yuqiang',
     'yu-the-great',
+    'mount-ji',
+    'mount-luwu',
+    'mount-yiwang',
+    'white-people-country',
+    'linshi-country',
+    'mount-beiji-tiangui',
+    'mount-gufeng',
+    'thunder-marsh',
   ];
   for (const id of outerIds) {
     const e = ENTITY_BY_ID[id];

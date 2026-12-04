@@ -7,6 +7,10 @@ import { computeNestedSatelliteCoords } from '../world/terrainMath';
 import { CORE_ATLAS_ENTITIES } from './shanhaijing';
 import { SACRED_WATERS_ENTITIES } from './packs/sacredWatersPack';
 import { WILDERNESS_LEGENDS_RAW_ENTITIES } from './packs/wildernessLegendsPack';
+import {
+  BESTIARY_HOMELANDS_HUBS,
+  BESTIARY_HOMELANDS_RAW_CREATURES,
+} from './packs/bestiaryHomelandsPack';
 
 /**
  * Declarative Expansion Pack Registry.
@@ -42,6 +46,15 @@ export const EXPANSION_PACKS: readonly ExpansionPackMetadata[] = [
       'Fifteen deities, sacred trees, and overseas kingdoms nested inside eight major landmark hubs—revealed when zooming or diving in.',
     order: 3,
   },
+  {
+    id: 'bestiary-homelands',
+    nameEn: 'Bestiary & Sacred Homelands',
+    nameZh: '山海百灵与故土',
+    shortLabel: 'Bestiary & Lands',
+    description:
+      'Twenty prominent mythic creatures paired directly with the twenty mountains, marshes, and overseas kingdoms they inhabit across the Five Cardinal Realms.',
+    order: 4,
+  },
 ];
 
 export const PACK_LOOKUP: Readonly<Record<ExpansionPackId, ExpansionPackMetadata>> =
@@ -51,18 +64,27 @@ export const PACK_LOOKUP: Readonly<Record<ExpansionPackId, ExpansionPackMetadata
   >;
 
 // Resolve nested satellite coordinates deterministically around their parent hub
-const baseEntities: ShanHaiEntity[] = [...CORE_ATLAS_ENTITIES, ...SACRED_WATERS_ENTITIES];
+const baseEntities: ShanHaiEntity[] = [
+  ...CORE_ATLAS_ENTITIES,
+  ...SACRED_WATERS_ENTITIES,
+  ...BESTIARY_HOMELANDS_HUBS,
+];
 const baseById = new Map<string, ShanHaiEntity>(baseEntities.map((e) => [e.id, e]));
 
+const allRawNestedEntities: ShanHaiEntity[] = [
+  ...WILDERNESS_LEGENDS_RAW_ENTITIES,
+  ...BESTIARY_HOMELANDS_RAW_CREATURES,
+];
+
 const rawGroupedByHub = new Map<string, ShanHaiEntity[]>();
-for (const raw of WILDERNESS_LEGENDS_RAW_ENTITIES) {
+for (const raw of allRawNestedEntities) {
   if (!raw.parentHubId) continue;
   const list = rawGroupedByHub.get(raw.parentHubId) ?? [];
   list.push(raw);
   rawGroupedByHub.set(raw.parentHubId, list);
 }
 
-const resolvedNestedEntities: ShanHaiEntity[] = WILDERNESS_LEGENDS_RAW_ENTITIES.map((raw) => {
+const resolvedNestedEntities: ShanHaiEntity[] = allRawNestedEntities.map((raw) => {
   if (!raw.parentHubId) return raw;
   const hub = baseById.get(raw.parentHubId);
   if (!hub) return raw;

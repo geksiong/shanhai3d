@@ -66,6 +66,20 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   // Framing promontories partially enclosing Bohai Inland Sea like a natural classical gulf
   { x: 38, z: -15, height: 4.9, radius: 6.2, sharpness: 1.85 },
   { x: 37, z: 3, height: 4.8, radius: 6.2, sharpness: 1.85 },
+
+  // Bestiary & Sacred Homelands — 12 Inner Continent Peaks
+  { x: -24, z: 32, height: 8.6, radius: 7.8, sharpness: 2.0 }, // Mount Zhaoyao (招摇之山)
+  { x: 23.5, z: 23.5, height: 8.2, radius: 7.6, sharpness: 2.0 }, // Mount Niuyang (杻阳之山)
+  { x: -27, z: 22.5, height: 7.6, radius: 7.2, sharpness: 1.95 }, // Mount Xiaoci (小次之山)
+  { x: -38.5, z: -12.5, height: 8.2, radius: 7.8, sharpness: 2.0 }, // Mount Taiqi (泰器之山)
+  { x: -14.5, z: -27.5, height: 7.8, radius: 7.2, sharpness: 2.0 }, // Mount Danxun (丹熏之山)
+  { x: 30.2, z: -26.5, height: 9.6, radius: 9.6, sharpness: 1.85 }, // Mount Qiaoming (谯明之山)
+  { x: 27, z: -18.5, height: 7.2, radius: 7.2, sharpness: 1.95 }, // Mount Xunzhuang (栒状之山)
+  { x: 37, z: 2, height: 7.4, radius: 7.4, sharpness: 1.95 }, // Mount Yuyue (余峩之山)
+  { x: -13.5, z: 14.5, height: 7.4, radius: 7.0, sharpness: 1.95 }, // Mount Huo (霍山)
+  { x: 15.5, z: 13.5, height: 7.6, radius: 7.2, sharpness: 1.95 }, // Mount Qingyao (青要之山)
+  { x: 16.5, z: -2.5, height: 7.2, radius: 7.0, sharpness: 1.95 }, // Mount Manqu (蔓渠之山)
+  { x: 6.5, z: -22.5, height: 7.4, radius: 7.0, sharpness: 2.0 }, // Mount Jinli (堇理之山)
 ];
 
 /**
@@ -93,6 +107,16 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: -2, z: -66, height: 11.4, radius: 9.2, sharpness: 2.15 }, // Mount Youdu (hub)
   { x: -26, z: -61, height: 9.2, radius: 8.8, sharpness: 1.95 }, // Xiangliu — Northern Flood Isle (hub)
   { x: -46, z: -48, height: 10.8, radius: 8.6, sharpness: 2.15 }, // Zhulong — Mount Zhangwei
+
+  // Bestiary & Sacred Homelands — 8 Outer Sea Islands
+  { x: 16.5, z: 62, height: 8.2, radius: 8.8, sharpness: 1.95 }, // Mount Ji (基山)
+  { x: -13, z: 64, height: 8.6, radius: 8.8, sharpness: 2.0 }, // Mount Luwu (鹿吴之山)
+  { x: -49, z: 44, height: 8.8, radius: 9.0, sharpness: 2.0 }, // Mount Yiwang (翼望之山)
+  { x: -59, z: 34, height: 8.0, radius: 9.0, sharpness: 1.85 }, // Country of White Folk (白民之国)
+  { x: 22, z: -62, height: 8.2, radius: 8.8, sharpness: 1.9 }, // Linshi Country (林氏国)
+  { x: 34, z: -55, height: 9.4, radius: 9.0, sharpness: 2.1 }, // North Pole Heaven Pillar (北极天柜)
+  { x: 48, z: 46, height: 8.6, radius: 9.0, sharpness: 2.0 }, // Mount Gufeng (姑逢之山)
+  { x: 36, z: 56, height: 7.4, radius: 9.0, sharpness: 1.8 }, // Thunder Marsh (雷泽)
 ];
 
 export const MASSIF_PEAKS: readonly MountainPeakSpec[] = [

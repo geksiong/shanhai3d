@@ -81,6 +81,19 @@ test('filterEntities searches English, Chinese characters, Pinyin, category, and
     [],
   );
   assert.equal(byWildernessPack.length, 15);
+
+  const byBestiaryPack = filterEntities(
+    SHAN_HAI_ENTITIES,
+    {
+      searchQuery: '',
+      realm: 'all',
+      category: 'all',
+      pack: 'bestiary-homelands',
+      discovery: 'all',
+    },
+    [],
+  );
+  assert.equal(byBestiaryPack.length, 40);
 });
 
 test('computeProgress tallies overall, category, per-realm, and per-pack completion accurately', () => {
@@ -88,20 +101,24 @@ test('computeProgress tallies overall, category, per-realm, and per-pack complet
   progress = toggleEntityFavorite(progress, 'nine-tailed-fox');
   progress = markEntityDiscovered(progress, 'yellow-river');
   progress = markEntityDiscovered(progress, 'nuwa');
+  progress = markEntityDiscovered(progress, 'boyi');
 
   const summary = computeProgress(SHAN_HAI_ENTITIES, progress, EXPANSION_PACKS);
-  assert.equal(summary.totalCount, 68);
-  assert.equal(summary.discoveredCount, 4);
+  assert.equal(summary.totalCount, 108);
+  assert.equal(summary.discoveredCount, 5);
   assert.equal(summary.favoriteCount, 1);
   assert.equal(summary.locationsDiscovered, 1);
-  assert.equal(summary.creaturesDiscovered, 2);
+  assert.equal(summary.creaturesDiscovered, 3);
   assert.equal(summary.watersDiscovered, 1);
+  assert.equal(summary.creaturesTotal, 57);
+  assert.equal(summary.locationsTotal, 38);
   assert.equal(summary.watersTotal, 13);
-  assert.equal(summary.percentage, Math.round((4 / 68) * 100));
+  assert.equal(summary.percentage, Math.round((5 / 108) * 100));
 
   const corePack = summary.byPack.find((p) => p.packId === 'core-atlas');
   const watersPack = summary.byPack.find((p) => p.packId === 'sacred-waters');
   const wildernessPack = summary.byPack.find((p) => p.packId === 'wilderness-legends');
+  const bestiaryPack = summary.byPack.find((p) => p.packId === 'bestiary-homelands');
 
   assert.equal(corePack?.discovered, 2);
   assert.equal(corePack?.total, 40);
@@ -109,6 +126,8 @@ test('computeProgress tallies overall, category, per-realm, and per-pack complet
   assert.equal(watersPack?.total, 13);
   assert.equal(wildernessPack?.discovered, 1);
   assert.equal(wildernessPack?.total, 15);
+  assert.equal(bestiaryPack?.discovered, 1);
+  assert.equal(bestiaryPack?.total, 40);
 
   const westStat = summary.byRealm.find((r) => r.realm === 'west');
   assert.equal(westStat?.discovered, 2);

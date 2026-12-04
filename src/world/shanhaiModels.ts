@@ -9,18 +9,23 @@ import {
 } from './models/landmarksModels';
 import { BEAST_SCULPTURE_BUILDERS } from './models/beastsModels';
 import { DEITY_SERPENT_SCULPTURE_BUILDERS } from './models/deitiesSerpentsModels';
+import { HOMELAND_SCULPTURE_BUILDERS } from './models/homelandsModels';
+import { BESTIARY_PACK_SCULPTURE_BUILDERS } from './models/bestiaryPackModels';
 
 export { buildRiverWaystone, buildSeaSculpture };
 export type { SculptureBuilder };
 
 /**
- * Complete 55-entry registry mapping every Core Atlas (40) and Great Wilderness
- * Nested Realm (15) entity ID to its bespoke, text-faithful procedural 3D sculpture.
+ * Complete 95-entry registry mapping every Core Atlas (40), Great Wilderness
+ * Nested Realm (15), and Bestiary & Sacred Homelands (40) entity ID to its
+ * bespoke, text-faithful procedural 3D sculpture.
  */
 export const BESPOKE_SCULPTURE_BUILDERS: Readonly<Record<string, SculptureBuilder>> = {
   ...LANDMARK_SCULPTURE_BUILDERS,
   ...BEAST_SCULPTURE_BUILDERS,
   ...DEITY_SERPENT_SCULPTURE_BUILDERS,
+  ...HOMELAND_SCULPTURE_BUILDERS,
+  ...BESTIARY_PACK_SCULPTURE_BUILDERS,
 };
 
 /**

@@ -2,7 +2,11 @@ export type RealmId = 'central' | 'west' | 'south' | 'east' | 'north';
 
 export type EntityCategory = 'creature' | 'location' | 'water';
 
-export type ExpansionPackId = 'core-atlas' | 'sacred-waters' | 'wilderness-legends';
+export type ExpansionPackId =
+  | 'core-atlas'
+  | 'sacred-waters'
+  | 'wilderness-legends'
+  | 'bestiary-homelands';
 
 export type PlacementMode = 'world' | 'waterway' | 'sea' | 'nested';
 

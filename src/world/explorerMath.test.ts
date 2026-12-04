@@ -41,7 +41,7 @@ test('explorer spawns on dry land with all nearby entities starting as floating 
   );
 });
 
-test('all 68 Shan Hai Jing entities sit strictly inside WORLD_EDGE_RADIUS', () => {
+test('all 108 Shan Hai Jing entities sit strictly inside WORLD_EDGE_RADIUS', () => {
   for (const entity of SHAN_HAI_ENTITIES) {
     const r = Math.hypot(entity.coordinates.x, entity.coordinates.z);
     assert.ok(

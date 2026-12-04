@@ -1,7 +1,7 @@
 # 《山海經》全目索引與應用實現狀態
 # Shan Hai Jing — Complete Entity Catalog & Implementation Status
 
-> This catalog indexes the realms, classics, seas, deities, mythical creatures, overseas countries & peoples, mountains, sacred landmarks/flora, and rivers extracted directly from the complete 18-scroll original Chinese text in [`shanhaijing-original-chinese.md`](./shanhaijing-original-chinese.md), cross-referenced against the **40 interactive 3D entries** currently implemented in `src/data/shanhaijing.ts`.
+> This catalog indexes the realms, classics, seas, deities, mythical creatures, overseas countries & peoples, mountains, sacred landmarks/flora, and rivers extracted directly from the complete 18-scroll original Chinese text in [`shanhaijing-original-chinese.md`](./shanhaijing-original-chinese.md), cross-referenced against all **108 interactive 3D entries** implemented across `Core Atlas` (40), `Sacred Waters` (13), `Wilderness Legends` (15), and `Bestiary & Sacred Homelands` (40).
 
 ### Status Legend
 
@@ -13,21 +13,23 @@
 
 | Category | Extracted from Original 18 Scrolls | Implemented (3D + Lore) | Mentioned in Lore Only | Not Implemented |
 | --- | ---: | ---: | ---: | ---: |
-| Classics / Scrolls (經卷) | 18 | 5 Realms (all 5 directions represented) | — | — |
-| Seas & Cosmic Regions (四海與大荒) | 9 | 4 Seas + Central Continent modeled | — | — |
-| Deities, Spirits & Mythic Sovereigns (神祇與帝王) | 92 | 8 | 13 | 71 |
-| Mythical Beasts (異獸) | 91 | 10 | 3 | 78 |
-| Mythical Birds (珍禽) | 53 | 4 | 2 | 47 |
-| Aquatic Creatures — Fish & Tortoises (奇魚靈龜) | 27 | 2 | 1 | 24 |
-| Serpents & Dragons (靈蛇神龍) | 13 | 7 | 2 | 4 |
-| Sacred Trees, Herbs & Notable Landmarks (神木聖地) | 25 | 3 | 5 | 17 |
-| Overseas & Wilderness Countries / Peoples (諸國之民) | 124 | 2 | 3 | 119 |
-| Mountains & Peaks (名山丘嶽) | 440 | 9 | 18 | 413 |
-| Rivers, Marshes & Sacred Waters (江河淵澤) | 258 | 0 | 12 | 246 |
+| Classics / Scrolls (經卷) | 18 | 18 Scrolls represented across 5 Realms | — | — |
+| Seas & Cosmic Regions (四海與大荒) | 11 | 9 Waters & Horizons modeled (`SHJ-WTR05`–`SHJ-WTR13`) | — | — |
+| Deities, Spirits & Mythic Sovereigns (神祇與帝王) | 132 | 21 | 13 | 98 |
+| Mythical Beasts (異獸) | 124 | 23 | 3 | 98 |
+| Mythical Birds (珍禽) | 79 | 8 | 2 | 69 |
+| Aquatic Creatures — Fish & Tortoises (奇魚靈龜) | 64 | 4 | 1 | 59 |
+| Serpents, Dragons & Insects (靈蛇神龍與異蟲) | 20 | 7 | 2 | 11 |
+| Sacred Trees, Herbs & Notable Landmarks (神木聖地) | 78 | 5 | 9 | 64 |
+| Overseas & Wilderness Countries / Peoples (諸國之民) | 155 | 7 | 3 | 145 |
+| Mountains & Peaks (名山丘嶽) | 529 | 26 | 19 | 484 |
+| Rivers, Marshes & Sacred Waters (江河淵澤) | 291 | 15 | 10 | 266 |
 
-*Note: Several figures span multiple mythological roles (for example, Zhulong is both a deity and a dragon, and Mount Kunlun / Fusang / Penglai appear under both Mountains and Sacred Landmarks). Across all categories, there are **40 unique interactive 3D entries** in the app (27 creatures/deities + 13 legendary locations, 8 per realm).*
+*Note: Several figures span multiple mythological roles (for example, Zhulong is both a deity and a dragon, and Mount Kunlun / Fusang / Penglai appear under both Mountains and Sacred Landmarks). Across all four expansion packs, there are **108 unique interactive 3D entries** in the app: 40 Core Atlas + 13 Sacred Waters & Four Seas + 15 Great Wilderness & Nested Realms + 40 Bestiary & Sacred Homelands (58 creatures/deities + 37 legendary locations/homelands + 13 rivers/seas/marshes).*
 
-## 2. Quick Reference: All 40 Implemented App Entries
+## 2. Quick Reference: All 108 Implemented App Entries
+
+### 2.1 Core Atlas (`SHJ-W01`–`SHJ-C08` — 40 entries)
 
 | Catalog ID | English Name | Chinese | Type | App Realm | Source Classic | 3D Monument Style | Artwork |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -72,46 +74,131 @@
 | `SHJ-C07` | Hua She — Flood Serpent | 化蛇 | Creature / Deity | central | 中次二经 · 阳山 | `serpent_deity` | Woodblock Emblem Plate |
 | `SHJ-C08` | Mount Gumi | 姑媱之山 | Location | central | 中次七经 · 瑶草 | `jade_altar` | Woodblock Emblem Plate |
 
+### 2.2 Sacred Waters & Four Seas (`SHJ-WTR01`–`SHJ-WTR13` — 13 entries)
+
+| Catalog ID | English Name | Chinese | Type | App Realm | Source Classic | Placement | Artwork |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `SHJ-WTR01` | Yellow River | 河水 | Water | central | 西次三经 · 海内西经 | `waterway` | Woodblock Emblem Plate |
+| `SHJ-WTR02` | Red River | 赤水 | Water | south | 西次三经 · 大荒南经 | `waterway` | Woodblock Emblem Plate |
+| `SHJ-WTR03` | Black River | 黑水 | Water | north | 海内经 · 大荒西经 | `waterway` | Woodblock Emblem Plate |
+| `SHJ-WTR04` | Weak River | 弱水 | Water | west | 大荒西经 · 海内西经 | `waterway` | Woodblock Emblem Plate |
+| `SHJ-WTR05` | Eastern Sea | 东海 | Water | east | 海外东经 · 大荒东经 | `sea` | Woodblock Emblem Plate |
+| `SHJ-WTR06` | Southern Sea | 南海 | Water | south | 海外南经 · 大荒南经 | `sea` | Woodblock Emblem Plate |
+| `SHJ-WTR07` | Western Sea | 西海 | Water | west | 海外西经 · 大荒西经 | `sea` | Woodblock Emblem Plate |
+| `SHJ-WTR08` | Northern Sea | 北海 | Water | north | 海外北经 · 大荒北经 | `sea` | Woodblock Emblem Plate |
+| `SHJ-WTR09` | Great Abyss | 大壑 | Water | east | 大荒东经 | `sea` | Woodblock Emblem Plate |
+| `SHJ-WTR10` | Shifting Sands | 流沙 | Water | west | 海内西经 · 大荒西经 | `sea` | Woodblock Emblem Plate |
+| `SHJ-WTR11` | Bohai Inland Sea | 渤海 | Water | east | 海内西经 · 南次三经 | `sea` | Woodblock Emblem Plate |
+| `SHJ-WTR12` | Youze — Jade Salt Marsh | 泑泽 | Water | west | 西次三经 · 不周之山 | `sea` | Woodblock Emblem Plate |
+| `SHJ-WTR13` | Great Marsh | 大泽 | Water | north | 海外北经 · 大荒北经 | `sea` | Woodblock Emblem Plate |
+
+### 2.3 Great Wilderness & Nested Realms (`SHJ-WL01`–`SHJ-WL15` — 15 entries)
+
+| Catalog ID | English Name | Chinese | Type | App Realm | Parent Hub | Source Classic | Artwork |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `SHJ-WL01` | Three Azure Birds | 三青鸟 | Creature / Deity | west | `mount-kunlun` | 海内北经 · 大荒西经 | Woodblock Emblem Plate |
+| `SHJ-WL02` | Yingzhao | 英招 | Creature / Deity | west | `mount-kunlun` | 西次三经 · 槐江之山 | Woodblock Emblem Plate |
+| `SHJ-WL03` | Ruomu — Sunset Tree | 若木 | Location | west | `mount-kunlun` | 大荒北经 · 海内经 | Woodblock Emblem Plate |
+| `SHJ-WL04` | Nüwa | 女娲 | Creature / Deity | west | `mount-buzhou` | 大荒西经 · 栗广之野 | Woodblock Emblem Plate |
+| `SHJ-WL05` | Gong Gong | 共工 | Creature / Deity | west | `mount-buzhou` | 大荒西经 · 海内经 | Woodblock Emblem Plate |
+| `SHJ-WL06` | Rushou | 蓐收 | Creature / Deity | west | `mount-buzhou` | 海外西经 · 西次三经 | Woodblock Emblem Plate |
+| `SHJ-WL07` | Di Jun & Xihe | 帝俊与羲和 | Creature / Deity | east | `fusang-tree` | 大荒南经 · 大荒东经 | Woodblock Emblem Plate |
+| `SHJ-WL08` | Tianwu — Eight-Headed Water God | 天吴 | Creature / Deity | east | `fusang-tree` | 海外东经 · 朝阳之谷 | Woodblock Emblem Plate |
+| `SHJ-WL09` | Land of Immortals | 不死民 | Location | south | `feathered-folk` | 海外南经 · 大荒南经 | Woodblock Emblem Plate |
+| `SHJ-WL10` | Three-Headed Country | 三首国 | Location | south | `feathered-folk` | 海外南经 | Woodblock Emblem Plate |
+| `SHJ-WL11` | Yuqiang | 禺强 | Creature / Deity | north | `mount-youdu` | 海外北经 · 大荒北经 | Woodblock Emblem Plate |
+| `SHJ-WL12` | Yu the Great | 大禹 | Creature / Deity | north | `xiangliu` | 海外北经 · 海内经 | Woodblock Emblem Plate |
+| `SHJ-WL13` | One-Eyed Country | 一目国 | Location | north | `mount-youdu` | 海外北经 · 大荒北经 | Woodblock Emblem Plate |
+| `SHJ-WL14` | Jianmu — Sky Ladder Tree | 建木 | Location | central | `mount-taishi` | 海内南经 · 海内经 | Woodblock Emblem Plate |
+| `SHJ-WL15` | Kua Fu — Sun Chaser | 夸父 | Creature / Deity | central | `denglin-grove` | 海外北经 · 大荒北经 | Woodblock Emblem Plate |
+
+### 2.4 Bestiary & Sacred Homelands (`SHJ-HL01`–`SHJ-HL20` & `SHJ-CR01`–`SHJ-CR20` — 40 entries)
+
+| Catalog ID | English Name | Chinese | Type | App Realm | Homeland Hub / Parent | Source Classic | Artwork |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `SHJ-HL01` | Mount Zhaoyao | 招摇之山 | Location | south | World Hub | 南山经 | Woodblock Emblem Plate |
+| `SHJ-CR01` | Xingxing | 狌狌 | Creature | south | `mount-zhaoyao` | 南山经 · 招摇之山 | Woodblock Emblem Plate |
+| `SHJ-HL02` | Mount Niuyang | 杻阳之山 | Location | south | World Hub | 南山经 | Woodblock Emblem Plate |
+| `SHJ-CR02` | Lushu | 鹿蜀 | Creature | south | `mount-niuyang` | 南山经 · 杻阳之山 | Woodblock Emblem Plate |
+| `SHJ-HL03` | Mount Ji | 基山 | Location | south | World Hub | 南山经 | Woodblock Emblem Plate |
+| `SHJ-CR03` | Boyi | 猼訑 | Creature | south | `mount-ji` | 南山经 · 基山 | Woodblock Emblem Plate |
+| `SHJ-HL04` | Mount Luwu | 鹿吴之山 | Location | south | World Hub | 南山经 | Woodblock Emblem Plate |
+| `SHJ-CR04` | Gudiao | 蛊雕 | Creature | south | `mount-luwu` | 南山经 · 鹿吴之山 | Woodblock Emblem Plate |
+| `SHJ-HL05` | Mount Xiaoci | 小次之山 | Location | west | World Hub | 西次二经 | Woodblock Emblem Plate |
+| `SHJ-CR05` | Zhuyan | 朱厌 | Creature | west | `mount-xiaoci` | 西次二经 · 小次之山 | Woodblock Emblem Plate |
+| `SHJ-HL06` | Mount Taiqi | 泰器之山 | Location | west | World Hub | 西次三经 | Woodblock Emblem Plate |
+| `SHJ-CR06` | Wenyao — Winged Carp | 文鳐鱼 | Creature | west | `mount-taiqi` | 西次三经 · 泰器之山 | Woodblock Emblem Plate |
+| `SHJ-HL07` | Mount Yiwang | 翼望之山 | Location | west | World Hub | 西次三经 | Woodblock Emblem Plate |
+| `SHJ-CR07` | Qitu — Three-Headed Crow | 鵸鵌 | Creature | west | `mount-yiwang` | 西次三经 · 翼望之山 | Woodblock Emblem Plate |
+| `SHJ-HL08` | Country of White Folk | 白民之国 | Location | west | World Hub | 海外西经 | Woodblock Emblem Plate |
+| `SHJ-CR08` | Chenghuang | 乘黄 | Creature | west | `white-people-country` | 海外西经 · 白民之国 | Woodblock Emblem Plate |
+| `SHJ-HL09` | Mount Danxun | 丹熏之山 | Location | north | World Hub | 北山经 | Woodblock Emblem Plate |
+| `SHJ-CR09` | Ershu — Gliding Mouse | 耳鼠 | Creature | north | `mount-danxun` | 北山经 · 丹熏之山 | Woodblock Emblem Plate |
+| `SHJ-HL10` | Mount Qiaoming | 谯明之山 | Location | north | World Hub | 北山经 | Woodblock Emblem Plate |
+| `SHJ-CR10` | Heluo — Ten-Bodied Fish | 何罗之鱼 | Creature | north | `mount-qiaoming` | 北山经 · 谯明之山 | Woodblock Emblem Plate |
+| `SHJ-HL11` | Linshi Country | 林氏国 | Location | north | World Hub | 海内北经 | Woodblock Emblem Plate |
+| `SHJ-CR11` | Zouwu | 驺吾 | Creature | north | `linshi-country` | 海内北经 · 林氏国 | Woodblock Emblem Plate |
+| `SHJ-HL12` | North Pole Heaven Pillar | 北极天柜 | Location | north | World Hub | 大荒北经 | Woodblock Emblem Plate |
+| `SHJ-CR12` | Jiufeng — Nine-Headed Phoenix | 九凤 | Creature / Deity | north | `mount-beiji-tiangui` | 大荒北经 · 北极天柜 | Woodblock Emblem Plate |
+| `SHJ-HL13` | Mount Xunzhuang | 栒状之山 | Location | east | World Hub | 东山经 | Woodblock Emblem Plate |
+| `SHJ-CR13` | Congcong — Six-Legged Hound | 从从 | Creature | east | `mount-xunzhuang` | 东山经 · 栒状之山 | Woodblock Emblem Plate |
+| `SHJ-HL14` | Mount Yuyue | 余峩之山 | Location | east | World Hub | 东次二经 | Woodblock Emblem Plate |
+| `SHJ-CR14` | Qiuyu | 犰狳 | Creature | east | `mount-yuyue` | 东次二经 · 余峩之山 | Woodblock Emblem Plate |
+| `SHJ-HL15` | Mount Gufeng | 姑逢之山 | Location | east | World Hub | 东次二经 | Woodblock Emblem Plate |
+| `SHJ-CR15` | Bibi — Winged Fox | 獙獙 | Creature | east | `mount-gufeng` | 东次二经 · 姑逢之山 | Woodblock Emblem Plate |
+| `SHJ-HL16` | Thunder Marsh | 雷泽 | Location | east | World Hub | 海内东经 | Woodblock Emblem Plate |
+| `SHJ-CR16` | Leishen — Thunder God | 雷神 | Creature / Deity | east | `thunder-marsh` | 海内东经 · 雷泽 | Woodblock Emblem Plate |
+| `SHJ-HL17` | Mount Huo | 霍山 | Location | central | World Hub | 中山经 | Woodblock Emblem Plate |
+| `SHJ-CR17` | Feifei | 朏朏 | Creature | central | `mount-huo` | 中山经 · 霍山 | Woodblock Emblem Plate |
+| `SHJ-HL18` | Mount Qingyao | 青要之山 | Location | central | World Hub | 中次三经 | Woodblock Emblem Plate |
+| `SHJ-CR18` | Wuluo | 武罗 | Creature / Deity | central | `mount-qingyao` | 中次三经 · 青要之山 | Woodblock Emblem Plate |
+| `SHJ-HL19` | Mount Manqu | 蔓渠之山 | Location | central | World Hub | 中次二经 | Woodblock Emblem Plate |
+| `SHJ-CR19` | Mafu | 马腹 | Creature | central | `mount-manqu` | 中次二经 · 蔓渠之山 | Woodblock Emblem Plate |
+| `SHJ-HL20` | Mount Jinli | 堇理之山 | Location | central | World Hub | 中次十一经 | Woodblock Emblem Plate |
+| `SHJ-CR20` | Qinggeng — Azure Magpie | 青耕 | Creature | central | `mount-jinli` | 中次十一经 · 堇理之山 | Woodblock Emblem Plate |
+
 ## 3. Classics (18 Scrolls), Realms & Seas
 
 ### 3.1 The 18 Scrolls (《山海經》十八卷)
 
 | Scroll | Classical Title | Section | English Title | App Realm Mapping | Implemented Entities from This Scroll |
 | --- | --- | --- | --- | --- | --- |
-| 卷一 | 南山經 | 五藏山經 | Classic of the Southern Mountains | South Mountains | **Represented (5)**: `SHJ-S01` 九尾狐, `SHJ-S02` 青丘之山, `SHJ-S03` 凤凰, `SHJ-S04` 丹穴之山, `SHJ-S07` 旋龟 |
-| 卷二 | 西山經 | 五藏山經 | Classic of the Western Mountains | West Mountains | **Represented (9)**: `SHJ-W01` 昆仑之丘, `SHJ-W02` 西王母, `SHJ-W03` 陆吾, `SHJ-W04` 帝江, `SHJ-W05` 不周之山, `SHJ-W07` 穷奇, `SHJ-N03` 钟山, `SHJ-N05` 驳, `SHJ-C02` 毕方 |
-| 卷三 | 北山經 | 五藏山經 | Classic of the Northern Mountains | North Wilderness | **Represented (4)**: `SHJ-N02` 精卫, `SHJ-N06` 肥遗, `SHJ-N07` 诸犍, `SHJ-C04` 狍鸮 |
-| 卷四 | 東山經 | 五藏山經 | Classic of the Eastern Mountains | East Sea & Peaks | **Represented (2)**: `SHJ-E05` 蜚, `SHJ-E06` 当康 |
-| 卷五 | 中山經 | 五藏山經 | Classic of the Central Mountains | Central Realm | **Represented (5)**: `SHJ-C01` 太室之山, `SHJ-C05` 夫诸, `SHJ-C06` 鸣蛇, `SHJ-C07` 化蛇, `SHJ-C08` 姑媱之山 |
-| 卷六 | 海外南經 | 海外經 | Classic of Regions Beyond the Southern Sea | South Mountains | **Represented (2)**: `SHJ-S05` 祝融, `SHJ-S08` 羽民国 |
-| 卷七 | 海外西經 | 海外經 | Classic of Regions Beyond the Western Sea | West Mountains | **Represented (1)**: `SHJ-W06` 刑天 |
-| 卷八 | 海外北經 | 海外經 | Classic of Regions Beyond the Northern Sea | North Wilderness | **Represented (4)**: `SHJ-N03` 钟山, `SHJ-N04` 相柳, `SHJ-N05` 驳, `SHJ-C03` 邓林 |
-| 卷九 | 海外東經 | 海外經 | Classic of Regions Beyond the Eastern Sea | East Sea & Peaks | **Represented (3)**: `SHJ-E01` 扶桑, `SHJ-E07` 句芒, `SHJ-E08` 君子国 |
-| 卷十 | 海內南經 | 海內經（四方） | Classic of Regions Within the Southern Sea | South Mountains | **Represented (1)**: `SHJ-S06` 巴蛇 |
-| 卷十一 | 海內西經 | 海內經（四方） | Classic of Regions Within the Western Sea | West Mountains | **Represented (1)**: `SHJ-W08` 开明兽 |
-| 卷十二 | 海內北經 | 海內經（四方） | Classic of Regions Within the Northern Sea | East / North Seas | **Represented (2)**: `SHJ-W07` 穷奇, `SHJ-E02` 蓬莱仙岛 |
-| 卷十三 | 海內東經 | 海內經（四方） | Classic of Regions Within the Eastern Sea | East Sea & Peaks | Not Yet Represented by Standalone Entry |
-| 卷十四 | 大荒東經 | 大荒經 | Classic of the Great Wilderness: East | East Sea & Peaks | **Represented (2)**: `SHJ-E03` 应龙, `SHJ-E04` 夔 |
-| 卷十五 | 大荒南經 | 大荒經 | Classic of the Great Wilderness: South | South Mountains | Not Yet Represented by Standalone Entry |
-| 卷十六 | 大荒西經 | 大荒經 | Classic of the Great Wilderness: West | West Mountains | **Represented (1)**: `SHJ-W05` 不周之山 |
-| 卷十七 | 大荒北經 | 大荒經 | Classic of the Great Wilderness: North | North Wilderness | **Represented (3)**: `SHJ-N01` 烛龙, `SHJ-N04` 相柳, `SHJ-C03` 邓林 |
-| 卷十八 | 海內經 | 海內經（總） | Classic of Regions Within the Seas | North Wilderness / All Realms | **Represented (1)**: `SHJ-N08` 幽都之山 |
+| 卷一 | 南山經 | 五藏山經 | Classic of the Southern Mountains | South Mountains | **Represented (13)**: `SHJ-S01` 九尾狐, `SHJ-S02` 青丘之山, `SHJ-S03` 凤凰, `SHJ-S04` 丹穴之山, `SHJ-S07` 旋龟, `SHJ-HL01` 招摇之山, `SHJ-CR01` 狌狌, `SHJ-HL02` 杻阳之山, `SHJ-CR02` 鹿蜀, `SHJ-HL03` 基山, `SHJ-CR03` 猼訑, `SHJ-HL04` 鹿吴之山, `SHJ-CR04` 蛊雕 |
+| 卷二 | 西山經 | 五藏山經 | Classic of the Western Mountains | West Mountains | **Represented (19)**: `SHJ-W01` 昆仑之丘, `SHJ-W02` 西王母, `SHJ-W03` 陆吾, `SHJ-W04` 帝江, `SHJ-W05` 不周之山, `SHJ-W07` 穷奇, `SHJ-N03` 钟山, `SHJ-N05` 驳, `SHJ-C02` 毕方, `SHJ-WTR01` 河水, `SHJ-WTR12` 泑泽, `SHJ-WL02` 英招, `SHJ-WL06` 蓐收, `SHJ-HL05` 小次之山, `SHJ-CR05` 朱厌, `SHJ-HL06` 泰器之山, `SHJ-CR06` 文鳐鱼, `SHJ-HL07` 翼望之山, `SHJ-CR07` 鵸鵌 |
+| 卷三 | 北山經 | 五藏山經 | Classic of the Northern Mountains | North Wilderness | **Represented (8)**: `SHJ-N02` 精卫, `SHJ-N06` 肥遗, `SHJ-N07` 诸犍, `SHJ-C04` 狍鸮, `SHJ-HL09` 丹熏之山, `SHJ-CR09` 耳鼠, `SHJ-HL10` 谯明之山, `SHJ-CR10` 何罗之鱼 |
+| 卷四 | 東山經 | 五藏山經 | Classic of the Eastern Mountains | East Sea & Peaks | **Represented (8)**: `SHJ-E05` 蜚, `SHJ-E06` 当康, `SHJ-HL13` 栒状之山, `SHJ-CR13` 从从, `SHJ-HL14` 余峩之山, `SHJ-CR14` 犰狳, `SHJ-HL15` 姑逢之山, `SHJ-CR15` 獙獙 |
+| 卷五 | 中山經 | 五藏山經 | Classic of the Central Mountains | Central Realm | **Represented (13)**: `SHJ-C01` 太室之山, `SHJ-C05` 夫诸, `SHJ-C06` 鸣蛇, `SHJ-C07` 化蛇, `SHJ-C08` 姑媱之山, `SHJ-HL17` 霍山, `SHJ-CR17` 朏朏, `SHJ-HL18` 青要之山, `SHJ-CR18` 武罗, `SHJ-HL19` 蔓渠之山, `SHJ-CR19` 马腹, `SHJ-HL20` 堇理之山, `SHJ-CR20` 青耕 |
+| 卷六 | 海外南經 | 海外經 | Classic of Regions Beyond the Southern Sea | South Mountains | **Represented (5)**: `SHJ-S05` 祝融, `SHJ-S08` 羽民国, `SHJ-WTR06` 南海, `SHJ-WL09` 不死民, `SHJ-WL10` 三首国 |
+| 卷七 | 海外西經 | 海外經 | Classic of Regions Beyond the Western Sea | West Mountains | **Represented (6)**: `SHJ-W06` 刑天, `SHJ-WTR07` 西海, `SHJ-WL01` 三青鸟, `SHJ-WL06` 蓐收, `SHJ-HL08` 白民之国, `SHJ-CR08` 乘黄 |
+| 卷八 | 海外北經 | 海外經 | Classic of Regions Beyond the Northern Sea | North Wilderness | **Represented (9)**: `SHJ-N03` 钟山, `SHJ-N04` 相柳, `SHJ-N05` 驳, `SHJ-C03` 邓林, `SHJ-WTR08` 北海, `SHJ-WTR13` 大泽, `SHJ-WL11` 禺强, `SHJ-WL12` 大禹, `SHJ-WL13` 一目国 |
+| 卷九 | 海外東經 | 海外經 | Classic of Regions Beyond the Eastern Sea | East Sea & Peaks | **Represented (5)**: `SHJ-E01` 扶桑, `SHJ-E07` 句芒, `SHJ-E08` 君子国, `SHJ-WTR05` 东海, `SHJ-WL08` 天吴 |
+| 卷十 | 海內南經 | 海內經（四方） | Classic of Regions Within the Southern Sea | South Mountains | **Represented (2)**: `SHJ-S06` 巴蛇, `SHJ-WL14` 建木 |
+| 卷十一 | 海內西經 | 海內經（四方） | Classic of Regions Within the Western Sea | West Mountains | **Represented (6)**: `SHJ-W01` 昆仑之丘, `SHJ-W08` 开明兽, `SHJ-WTR04` 弱水, `SHJ-WTR10` 流沙, `SHJ-WTR11` 渤海, `SHJ-WL01` 三青鸟 |
+| 卷十二 | 海內北經 | 海內經（四方） | Classic of Regions Within the Northern Sea | East / North Seas | **Represented (5)**: `SHJ-W07` 穷奇, `SHJ-E02` 蓬莱仙岛, `SHJ-WL01` 三青鸟, `SHJ-HL11` 林氏国, `SHJ-CR11` 驺吾 |
+| 卷十三 | 海內東經 | 海內經（四方） | Classic of Regions Within the Eastern Sea | East Sea & Peaks | **Represented (3)**: `SHJ-E02` 蓬莱仙岛, `SHJ-HL16` 雷泽, `SHJ-CR16` 雷神 |
+| 卷十四 | 大荒東經 | 大荒經 | Classic of the Great Wilderness: East | East Sea & Peaks | **Represented (4)**: `SHJ-E03` 应龙, `SHJ-E04` 夔, `SHJ-WTR09` 大壑, `SHJ-WL07` 帝俊与羲和 |
+| 卷十五 | 大荒南經 | 大荒經 | Classic of the Great Wilderness: South | South Mountains | **Represented (3)**: `SHJ-WTR02` 赤水, `SHJ-WL07` 帝俊与羲和, `SHJ-WL09` 不死民 |
+| 卷十六 | 大荒西經 | 大荒經 | Classic of the Great Wilderness: West | West Mountains | **Represented (4)**: `SHJ-W05` 不周之山, `SHJ-WTR04` 弱水, `SHJ-WL04` 女娲, `SHJ-WL05` 共工 |
+| 卷十七 | 大荒北經 | 大荒經 | Classic of the Great Wilderness: North | North Wilderness | **Represented (7)**: `SHJ-N01` 烛龙, `SHJ-N04` 相柳, `SHJ-C03` 邓林, `SHJ-WL03` 若木, `SHJ-WL15` 夸父, `SHJ-HL12` 北极天柜, `SHJ-CR12` 九凤 |
+| 卷十八 | 海內經 | 海內經（總） | Classic of Regions Within the Seas | North / Central / All Realms | **Represented (5)**: `SHJ-N08` 幽都之山, `SHJ-WTR03` 黑水, `SHJ-WL03` 若木, `SHJ-WL12` 大禹, `SHJ-WL14` 建木 |
 
 ### 3.2 Seas & Cosmic Regions (四海與大荒)
 
 | Name | Type | Description | App Representation / Status |
 | --- | --- | --- | --- |
-| 東海 | Four Seas | Eastern Sea (home to Penglai, Fusang, Mount Liubo) | Modeled — East Sea & Peaks realm (`SHJ-E01`–`SHJ-E08`) |
-| 南海 | Four Seas | Southern Sea (bordering Mount Danxue & Feathered Folk) | Modeled — South Mountains realm (`SHJ-S01`–`SHJ-S08`) |
-| 西海 | Four Seas | Western Sea (west of Mount Zhaoyao & Kunlun) | Modeled — West Mountains realm (`SHJ-W01`–`SHJ-W08`) |
-| 北海 | Four Seas | Northern Sea (containing Mount Youdu & Black River) | Modeled — North Wilderness realm (`SHJ-N01`–`SHJ-N08`) |
-| 渤海 | Inland Sea | Bohai / Coastal Sea receiving the Dan River | Mentioned in Lore (`SHJ-S04`, `SHJ-E02`) |
-| 流沙 | Wilderness Region | Shifting Sands desert of the far West | Not Implemented (standalone landmark) |
-| 大壑 | Abyssal Sea | The Great Abyss beyond the Eastern Sea (Realm of Shaohao) | Not Implemented (standalone landmark) |
+| 東海 | Four Seas | Eastern Sea (home to Penglai, Fusang, Mount Liubo) | **Implemented** (`SHJ-WTR05` — Eastern Sea) |
+| 南海 | Four Seas | Southern Sea (bordering Mount Danxue & Feathered Folk) | **Implemented** (`SHJ-WTR06` — Southern Sea) |
+| 西海 | Four Seas | Western Sea (west of Mount Zhaoyao & Kunlun) | **Implemented** (`SHJ-WTR07` — Western Sea) |
+| 北海 | Four Seas | Northern Sea (containing Mount Youdu & Black River) | **Implemented** (`SHJ-WTR08` — Northern Sea) |
+| 渤海 | Inland Sea | Bohai / Coastal Sea receiving the Yellow & Dan Rivers | **Implemented** (`SHJ-WTR11` — Bohai Inland Sea) |
+| 泑澤 | Inland Sea | Subterranean-fed Jade Salt Marsh east of Mount Kunlun | **Implemented** (`SHJ-WTR12` — Youze — Jade Salt Marsh) |
+| 大澤 | Inland Sea | Thousand-li Northern Marsh sought by Kua Fu | **Implemented** (`SHJ-WTR13` — Great Marsh) |
+| 流沙 | Wilderness Region | Shifting Sands desert stream issuing from Mount Zhong past Kunlun | **Implemented** (`SHJ-WTR10` — Shifting Sands) |
+| 大壑 | Abyssal Sea | The Great Abyss beyond the Eastern Sea (Realm of Shaohao) | **Implemented** (`SHJ-WTR09` — Great Abyss) |
 | 大荒 | Outer Cosmos | The Four Great Wildernesses beyond the Four Seas | Modeled — Outer Archipelagos across all 4 cardinal realms |
 | 六合／四海之內 | Cosmic Frame | The entire Six Directions & Four Seas cosmos | Modeled — Full 3D Relief World Map & Compass Ring |
 
-## 4. Deities, Mountain Spirits & Mythic Sovereigns (神祇、山神與帝王 — 92 entries)
+## 4. Deities, Mountain Spirits & Mythic Sovereigns (神祇、山神與帝王 — 132 entries)
 
 | Name (Chinese) | Role / Description | Source Scroll(s) | App Status |
 | --- | --- | --- | --- |
@@ -125,44 +212,44 @@
 | 相柳（相繇） | Nine-Headed Minister of Gong Gong | 海外北經、大荒北經 | **Implemented** (`SHJ-N04` — Xiangliu) |
 | 黃帝 | Yellow Emperor | 西山經、大荒東經 | Mentioned in Lore (`SHJ-E04`) |
 | 炎帝 | Flame Emperor (Shennong) | 北山經、大荒西經、海內經 | Mentioned in Lore (`SHJ-N02`) |
-| 共工 | Water Deity Gong Gong | 海外北經、大荒西經、大荒北經、海內經 | Mentioned in Lore (`SHJ-N04`) |
-| 夸父 | Sun-Chasing Giant Kua Fu | 北山經、東山經、中山經、海外北經、大荒東經、大荒北經 | Mentioned in Lore (`SHJ-E03`, `SHJ-C03`) |
+| 共工 | Water Deity Gong Gong | 海外北經、大荒西經、大荒北經、海內經 | **Implemented** (`SHJ-WL05` — Gong Gong) |
+| 夸父 | Sun-Chasing Giant Kua Fu | 北山經、東山經、中山經、海外北經、大荒東經、大荒北經 | **Implemented** (`SHJ-WL15` — Kua Fu — Sun Chaser) |
 | 蚩尤 | War Deity Chi You | 大荒東經、大荒南經、大荒北經 | Mentioned in Lore (`SHJ-E03`) |
 | 女娃 | Daughter of Emperor Yan (became Jingwei) | 北山經 | Mentioned in Lore (`SHJ-N02`) |
 | 女尸（瑤姬） | Daughter of the Emperor on Mount Gumi | 中山經 | Mentioned in Lore (`SHJ-C08`) |
 | 熏池 | Mountain Deity of Mount Ao’an | 中山經 | Mentioned in Lore (`SHJ-C05`) |
-| 蓐收 | Deity of the West & Autumn | 西山經、海外西經 | Not Implemented |
-| 禺彊（禺京） | Deity of the North Sea & Winds | 海外北經、大荒東經、大荒北經 | Not Implemented |
-| 帝俊 | Supreme Eastern Emperor Di Jun | 大荒東經、大荒南經、大荒西經、大荒北經、海內經 | Mentioned in Lore (`SHJ-E01`) |
+| 蓐收 | Deity of the West & Autumn | 西山經、海外西經 | **Implemented** (`SHJ-WL06` — Rushou) |
+| 禺彊（禺京） | Deity of the North Sea & Winds | 海外北經、大荒東經、大荒北經 | **Implemented** (`SHJ-WL11` — Yuqiang) |
+| 帝俊 | Supreme Eastern Emperor Di Jun | 大荒東經、大荒南經、大荒西經、大荒北經、海內經 | **Implemented** (`SHJ-WL07` — Di Jun & Xihe) |
 | 帝顓頊 | Emperor Zhuanxu | 海外北經、海內東經、大荒東經、大荒南經、大荒西經、大荒北經、海內經 | Mentioned in Lore (`SHJ-W05`) |
 | 帝嚳 | Emperor Ku | 海外南經、海內北經、大荒南經 | Not Implemented |
 | 帝堯 | Emperor Yao | 南山經、中山經、海外南經、海外東經、海內北經、大荒南經 | Not Implemented |
 | 帝舜 | Emperor Shun | 海內南經、海內北經、海內東經、大荒東經、大荒南經、海內經 | Not Implemented |
-| 大禹（禹） | Yu the Great, Tamer of the Flood | 中山經、海外北經、海外東經、海內西經、大荒南經、大荒西經、大荒北經、海內經 | Mentioned in Lore (`SHJ-E03`, `SHJ-N04`) |
+| 大禹（禹） | Yu the Great, Tamer of the Flood | 中山經、海外北經、海外東經、海內西經、大荒南經、大荒西經、大荒北經、海內經 | **Implemented** (`SHJ-WL12` — Yu the Great) |
 | 鯀 | Gun, Father of Yu who Stole Xirang Soil | 大荒南經、大荒北經、海內經 | Not Implemented |
-| 女媧 | Creator Goddess Nüwa | 大荒西經 | Mentioned in Lore (`SHJ-W05`) |
+| 女媧 | Creator Goddess Nüwa | 大荒西經 | **Implemented** (`SHJ-WL04` — Nüwa) |
 | 少昊 | Sovereign of the West Shaohao | 西山經、大荒東經、大荒南經、大荒北經 | Not Implemented |
 | 女魃（魃） | Drought Goddess Nüba | 大荒北經 | Not Implemented |
-| 羲和 | Mother of the Ten Suns | 大荒東經、大荒南經 | Mentioned in Lore (`SHJ-E01`) |
+| 羲和 | Mother of the Ten Suns | 大荒東經、大荒南經 | **Implemented** (`SHJ-WL07` — Di Jun & Xihe) |
 | 常羲 | Mother of the Twelve Moons | 大荒西經 | Not Implemented |
 | 羿（后羿） | Divine Archer Yi | 海外南經、海內西經、大荒南經、海內經 | Not Implemented |
 | 夏后啟（夏后開） | King Qi of Xia | 海外西經、海內南經、大荒西經 | Not Implemented |
 | 王亥 | Ancestral Hero Wang Hai | 大荒東經 | Not Implemented |
 | 后稷 | Lord of Millet Hou Ji | 西山經、海內西經、大荒西經、海內經 | Not Implemented |
-| 天吳 | Eight-Headed, Eight-Tailed Water God of Chaoyang Valley | 海外東經、大荒東經 | Not Implemented |
+| 天吳 | Eight-Headed, Eight-Tailed Water God of Chaoyang Valley | 海外東經、大荒東經 | **Implemented** (`SHJ-WL08` — Tianwu — Eight-Headed Water God) |
 | 奢比尸 | Beast-Bodied, Human-Faced Spirit with Twin Serpents | 大荒東經 | Not Implemented |
 | 彊良 | Tiger-Headed, Human-Bodied Spirit Holding Serpents | 大荒北經 | Not Implemented |
 | 貳負 | Deity Who Slew Yayu (bound with Wei) | 海內西經、海內北經 | Not Implemented |
 | 危 | Minister of Erfu | 海內西經、海內北經 | Not Implemented |
-| 雷神 | Thunder God of Lei Marsh (Dragon Body, Human Head) | 海內東經 | Not Implemented |
-| 英招 | Horse-Bodied, Winged Steward of the Emperor’s Garden | 西山經 | Not Implemented |
+| 雷神 | Thunder God of Lei Marsh (Dragon Body, Human Head) | 海內東經 | **Implemented** (`SHJ-CR16` — Leishen — Thunder God) |
+| 英招 | Horse-Bodied, Winged Steward of the Emperor’s Garden | 西山經 | **Implemented** (`SHJ-WL02` — Yingzhao) |
 | 長乘 | Nine-Virtue Deity of Mount Gui | 西山經 | Not Implemented |
 | 耆童（老童） | Son of Zhuanxu on Mount Gui | 西山經、大荒西經 | Not Implemented |
 | 鼓 | Human-Faced Dragon Son of Mount Zhong’s Spirit | 西山經、北山經、中山經、海內東經、大荒東經、海內經 | Not Implemented |
 | 欽䲹 | Deity Who Conspired with Gu to Slay Baojiang | 西山經 | Not Implemented |
 | 葆江 | Deity Slain at Mount Kunlun | 西山經 | Not Implemented |
 | 泰逢 | Auspicious Spirit of Mount He Generating Winds & Clouds | 中山經 | Not Implemented |
-| 武羅 | Leopard-Tailed, Jade-Belted Deity of Mount Qingyao | 中山經 | Not Implemented |
+| 武羅 | Leopard-Tailed, Jade-Belted Deity of Mount Qingyao | 中山經 | **Implemented** (`SHJ-CR18` — Wuluo) |
 | 計蒙 | Dragon-Headed Rain Deity of Mount Guang | 中山經 | Not Implemented |
 | 耕父 | Luminous River Spirit of Mount Feng | 中山經 | Not Implemented |
 | 驕蟲 | Spirit of Bees & Wasps on Mount Pingfeng | 中山經 | Not Implemented |
@@ -206,11 +293,52 @@
 | 因因乎 | Southern Wind Spirit | 大荒南經 | Not Implemented |
 | 折丹 | Eastern Wind Spirit | 大荒東經 | Not Implemented |
 | 石夷 | Western Wind Spirit on Mount Yuyu | 大荒西經 | Not Implemented |
-| 九鳳 | Nine-Headed Bird Deity of Dahuang North | 大荒北經 | Not Implemented |
+| 九鳳 | Nine-Headed Bird Deity of Dahuang North | 大荒北經 | **Implemented** (`SHJ-CR12` — Jiufeng — Nine-Headed Phoenix) |
+
+| 員神磈氏 | Winged Four-Sided Spirit of Mount Changliu | 西山經 | Not Implemented |
+| 江疑 | Spirit Dwelling on Mount Xunwu | 西山經 | Not Implemented |
+| 紅光 | Spirit of Sunset Glow on Mount You | 西山經 | **Mentioned in Lore** (`SHJ-WL06`) |
+| 神𩳁 | Spirit Dwelling on Mount Ganggus | 西山經 | Not Implemented |
+| 天愚 | Mountain Spirit of Mount Nao | 中山經 | Not Implemented |
+| 𧕛圍 | Mountain Deity of Mount Yinyang | 中山經 | Not Implemented |
+| 涉𧕛 | Mountain Spirit of Mount Yaoyang | 中山經 | Not Implemented |
+| 二八神人（十六神） | Sixteen Spirits of Daluo Plain | 海外南經 | Not Implemented |
+| 女祭 | Spirit Holding Cup & Vessel in Overseas West | 海外西經 | Not Implemented |
+| 女戚 | Spirit Holding Dagger-Axe & Sword in Overseas West | 海外西經 | Not Implemented |
+| 大行伯 | Ancient Eastern Noble Holding Spear | 海外東經 | Not Implemented |
+| 登比氏 | Mother of Xiaoming & Zhuguang | 海內北經 | Not Implemented |
+| 宵明 | Luminous River Daughter of Shun | 海內北經 | Not Implemented |
+| 燭光 | Luminous River Daughter of Shun | 海內北經 | Not Implemented |
+| 孟涂 | Judicial Spirit of Ba People | 海內南經 | Not Implemented |
+| 鑿齒 | Long-Tusked Giant Slain by Yi | 海外南經、大荒南經 | Mentioned in Lore (`SHJ-WL10`) |
+| 犁𩵀之尸 | Spirit Body of Li Ling | 大荒東經 | Not Implemented |
+| 𪂧（𤟇） | Spirit Son of Emperor Jun | 大荒東經 | Not Implemented |
+| 不廷胡余 | Sea Deity of the Southern Sea | 大荒南經 | Mentioned in Lore (`SHJ-WTR06`) |
+| 倍伐 | Spirit Descending to Min Abyss | 大荒南經 | Not Implemented |
+| 炎融 | Ancestral Spirit of Fire Lineage | 大荒南經 | Not Implemented |
+| 祖狀之尸 | Corpse-Spirit in Dahuang South | 大荒南經 | Not Implemented |
+| 叔均 | Ancestor of Plowing & Harvests | 大荒西經、海內經 | Not Implemented |
+| 台璽 | Son of Shujun & Millet Guardian | 大荒西經 | Not Implemented |
+| 始均 | Descendant of Yellow Emperor | 大荒西經 | Not Implemented |
+| 嘘 | Spirit of Dahuang West | 大荒西經 | Not Implemented |
+| 黃姖之尸 | Spirit Body of Huangji | 大荒西經 | Not Implemented |
+| 女虔 | Spirit of Dahuang West | 大荒西經 | Not Implemented |
+| 季格 | Ancient Ancestral Figure | 大荒西經 | Not Implemented |
+| 靈恝 | Son of Shenshu in Dahuang West | 大荒西經 | Not Implemented |
+| 吳回 | Fire Official Wu Hui | 大荒西經 | Not Implemented |
+| 噎鳴 | Spirit Begetting the Twelve Months | 海內經 | Mentioned in Lore (`SHJ-WL05`) |
+| 黃帝女魃 | Drought Goddess Daughter of Yellow Emperor | 大荒北經 | Not Implemented |
+| 赤水女子獻 | Goddess Xian in Crimson Water Garments | 大荒北經 | Not Implemented |
+| 戎宣王尸 | Spirit Body of King Xuan of Rong | 大荒北經 | Not Implemented |
+| 相顧之尸 | Corpse-Spirit in Inner Sea | 海內經 | Not Implemented |
+| 伯陵 | Ancient Noble Ancestor | 海內經 | Not Implemented |
+| 柏子高 | Immortal Ascending & Descending Between Heaven & Earth | 海內經 | Not Implemented |
+| 術器 | Square-Crowned Son of Gong Gong | 海內經 | Mentioned in Lore (`SHJ-WL05`) |
+| 后土 | Sovereign of Earth & Ancestor of Kua Fu | 大荒北經、海內經 | Mentioned in Lore (`SHJ-WL05`, `SHJ-WL15`) |
 
 ## 5. Mythical Creatures (異獸、珍禽、奇魚與靈蛇)
 
-### 5.1 Mythical Beasts (異獸 — 91 entries)
+### 5.1 Mythical Beasts (異獸 — 124 entries)
 
 | Name (Chinese) | Source Scroll(s) | App Status |
 | --- | --- | --- |
@@ -227,20 +355,20 @@
 | 雷獸 | 大荒東經 | Mentioned in Lore (`SHJ-E04`) |
 | 玄豹 | 中山經、海內經 | Mentioned in Lore (`SHJ-N08`) |
 | 玄虎 | 海內經 | Mentioned in Lore (`SHJ-N08`) |
-| 鹿蜀 | 南山經 | Not Implemented |
+| 鹿蜀 | 南山經 | **Implemented** (`SHJ-CR02` — Lushu) |
 | 類 | 南山經 | Not Implemented |
-| 猼訑 | 南山經 | Not Implemented |
+| 猼訑 | 南山經 | **Implemented** (`SHJ-CR03` — Boyi) |
 | 貍力 | 南山經 | Not Implemented |
 | 猾褢 | 南山經 | Not Implemented |
 | 彘 | 南山經 | Not Implemented |
 | 䍺 | 南山經 | Not Implemented |
-| 蠱雕 | 南山經 | Not Implemented |
+| 蠱雕 | 南山經 | **Implemented** (`SHJ-CR04` — Gudiao) |
 | 羬羊 | 西山經 | Not Implemented |
 | 毫彘 | 西山經 | Not Implemented |
 | 嚻 | 西山經 | Not Implemented |
 | 谿邊 | 西山經 | Not Implemented |
 | 𤣎如 | 西山經 | Not Implemented |
-| 朱厭 | 西山經 | Not Implemented |
+| 朱厭 | 西山經 | **Implemented** (`SHJ-CR05` — Zhuyan) |
 | 舉父 | 西山經 | Not Implemented |
 | 土螻 | 西山經 | Not Implemented |
 | 狡 | 西山經 | Not Implemented |
@@ -250,7 +378,7 @@
 | 孰湖 | 西山經 | Not Implemented |
 | 䑏疏 | 北山經 | Not Implemented |
 | 孟槐 | 北山經 | Not Implemented |
-| 耳鼠 | 北山經 | Not Implemented |
+| 耳鼠 | 北山經 | **Implemented** (`SHJ-CR09` — Ershu — Gliding Mouse) |
 | 孟極 | 北山經 | Not Implemented |
 | 幽鴳 | 北山經 | Not Implemented |
 | 足訾 | 北山經 | Not Implemented |
@@ -267,11 +395,11 @@
 | 䍶䍶 | 北山經 | Not Implemented |
 | 獂 | 北山經 | Not Implemented |
 | 羆 | 北山經 | Not Implemented |
-| 從從 | 東山經 | Not Implemented |
+| 從從 | 東山經 | **Implemented** (`SHJ-CR13` — Congcong — Six-Legged Hound) |
 | 狪狪 | 東山經 | Not Implemented |
-| 犰狳 | 東山經 | Not Implemented |
+| 犰狳 | 東山經 | **Implemented** (`SHJ-CR14` — Qiuyu) |
 | 朱獳 | 東山經 | Not Implemented |
-| 獙獙 | 東山經 | Not Implemented |
+| 獙獙 | 東山經 | **Implemented** (`SHJ-CR15` — Bibi — Winged Fox) |
 | 蠪姪 | 東山經 | Not Implemented |
 | 峳峳 | 東山經 | Not Implemented |
 | 妴胡 | 東山經 | Not Implemented |
@@ -279,9 +407,9 @@
 | 猲狙 | 東山經 | Not Implemented |
 | 合窳 | 東山經 | Not Implemented |
 | 㔮 | 中山經 | Not Implemented |
-| 朏朏 | 中山經 | Not Implemented |
+| 朏朏 | 中山經 | **Implemented** (`SHJ-CR17` — Feifei) |
 | 蠪蛭 | 中山經 | Not Implemented |
-| 馬腹 | 中山經 | Not Implemented |
+| 馬腹 | 中山經 | **Implemented** (`SHJ-CR19` — Mafu) |
 | 䴦 | 中山經 | Not Implemented |
 | 𤢺 | 中山經 | Not Implemented |
 | 山膏 | 中山經 | Not Implemented |
@@ -297,16 +425,50 @@
 | 騊駼 | 海外北經 | Not Implemented |
 | 䟣踢 | 大荒南經 | Not Implemented |
 | 屏蓬 | 大荒西經 | Not Implemented |
-| 騶吾 | 海內北經 | Not Implemented |
-| 乘黃 | 海外西經 | Not Implemented |
+| 騶吾 | 海內北經 | **Implemented** (`SHJ-CR11` — Zouwu) |
+| 乘黃 | 海外西經 | **Implemented** (`SHJ-CR08` — Chenghuang) |
 | 吉量 | 海內北經 | Not Implemented |
 | 雙雙 | 大荒南經 | Not Implemented |
-| 狌狌（猩猩） | 南山經、海內南經、海內經 | Not Implemented |
+| 狌狌（猩猩） | 南山經、海內南經、海內經 | **Implemented** (`SHJ-CR01` — Xingxing) |
 | 視肉 | 海外南經、海外北經、海外東經、海內西經、大荒東經、大荒南經、大荒西經、大荒北經 | Not Implemented |
 | 梟陽（贛巨人） | 海內南經 | Not Implemented |
 | 山𤟤 | 北山經 | Not Implemented |
 
-### 5.2 Mythical Birds (珍禽 — 53 entries)
+| 𤛎 | 山經異獸 | 中山經 | Not Implemented |
+| 猙 | 西山經 | 西山經 | Not Implemented |
+| 旄牛（犛牛） | 山經異獸 | 西山經、北山經、中山經 | Not Implemented |
+| 㸲牛 | 山經異獸 | 西山經、中山經 | Not Implemented |
+| 猛豹 | 山經異獸 | 南山經、西山經 | Not Implemented |
+| 白鹿 | 山經異獸 | 北山經、中山經 | Not Implemented |
+| 白狼 | 山經異獸 | 西山經、中山經 | Not Implemented |
+| 居暨 | 山經異獸 | 北山經 | Not Implemented |
+| 𩣡馬 | 山經異獸 | 北山經 | Not Implemented |
+| 軨軨 | 東山經 | 東山經 | Not Implemented |
+| 蛩蛩（邛邛距虛） | 海外北經 | 海外北經、海內北經 | Not Implemented |
+| 并封 | 海外西經 | 海外西經 | Not Implemented |
+| 兕（兕牛） | 山海經異獸 | 南山經、中山經、海內南經 | Not Implemented |
+| 犀牛 | 山經異獸 | 南山經、中山經 | Not Implemented |
+| 旄馬 | 山經異獸 | 西山經 | Not Implemented |
+| 蜪犬 | 海內北經 | 海內北經 | Not Implemented |
+| 蟜 | 海內北經 | 海內北經 | Not Implemented |
+| 闒非 | 海內北經 | 海內北經 | Not Implemented |
+| 環狗 | 海內北經 | 海內北經 | Not Implemented |
+| 𥘯 | 海內北經 | 海內北經 | Not Implemented |
+| 戎 | 海內北經 | 海內北經 | Not Implemented |
+| 三騅 | 大荒南經 | 大荒南經 | Not Implemented |
+| 三青馬 | 大荒西經 | 大荒西經 | Not Implemented |
+| 天犬 | 大荒西經 | 大荒西經 | Not Implemented |
+| 猎猎 | 大荒北經 | 大荒北經 | Not Implemented |
+| 𡹤狗 | 海內經 | 海內經 | Not Implemented |
+| 封豕 | 大荒經・海內經 | 大荒經 | Not Implemented |
+| 犀渠 | 中山經 | 中山經 | Not Implemented |
+| 𤜣狼 | 中山經 | 中山經 | Not Implemented |
+| 夔牛 | 中山經 | 中山經 | Not Implemented |
+| 馬腸之物 | 海內北經 | 海內北經 | Not Implemented |
+| 羅羅（虎文獸） | 海外北經 | 海外北經 | Not Implemented |
+| 大蟹 | 海內東經 | 海內東經 | Not Implemented |
+
+### 5.2 Mythical Birds (珍禽 — 79 entries)
 
 | Name (Chinese) | Source Scroll(s) | App Status |
 | --- | --- | --- |
@@ -331,7 +493,7 @@
 | 鶉鳥 | 西山經 | Not Implemented |
 | 胜遇 | 西山經 | Not Implemented |
 | 鴟 | 西山經 | Not Implemented |
-| 鵸鵌 | 西山經 | Not Implemented |
+| 鵸鵌 | 西山經 | **Implemented** (`SHJ-CR07` — Qitu — Three-Headed Crow) |
 | 鵸䳜 | 北山經 | Not Implemented |
 | 鵁 | 北山經 | Not Implemented |
 | 白鵺 | 北山經 | Not Implemented |
@@ -354,17 +516,44 @@
 | 跂踵 | 中山經 | Not Implemented |
 | 鴆 | 中山經 | Not Implemented |
 | 嬰勺 | 中山經 | Not Implemented |
-| 青耕 | 中山經 | Not Implemented |
+| 青耕 | 中山經 | **Implemented** (`SHJ-CR20` — Qinggeng — Azure Magpie) |
 | 䳅鵌 | 中山經 | Not Implemented |
-| 三青鳥 | 西山經、海外西經、海外北經、海內西經、大荒東經、大荒西經、大荒北經 | Not Implemented |
+| 三青鳥 | 西山經、海外西經、海外北經、海內西經、大荒東經、大荒西經、大荒北經 | **Implemented** (`SHJ-WL01` — Three Azure Birds) |
 | 滅蒙鳥 | 海外西經 | Not Implemented |
-| 九鳳 | 大荒北經 | Not Implemented |
+| 九鳳 | 大荒北經 | **Implemented** (`SHJ-CR12` — Jiufeng — Nine-Headed Phoenix) |
 | 鴸 | 南山經 | Not Implemented |
 | 孟鳥 | 海內北經 | Not Implemented |
 | 狂鳥 | 大荒西經 | Not Implemented |
 | 離朱 | 海外南經、海外北經、海內西經 | Not Implemented |
 
-### 5.3 Aquatic Creatures — Fish & Tortoises (奇魚與靈龜 — 27 entries)
+| 橐𩇯 | 西山經 | Not Implemented |
+| 鸓 | 西山經 | Not Implemented |
+| 鴖 | 西山經 | Not Implemented |
+| 當扈 | 西山經 | Not Implemented |
+| 寓 | 北山經 | Not Implemented |
+| 鵕鳥 | 中山經 | Not Implemented |
+| 大鶚 | 北山經 | Not Implemented |
+| 羅羅（鳥） | 西山經 | Not Implemented |
+| 鳲鳩（尸鳩） | 中山經 | Not Implemented |
+| 鶹 | 中山經 | Not Implemented |
+| 鸜鵒 | 中山經 | Not Implemented |
+| 白鷮 | 中山經 | Not Implemented |
+| 赤鷩 | 中山經 | Not Implemented |
+| 離俞 | 大荒西經 | Not Implemented |
+| 𩿨久 | 大荒西經 | Not Implemented |
+| 鵹鶘 | 大荒西經 | Not Implemented |
+| 䳐鳥（𪆻鳥／維鳥） | 大荒經 | Not Implemented |
+| 大鵹（少鵹） | 大荒西經 | Not Implemented |
+| 皇鳥 | 大荒西經 | Not Implemented |
+| 鳴鳥 | 大荒西經 | Not Implemented |
+| 青鴍 | 大荒北經 | Not Implemented |
+| 黃鷔 | 大荒北經 | Not Implemented |
+| 𪇆鳥 | 大荒西經 | Not Implemented |
+| 翳鳥 | 海內經 | Not Implemented |
+| 駕鳥 | 中山經 | Not Implemented |
+| 䲦鳥 | 中山經 | Not Implemented |
+
+### 5.3 Aquatic Creatures — Fish & Tortoises (奇魚與靈龜 — 64 entries)
 
 | Name (Chinese) | Source Scroll(s) | App Status |
 | --- | --- | --- |
@@ -373,7 +562,6 @@
 | 赤鱬 | 南山經 | Mentioned in Lore (`SHJ-S02`) |
 | 鯥 | 南山經 | Not Implemented |
 | 鰠魚 | 西山經 | Not Implemented |
-| 何羅 | 北山經 | Not Implemented |
 | 鰼鰼 | 北山經 | Not Implemented |
 | 䰽䰽 | 北山經 | Not Implemented |
 | 抄魚 | 北山經 | Not Implemented |
@@ -387,16 +575,55 @@
 | 䱻魚 | 東山經 | Not Implemented |
 | 脩辟 | 中山經 | Not Implemented |
 | 魚婦 | 大荒西經 | Not Implemented |
-| 文鰩魚 | 西山經 | Not Implemented |
+| 文鰩魚 | 西山經 | **Implemented** (`SHJ-CR06` — Wenyao — Winged Carp) |
 | 人魚（鯢魚） | 西山經、北山經、中山經 | Not Implemented |
 | 陵魚 | 海內東經 | Not Implemented |
 | 虎蛟 | 南山經 | Not Implemented |
-| 何羅魚 | 北山經 | Not Implemented |
+| 何羅魚 | 北山經 | **Implemented** (`SHJ-CR10` — Heluo — Ten-Bodied Fish) |
 | 鰼鰼之魚 | 北山經 | Not Implemented |
 | 鱅鱅之魚 | 東山經 | Not Implemented |
 | 脩辟魚 | 中山經 | Not Implemented |
 
-### 5.4 Serpents & Dragons (靈蛇與神龍 — 13 entries)
+| 䰷魚 | 南山經 | Not Implemented |
+| 冉遺之魚 | 西山經 | Not Implemented |
+| 蠃魚 | 西山經 | Not Implemented |
+| 𩶯魮之魚 | 西山經 | Not Implemented |
+| 鱄魚 | 南山經、中山經 | Not Implemented |
+| 滑魚 | 南山經 | Not Implemented |
+| 水馬 | 北山經 | Not Implemented |
+| 儵魚 | 北山經、東山經 | Not Implemented |
+| 赤鮭 | 北山經 | Not Implemented |
+| 䱇 | 北山經 | Not Implemented |
+| 䱤父之魚 | 北山經 | Not Implemented |
+| 師魚 | 北山經 | Not Implemented |
+| 活師 | 東山經 | Not Implemented |
+| 箴魚 | 東山經 | Not Implemented |
+| 鱤魚 | 東山經 | Not Implemented |
+| 𧌁䗤 | 東山經 | Not Implemented |
+| 珠蟞魚 | 東山經 | Not Implemented |
+| 茈魚 | 東山經 | Not Implemented |
+| 寐魚 | 中山經 | Not Implemented |
+| 蠵龜 | 中山經 | Not Implemented |
+| 鱣鮪 | 北山經、中山經 | Not Implemented |
+| 豪魚 | 中山經 | Not Implemented |
+| 飛魚 | 中山經 | Not Implemented |
+| 三足龜 | 中山經 | Not Implemented |
+| 三足鼈 | 中山經 | Not Implemented |
+| 鯩魚 | 中山經 | Not Implemented |
+| 鰧魚 | 中山經 | Not Implemented |
+| 䱱魚 | 中山經 | Not Implemented |
+| 鮫魚 | 中山經 | Not Implemented |
+| 文魚 | 中山經 | Not Implemented |
+| 良龜 | 中山經 | Not Implemented |
+| 鼉 | 中山經 | Not Implemented |
+| 䲀魚 | 中山經 | Not Implemented |
+| 頡 | 海內北經 | Not Implemented |
+| 龍魚（鼈魚） | 海外西經 | Not Implemented |
+| 大鯾 | 海內東經 | Not Implemented |
+| 鮆魚 | 南山經 | Not Implemented |
+| 龍龜 | 北山經 | Not Implemented |
+
+### 5.4 Serpents & Dragons & Insects (靈蛇、神龍與異蟲 — 20 entries)
 
 | Name (Chinese) | Source Scroll(s) | App Status |
 | --- | --- | --- |
@@ -414,7 +641,15 @@
 | 琴蟲 | 大荒北經 | Not Implemented |
 | 飛蛇（騰蛇） | 中山經 | Not Implemented |
 
-## 6. Sacred Trees, Mythic Flora & Notable Landmarks (神木、仙草與聖地 — 25 entries)
+| 肥𧔥 | 西山經（太華之山六足四翼蛇） | Not Implemented |
+| 育蛇 | 大荒南經 | Not Implemented |
+| 大青蛇 | 海外經・大荒經 | Not Implemented |
+| 蝡蛇 | 海內經 | Not Implemented |
+| 朱蛾 | 中山經 | Not Implemented |
+| 大蠭 | 中山經 | Not Implemented |
+| 蜚蛭 | 中山經 | Not Implemented |
+
+## 6. Sacred Trees, Mythic Flora & Notable Landmarks (神木、仙草與聖地 — 78 entries)
 
 | Name (Chinese) | Category | Description | Source Scroll(s) | App Status |
 | --- | --- | --- | --- | --- |
@@ -426,8 +661,8 @@
 | 薰華草 | Sacred Herb | Dawn-to-Dusk Blossom of the Country of Gentlemen | 海外東經 | Mentioned in Lore (`SHJ-E08`) |
 | 栯木 | Sacred Tree | Crimson-Grained Tree of Mount Taishi ending jealousy | 中山經 | Mentioned in Lore (`SHJ-C01`) |
 | 大人之市 | Maritime Landmark | Market of the Great Ones amidst the Sea near Penglai | 海內東經、大荒東經 | Mentioned in Lore (`SHJ-E02`) |
-| 建木 | Sacred Tree | Cosmic Axis Tree at Duguang Field linking Heaven & Earth | 海內南經、海內經 | Not Implemented |
-| 若木 | Sacred Tree | Luminous Western Tree where the Sun sets | 大荒北經、海內經 | Not Implemented |
+| 建木 | Sacred Tree | Cosmic Axis Tree at Duguang Field linking Heaven & Earth | 海內南經、海內經 | **Implemented** (`SHJ-WL14` — Jianmu — Sky Ladder Tree) |
+| 若木 | Sacred Tree | Luminous Western Tree where the Sun sets | 大荒北經、海內經 | **Implemented** (`SHJ-WL03` — Ruomu — Sunset Tree) |
 | 尋木 | Sacred Tree | Thousand-li Tall Giant Tree in the Northern Wilderness | 海外北經 | Not Implemented |
 | 不死樹 | Sacred Tree | Tree of Immortality of the Unaging People | 海內西經 | Not Implemented |
 | 甘木 | Sacred Tree | Sweet Tree of Immortality on Mount Busi | 大荒南經 | Not Implemented |
@@ -444,7 +679,61 @@
 | 共工之臺 | Sacred Terrace | Terrace of Gong Gong where archers dare not shoot north | 海外北經、大荒北經 | Not Implemented |
 | 帝臺之棋 | Sacred Relic | Five-Colored Ritual Stones of Deity Ditai | 中山經 | Not Implemented |
 
-## 7. Overseas, Inner-Sea & Wilderness Countries & Peoples (海外、海內與大荒諸國之民 — 124 entries)
+| 文莖 | Sacred Herb | Fruit curing deafness on Mount Gaotuyao | 西山經 | Not Implemented |
+| 黃雚 | Sacred Herb | Healing herb bathing skin sores | 西山經 | Not Implemented |
+| 薰草 | Sacred Herb | Fragrant herb curing leprosy | 西山經 | Not Implemented |
+| 蓇蓉 | Sacred Herb | Herb preventing childbirth | 西山經 | Not Implemented |
+| 杜衡 | Sacred Herb | Horse-scented herb soothing boils and speed | 西山經 | Not Implemented |
+| 礜 | Poisonous Mineral | White stone deadly to mice on Mount Gaoshanying | 西山經 | Not Implemented |
+| 無條 | Sacred Herb | Grass curing poison on Mount Huangshan | 西山經、中山經 | Not Implemented |
+| 薲草 | Sacred Herb | Fragrant swamp herb on Mount Yangdi | 西山經 | Not Implemented |
+| 櫰木 | Sacred Tree | Chestnut-like tree imparting strength | 西山經 | Not Implemented |
+| 籜 | Sacred Herb | Herb on Mount Jiazhao | 中山經 | Not Implemented |
+| 植楮 | Sacred Herb | Soothing plant of Mount Kuang | 中山經 | Not Implemented |
+| 天嬰 | Sacred Herb | Herb curing carbuncles | 中山經 | Not Implemented |
+| 鬼草 | Sacred Herb | Five-colored herb easing sorrow | 中山經 | Not Implemented |
+| 榮草 | Sacred Herb | Wind-soothing herb | 中山經 | Not Implemented |
+| 芒草 | Poisonous Herb | Toxic fish-stunning herb | 中山經 | Not Implemented |
+| 荀草 | Sacred Herb | Herb of Mount Qingyao enhancing beauty | 中山經 | Mentioned in Lore (`SHJ-HL18`) |
+| 茇 | Sacred Herb | Herb on Mount Lishi | 中山經 | Not Implemented |
+| 葶薴 | Sacred Herb | Fish-stunning plant | 中山經 | Not Implemented |
+| 夙條 | Sacred Herb | Herb curing jaundice | 中山經 | Not Implemented |
+| 焉酸 | Sacred Herb | Medicinal plant on Mount Fuxi | 中山經 | Not Implemented |
+| 黃棘 | Sacred Herb | Fertility-granting herb | 中山經 | Not Implemented |
+| 天楄 | Sacred Tree | Tree protecting against choking | 中山經 | Not Implemented |
+| 蒙木 | Sacred Tree | Tree preventing bewilderment | 中山經 | Not Implemented |
+| 牛傷 | Sacred Herb | Healing plant | 中山經 | Not Implemented |
+| 嘉榮 | Sacred Herb | Thunder-warding herb | 中山經 | Not Implemented |
+| 帝屋 | Sacred Tree | Tree shielding against fierce winds | 中山經 | Not Implemented |
+| 亢木 | Sacred Tree | Tree nourishing sight | 中山經 | Not Implemented |
+| 𦱌草 | Sacred Herb | Heart-calming herb | 中山經 | Not Implemented |
+| 棃 | Sacred Tree | Tree curing madness | 中山經 | Not Implemented |
+| 葪柏 | Sacred Tree | Cypress tree of Mount Min | 中山經 | Not Implemented |
+| 𦵧 | Sacred Herb | Healing herb | 中山經 | Not Implemented |
+| 莽草 | Toxic Herb | Poisonous herb on Mount Chaoshan | 中山經 | Not Implemented |
+| 帝女之桑 | Sacred Tree | Five-foot mulberry on Mount Xuan | 中山經 | Not Implemented |
+| 莽浮之林 | Sacred Forest | Great forest east of Mount Dongting | 中山經 | Not Implemented |
+| 桃林 | Sacred Forest | Three-hundred-li Peach Forest | 中山經 | Not Implemented |
+| 墦冢 | Sacred Mound | Grove mound | 中山經 | Not Implemented |
+| 雒棠 | Sacred Tree | Tree of Western Overseas | 海外西經 | Not Implemented |
+| 楓木 | Sacred Tree | Crimson maple born from Chiyou’s fetters | 大荒南經 | Not Implemented |
+| 欒 | Sacred Tree | Tree bearing red fruit in Dahuang South | 大荒南經 | Not Implemented |
+| 柜格之松 | Sacred Pine | Immortal pine of Sun-and-Moon Peak | 大荒西經 | Not Implemented |
+| 朱木 | Sacred Tree | Red-barked tree with azure leaves | 大荒西經 | Not Implemented |
+| 珠樹／文玉樹／玗琪樹／琅玕樹／三株樹 | Sacred Trees | Jeweled trees of Kunlun & Overseas South/North | 海外南經、海內西經、海外北經 | Not Implemented |
+| 木禾 | Cosmic Grain | Forty-foot immortal millet stalk of Kunlun | 海內西經 | Mentioned in Lore (`SHJ-W01`) |
+| 聖木（曼兌／挺木牙交） | Sacred Tree | Tree crowning Kunlun’s northern approach | 海內西經 | Not Implemented |
+| 鳥秩樹／服常樹 | Sacred Trees | Trees of the Southern Wilderness | 海內南經 | Not Implemented |
+| 甘柤／甘華 | Sacred Flora | Sweet-fruited & luminous floral trees | 海外北經、大荒東經 | Not Implemented |
+| 歐絲之野／三桑無枝 | Sacred Silk Grove | Three branchless mulberries where silkworms spin | 海外北經 | Not Implemented |
+| 帝俊竹林 | Sacred Grove | Bamboo forest of Emperor Di Jun | 大荒北經 | Not Implemented |
+| 都廣之野 | Sacred Plain | Fertile Central Paradise where Phoenixes sing and Grain grows wild | 海內經 | Mentioned in Lore (`SHJ-WTR03`) |
+| 天穆之野／壽華之野／沃之野／諸夭之野／栗廣之野 | Sacred Plains | Mythic plains of music, harvests, and Nüwa’s spirits | 大荒西經、海外西經 | Mentioned in Lore (`SHJ-WL04`) |
+| 帝堯臺／帝嚳臺／帝丹朱臺／帝舜臺 | Sacred Terraces | Four directional imperial altars in Overseas North | 海外北經 | Not Implemented |
+| 軒轅之臺 | Sacred Terrace | Two-tiered terrace of the Yellow Emperor | 海外西經 | Not Implemented |
+| 琅邪臺 | Coastal Terrace | Imperial sea terrace on Bohai Gulf | 海內東經 | Not Implemented |
+
+## 7. Overseas, Inner-Sea & Wilderness Countries & Peoples (海外、海內與大荒諸國之民 — 155 entries)
 
 | Country / People (Chinese) | Source Scroll(s) | App Status |
 | --- | --- | --- |
@@ -462,9 +751,9 @@
 | 穿匈國 | 海外南經 | Not Implemented |
 | 反舌國 | 海外南經 | Not Implemented |
 | 支舌國 | 海外南經 | Not Implemented |
-| 三首國 | 海外南經 | Not Implemented |
+| 三首國 | 海外南經 | **Implemented** (`SHJ-WL10` — Three-Headed Country) |
 | 長臂國 | 海外南經 | Not Implemented |
-| 不死民 | 海外南經、大荒南經 | Not Implemented |
+| 不死民 | 海外南經、大荒南經 | **Implemented** (`SHJ-WL09` — Land of Immortals) |
 | 三身國 | 海外西經 | Not Implemented |
 | 一臂國 | 海外西經 | Not Implemented |
 | 奇肱國 | 海外西經 | Not Implemented |
@@ -472,11 +761,11 @@
 | 巫咸國 | 海外西經 | Not Implemented |
 | 女子國 | 海外西經、大荒西經 | Not Implemented |
 | 軒轅國 | 海外西經、大荒西經 | Not Implemented |
-| 白民國 | 海外西經、大荒東經、大荒西經 | Not Implemented |
+| 白民國 | 海外西經、大荒東經、大荒西經 | **Implemented** (`SHJ-HL08` — Country of White Folk) |
 | 肅慎國 | 海外西經、大荒北經 | Not Implemented |
 | 長股國 | 海外西經 | Not Implemented |
 | 無啓國 | 海外北經 | Mentioned in Lore (`SHJ-N03`) |
-| 一目國 | 海外北經 | Not Implemented |
+| 一目國 | 海外北經 | **Implemented** (`SHJ-WL13` — One-Eyed Country) |
 | 柔利國 | 海外北經 | Not Implemented |
 | 留利國 | 海外北經 | Not Implemented |
 | 深目國 | 海外北經 | Not Implemented |
@@ -505,7 +794,7 @@
 | 月支國 | 海內西經 | Not Implemented |
 | 犬封國 | 海內北經 | Not Implemented |
 | 鬼國 | 海內北經 | Not Implemented |
-| 林氏國 | 海內北經 | Not Implemented |
+| 林氏國 | 海內北經 | **Implemented** (`SHJ-HL11` — Linshi Country) |
 | 貊國 | 海內北經 | Not Implemented |
 | 蓋國 | 海內東經 | Not Implemented |
 | 姑射國 | 海內東經 | Not Implemented |
@@ -573,7 +862,39 @@
 | 甌 | 海內南經 | Not Implemented |
 | 周饒國（焦僥國） | 海外南經、大荒南經 | Not Implemented |
 
-## 8. Mountains & Peaks (名山丘嶽 — 440 entries)
+| 北朐國 | 海內南經 | Not Implemented |
+| 列陽 | 海內東經 | Not Implemented |
+| 列姑射 | 海內東經 | Not Implemented |
+| 都州（郁州） | 海內東經 | Not Implemented |
+| 韓鴈 | 海內東經 | Not Implemented |
+| 始鳩 | 海內東經 | Not Implemented |
+| 轅厲 | 海內東經 | Not Implemented |
+| 大楚 | 海內東經 | Not Implemented |
+| 明組邑 | 海內東經 | Not Implemented |
+| 大人之堂 | 大荒東經 | Not Implemented |
+| 靖人 | 大荒東經 | Not Implemented |
+| 嬴土之國 | 大荒東經 | Not Implemented |
+| 有易 | 大荒東經 | Not Implemented |
+| 巫臷民 | 大荒南經 | Not Implemented |
+| 伯服 | 大荒南經 | Not Implemented |
+| 張弘之國 | 大荒南經 | Not Implemented |
+| 菌人 | 大荒南經 | Not Implemented |
+| 淑士 | 大荒西經 | Not Implemented |
+| 大夏／豎沙／居繇／埻端／璽蓉 | 海內經・大荒西經 | Not Implemented |
+| 均國 | 大荒北經 | Not Implemented |
+| 中䡢 | 大荒北經 | Not Implemented |
+| 東胡／夷人 | 海內北經 | Not Implemented |
+| 高柳 | 海內北經 | Not Implemented |
+| 氐羌 | 海內經 | Not Implemented |
+| 氾葉 | 海內經 | Not Implemented |
+| 流黃辛氏 | 海內經 | Not Implemented |
+| 鳥民 | 海內經 | Not Implemented |
+| 黑人 | 海內經 | Not Implemented |
+| 蜮人 | 大荒南經 | Not Implemented |
+| 深目民之國 | 大荒北經 | Not Implemented |
+| 焦僥之國 | 大荒南經 | Not Implemented |
+
+## 8. Mountains & Peaks (名山丘嶽 — 529 entries)
 
 | Mountain / Peak (Chinese) | Source Scroll(s) | App Status |
 | --- | --- | --- |
@@ -586,7 +907,7 @@
 | 泰室之山 | 中山經 | **Implemented** (`SHJ-C01` — Mount Taishi) |
 | 蓬萊山 | 海內東經 | **Implemented** (`SHJ-E02` — Penglai Isle) |
 | 幽都之山 | 海內經 | **Implemented** (`SHJ-N08` — Mount Youdu) |
-| 杻陽之山 | 南山經 | Mentioned in Lore (`SHJ-S07`) |
+| 杻陽之山 | 南山經 | **Implemented** (`SHJ-HL02` — Mount Niuyang) |
 | 萊山 | 西山經 | Not Implemented |
 | 玉山 | 西山經、中山經 | Mentioned in Lore (`SHJ-W02`) |
 | 章莪之山 | 西山經 | Mentioned in Lore (`SHJ-C02`) |
@@ -605,11 +926,11 @@
 | 流波山 | 大荒東經 | Mentioned in Lore (`SHJ-E04`) |
 | 章尾山 | 大荒北經 | Mentioned in Lore (`SHJ-N01`) |
 | 大玄之山 | 海內經 | Mentioned in Lore (`SHJ-N08`) |
-| 招搖之山 | 南山經 | Not Implemented |
+| 招搖之山 | 南山經 | **Implemented** (`SHJ-HL01` — Mount Zhaoyao) |
 | 堂庭之山 | 南山經 | Not Implemented |
 | 猨翼之山 | 南山經 | Not Implemented |
 | 亶爰之山 | 南山經 | Not Implemented |
-| 基山 | 南山經 | Not Implemented |
+| 基山 | 南山經 | **Implemented** (`SHJ-HL03` — Mount Ji) |
 | 箕尾之山 | 南山經、中山經 | Not Implemented |
 | 柜山 | 南山經 | Not Implemented |
 | 堯光之山 | 南山經 | Not Implemented |
@@ -625,7 +946,7 @@
 | 洵山 | 南山經 | Not Implemented |
 | 虖勺之山 | 南山經 | Not Implemented |
 | 區吳之山 | 南山經、中山經 | Not Implemented |
-| 鹿吳之山 | 南山經 | Not Implemented |
+| 鹿吳之山 | 南山經 | **Implemented** (`SHJ-HL04` — Mount Luwu) |
 | 漆吳之山 | 南山經 | Not Implemented |
 | 天虞之山 | 南山經 | Not Implemented |
 | 禱過之山 | 南山經 | Not Implemented |
@@ -661,7 +982,7 @@
 | 龍首之山 | 西山經 | Not Implemented |
 | 鹿臺之山 | 西山經 | Not Implemented |
 | 鳥危之山 | 西山經 | Not Implemented |
-| 小次之山 | 西山經 | Not Implemented |
+| 小次之山 | 西山經 | **Implemented** (`SHJ-HL05` — Mount Xiaoci) |
 | 大次之山 | 西山經 | Not Implemented |
 | 薰吳之山 | 西山經 | Not Implemented |
 | 厎陽之山 | 西山經 | Not Implemented |
@@ -672,7 +993,7 @@
 | 崇吾之山 | 西山經 | Not Implemented |
 | 長沙之山 | 西山經 | Not Implemented |
 | 峚山 | 西山經 | Not Implemented |
-| 泰器之山 | 西山經 | Not Implemented |
+| 泰器之山 | 西山經 | **Implemented** (`SHJ-HL06` — Mount Taiqi) |
 | 槐江之山 | 西山經 | Not Implemented |
 | 樂遊之山 | 西山經 | Not Implemented |
 | 軒轅之丘 | 西山經 | Not Implemented |
@@ -702,10 +1023,10 @@
 | 單狐之山 | 北山經 | Not Implemented |
 | 求如之山 | 北山經 | Not Implemented |
 | 帶山 | 北山經 | Not Implemented |
-| 譙明之山 | 北山經 | Not Implemented |
+| 譙明之山 | 北山經 | **Implemented** (`SHJ-HL10` — Mount Qiaoming) |
 | 涿光之山 | 北山經 | Not Implemented |
 | 虢山 | 北山經 | Not Implemented |
-| 丹熏之山 | 北山經 | Not Implemented |
+| 丹熏之山 | 北山經 | **Implemented** (`SHJ-HL09` — Mount Danxun) |
 | 石者之山 | 北山經 | Not Implemented |
 | 邊春之山 | 北山經 | Not Implemented |
 | 蔓聯之山 | 北山經 | Not Implemented |
@@ -782,7 +1103,7 @@
 | 西望幽都之山 | 北山經 | Not Implemented |
 | 樕𧑤之山 | 東山經 | Not Implemented |
 | 藟山 | 東山經 | Not Implemented |
-| 栒狀之山 | 東山經 | Not Implemented |
+| 栒狀之山 | 東山經 | **Implemented** (`SHJ-HL13` — Mount Xunzhuang) |
 | 勃亝之山 | 東山經 | Not Implemented |
 | 番條之山 | 東山經 | Not Implemented |
 | 姑兒之山 | 東山經 | Not Implemented |
@@ -793,7 +1114,7 @@
 | 泰山 | 東山經 | Not Implemented |
 | 曹夕之山 | 東山經 | Not Implemented |
 | 嶧皋之山 | 東山經 | Not Implemented |
-| 餘峩之山 | 東山經 | Not Implemented |
+| 餘峩之山 | 東山經 | **Implemented** (`SHJ-HL14` — Mount Yuyue) |
 | 杜父之山 | 東山經 | Not Implemented |
 | 耿山 | 東山經 | Not Implemented |
 | 盧其之山 | 東山經 | Not Implemented |
@@ -802,7 +1123,7 @@
 | 南姑射之山 | 東山經 | Not Implemented |
 | 碧山 | 東山經 | Not Implemented |
 | 緱氏之山 | 東山經 | Not Implemented |
-| 姑逢之山 | 東山經 | Not Implemented |
+| 姑逢之山 | 東山經 | **Implemented** (`SHJ-HL15` — Mount Gufeng) |
 | 鳧麗之山 | 東山經 | Not Implemented |
 | 䃌山 | 東山經 | Not Implemented |
 | 尸胡之山 | 東山經 | Not Implemented |
@@ -830,7 +1151,7 @@
 | 橿谷之山 | 中山經 | Not Implemented |
 | 吳林之山 | 中山經 | Not Implemented |
 | 牛首之山 | 中山經 | Not Implemented |
-| 霍山 | 中山經 | Not Implemented |
+| 霍山 | 中山經 | **Implemented** (`SHJ-HL17` — Mount Huo) |
 | 鼓鐙之山 | 中山經 | Not Implemented |
 | 煇諸之山 | 中山經 | Not Implemented |
 | 發視之山 | 中山經 | Not Implemented |
@@ -838,8 +1159,8 @@
 | 昆吾之山 | 中山經 | Not Implemented |
 | 葌山 | 中山經 | Not Implemented |
 | 獨蘇之山 | 中山經 | Not Implemented |
-| 蔓渠之山 | 中山經 | Not Implemented |
-| 青要之山 | 中山經 | Not Implemented |
+| 蔓渠之山 | 中山經 | **Implemented** (`SHJ-HL19` — Mount Manqu) |
+| 青要之山 | 中山經 | **Implemented** (`SHJ-HL18` — Mount Qingyao) |
 | 宜蘇之山 | 中山經 | Not Implemented |
 | 和山 | 中山經 | Not Implemented |
 | 鹿蹄之山 | 中山經 | Not Implemented |
@@ -931,7 +1252,7 @@
 | 楮山 | 中山經 | Not Implemented |
 | 涿山 | 中山經 | Not Implemented |
 | 丙山 | 中山經 | Not Implemented |
-| 翼望之山 | 中山經 | Not Implemented |
+| 翼望之山 | 中山經 | **Implemented** (`SHJ-HL07` — Mount Yiwang) |
 | 帝囷之山 | 中山經 | Not Implemented |
 | 視山 | 中山經 | Not Implemented |
 | 豐山 | 中山經 | Not Implemented |
@@ -940,7 +1261,7 @@
 | 瑤碧之山 | 中山經 | Not Implemented |
 | 支離之山 | 中山經 | Not Implemented |
 | 祑𥮐之山 | 中山經 | Not Implemented |
-| 堇理之山 | 中山經 | Not Implemented |
+| 堇理之山 | 中山經 | **Implemented** (`SHJ-HL20` — Mount Jinli) |
 | 依軲之山 | 中山經 | Not Implemented |
 | 即谷之山 | 中山經 | Not Implemented |
 | 高前之山 | 中山經 | Not Implemented |
@@ -1018,7 +1339,97 @@
 | 陶唐之丘 | 海內經 | Not Implemented |
 | 南方蒼梧之丘 | 海內經 | Not Implemented |
 
-## 9. Rivers, Marshes & Sacred Waters (江河淵澤 — 258 entries)
+| 䧿山 | 南山經 | Not Implemented |
+| 柢山 | 南山經 | Not Implemented |
+| 長右之山 | 南山經 | Not Implemented |
+| 非山 | 南山經 | Not Implemented |
+| 丘山（東望丘山） | 南山經 | Not Implemented |
+| 華山（西山經之首） | 西山經 | Not Implemented |
+| 浮山 | 西山經 | Not Implemented |
+| 高山 | 西山經、海內東經 | Not Implemented |
+| 帝之搏獸之丘 | 西山經 | Not Implemented |
+| 嶽崇之山 | 西山經 | Not Implemented |
+| 𡺯崖 | 西山經 | Not Implemented |
+| 蠃母之山 | 西山經 | Not Implemented |
+| 恆山（恒山） | 北山經 | Not Implemented |
+| 洹山 | 北山經 | Not Implemented |
+| 石山 | 北山經、中山經 | Not Implemented |
+| 饒山 | 北山經 | Not Implemented |
+| 鴈門之山 | 北山經 | Not Implemented |
+| 雞號之山 | 北山經 | Not Implemented |
+| 𦍲山 | 北山經 | Not Implemented |
+| 無皋之山 | 中山經 | Not Implemented |
+| 薄山 | 中山經 | Not Implemented |
+| 合谷之山 | 中山經 | Not Implemented |
+| 濟山 | 中山經 | Not Implemented |
+| 萯山 | 中山經 | Not Implemented |
+| 首山 | 中山經 | Not Implemented |
+| 穀城之山 | 中山經 | Not Implemented |
+| 若山 | 中山經 | Not Implemented |
+| 又原之山 | 中山經 | Not Implemented |
+| 前山 | 中山經 | Not Implemented |
+| 堯山 | 中山經 | Not Implemented |
+| 梁父 | 中山經 | Not Implemented |
+| 登葆山 | 海外西經 | Not Implemented |
+| 镸𨲠丘（嗟丘） | 海外東經 | Not Implemented |
+| 黑水之山 | 海內西經 | Mentioned in Lore (`SHJ-WTR10`) |
+| 淩門之山 | 海內北經 | Not Implemented |
+| 汶山 | 海內東經 | Not Implemented |
+| 曼山 | 海內東經 | Not Implemented |
+| 餘山 | 海內東經 | Not Implemented |
+| 鮒魚之山 | 海內東經 | Not Implemented |
+| 崆峒山 | 海內東經 | Not Implemented |
+| 天息山 | 海內東經 | Not Implemented |
+| 長城北山 | 海內東經 | Not Implemented |
+| 聶都東山 | 海內東經 | Not Implemented |
+| 桂陽西北山 | 海內東經 | Not Implemented |
+| 洛西山 | 海內東經 | Not Implemented |
+| 井陘山 | 海內東經 | Not Implemented |
+| 共山 | 海內東經 | Not Implemented |
+| 甘山 | 海內東經 | Not Implemented |
+| 皮母地丘 | 大荒東經 | Not Implemented |
+| 大言 | 大荒東經 | Not Implemented |
+| 波谷山 | 大荒東經 | Not Implemented |
+| 潏山 | 大荒東經 | Not Implemented |
+| 合虛 | 大荒東經 | Not Implemented |
+| 東口之山 | 大荒東經 | Not Implemented |
+| 大阿之山 | 大荒東經 | Not Implemented |
+| 明星 | 大荒東經 | Not Implemented |
+| 鞠陵于天 | 大荒東經 | Not Implemented |
+| 孽搖頵羝 | 大荒東經 | Not Implemented |
+| 猗天蘇門 | 大荒東經 | Not Implemented |
+| 綦山／搖山／䰝山／門戶山／盛山／待山 | 大荒東經 | Not Implemented |
+| 壑明俊疾 | 大荒東經 | Not Implemented |
+| 阿山／汜天之山／榮山／不庭之山 | 大荒南經 | Not Implemented |
+| 巫山 | 大荒南經、大荒西經 | Not Implemented |
+| 不姜之山／賈山／言山／登備之山／恝恝之山／蒲山／隗山／尾山 | 大荒南經 | Not Implemented |
+| 去痓／襄山／重陰之山／融天 | 大荒南經 | Not Implemented |
+| 蜮山／宋山／㱙塗之山／雲雨之山／苕山／宗山／姓山／壑山 | 大荒南經 | Not Implemented |
+| 陳州山／東州山／白水山／岳山／申山 | 大荒南經 | Not Implemented |
+| 天臺／蓋猶之山／南類之山／濕山／幕山 | 大荒南經 | Not Implemented |
+| 禹攻共工國山 | 大荒西經 | Not Implemented |
+| 雙山／方山／芒山／桂山 | 大荒西經、海內經 | Not Implemented |
+| 榣山 | 大荒西經 | Not Implemented |
+| 豐沮玉門 | 大荒西經 | Not Implemented |
+| 王母之山／海山 | 大荒西經 | Not Implemented |
+| 桃山／䖟山／于土山 | 大荒西經 | Not Implemented |
+| 弇州之山／玄丹之山 | 大荒西經 | Not Implemented |
+| 鏖鏊鉅／金門之山／炎火之山 | 大荒西經 | Not Implemented |
+| 大巫山／金之山／偏句 | 大荒西經 | Not Implemented |
+| 附禺之山 | 大荒北經 | Not Implemented |
+| 不咸 | 大荒北經 | Not Implemented |
+| 榆山／鯀攻程州之山 | 大荒北經 | Not Implemented |
+| 衡天 | 大荒北經 | Not Implemented |
+| 先民之山／陽山（大荒北）／順山／丹山 | 大荒北經 | Not Implemented |
+| 北極天櫃 | 大荒北經 | **Implemented** (`SHJ-HL12` — North Pole Heaven Pillar) |
+| 成都載天 | 大荒北經 | Not Implemented |
+| 岳之山／不句／係昆之山 | 大荒北經 | Not Implemented |
+| 君山／𩰿山／鮮野山／魚山 | 大荒北經 | Not Implemented |
+| 衡石山／九陰山／灰野之山／泂野之山 | 大荒北經 | Mentioned in Lore (`SHJ-WL03`) |
+| 巴遂山／菌山／三天子之都／九嶷山／不鉅之山 | 海內經 | Not Implemented |
+| 九丘（叔得、孟盈、昆吾、黑白、赤望、參衛、武夫、神民之丘） | 海內經 | Not Implemented |
+
+## 9. Rivers, Marshes & Sacred Waters (江河淵澤 — 291 entries)
 
 | Waterway / Marsh (Chinese) | Source Scroll(s) | App Status |
 | --- | --- | --- |
@@ -1026,14 +1437,14 @@
 | 英水 | 南山經、西山經 | Mentioned in Lore (`SHJ-S02`) |
 | 丹水 | 南山經、西山經、北山經 | Mentioned in Lore (`SHJ-S04`) |
 | 即翼之澤 | 南山經 | Mentioned in Lore (`SHJ-S02`) |
-| 赤水 | 南山經、西山經、海外南經、海內西經、大荒南經、大荒西經、大荒北經、海內經 | Mentioned in Lore (`SHJ-N01`) |
-| 渤海 | 南山經 | Mentioned in Lore (`SHJ-S04`) |
-| 黑水 | 南山經、西山經、海內西經、大荒南經、海內經 | Mentioned in Lore (`SHJ-N08`) |
+| 赤水 | 南山經、西山經、海外南經、海內西經、大荒南經、大荒西經、大荒北經、海內經 | **Implemented** (`SHJ-WTR02` — Red River) |
+| 渤海 | 南山經 | **Implemented** (`SHJ-WTR11` — Bohai Inland Sea) |
+| 黑水 | 南山經、西山經、海內西經、大荒南經、海內經 | **Implemented** (`SHJ-WTR03` — Black River) |
 | 湯谷 | 西山經、海外東經、大荒東經 | Mentioned in Lore (`SHJ-E01`) |
 | 伊水 | 北山經、中山經 | Mentioned in Lore (`SHJ-C06`, `SHJ-C07`) |
 | 鮮水 | 北山經、中山經 | Mentioned in Lore (`SHJ-C06`) |
 | 陽水 | 北山經、中山經 | Mentioned in Lore (`SHJ-C07`) |
-| 大澤 | 西山經、北山經、海外北經、海內西經、海內北經、大荒西經、大荒北經 | Mentioned in Lore (`SHJ-C03`) |
+| 大澤 | 西山經、北山經、海外北經、海內西經、海內北經、大荒西經、大荒北經 | **Implemented** (`SHJ-WTR13` — Great Marsh) |
 | 麗𪊨之水 | 南山經 | Not Implemented |
 | 汸水 | 南山經 | Not Implemented |
 | 𨴯水 | 南山經 | Not Implemented |
@@ -1071,12 +1482,12 @@
 | 泚水 | 西山經、北山經、東山經 | Not Implemented |
 | 觀水 | 西山經 | Not Implemented |
 | 丘時之水 | 西山經 | Not Implemented |
-| 河水 | 西山經 | Not Implemented |
+| 河水 | 西山經 | **Implemented** (`SHJ-WTR01` — Yellow River) |
 | 洋水 | 西山經 | Not Implemented |
 | 桃水 | 西山經 | Not Implemented |
 | 濁浴之水 | 西山經 | Not Implemented |
 | 陰水 | 西山經 | Not Implemented |
-| 弱水 | 西山經、海內南經、海內西經、大荒西經 | Not Implemented |
+| 弱水 | 西山經、海內南經、海內西經、大荒西經 | **Implemented** (`SHJ-WTR04` — Weak River) |
 | 洱水 | 西山經 | Not Implemented |
 | 區水 | 西山經 | Not Implemented |
 | 辱水 | 西山經 | Not Implemented |
@@ -1165,7 +1576,7 @@
 | 諸毗之水 | 北山經 | Not Implemented |
 | 芘湖之水 | 北山經 | Not Implemented |
 | 棠水 | 北山經 | Not Implemented |
-| 泑澤 | 西山經、北山經 | Not Implemented |
+| 泑澤 | 西山經、北山經 | **Implemented** (`SHJ-WTR12` — Youze — Jade Salt Marsh) |
 | 櫟澤 | 北山經 | Not Implemented |
 | 鴈門之水 | 北山經 | Not Implemented |
 | 泰澤 | 北山經 | Not Implemented |
@@ -1276,8 +1687,40 @@
 | 三水 | 海內經 | Not Implemented |
 | 好水 | 海內經 | Not Implemented |
 | 蛇水 | 海內經 | Not Implemented |
-| 河水（黃河） | 西山經、海外北經、海內西經、大荒北經 | Not Implemented |
-| 大壑（歸墟） | 大荒東經 | Not Implemented |
+| 河水（黃河） | 西山經、海外北經、海內西經、大荒北經 | **Implemented** (`SHJ-WTR01` — Yellow River) |
+| 大壑（歸墟） | 大荒東經 | **Implemented** (`SHJ-WTR09` — Great Abyss) |
 | 具區 | 南山經 | Not Implemented |
-| 流沙 | 西山經、北山經、東山經、海內西經、大荒南經、大荒西經、大荒北經、海內經 | Not Implemented |
-
+| 流沙 | 西山經、北山經、東山經、海內西經、大荒南經、大荒西經、大荒北經、海內經 | **Implemented** (`SHJ-WTR10` — Shifting Sands) |
+| 育沛（水玉產處）／麗𪊨 | 南山經 | Mentioned in Lore (`SHJ-HL01`) |
+| 浴水／滛水 | 西山經 | Not Implemented |
+| 鹽販之澤／少澤／海澤／湣澤／湖澤／深澤 | 北山經、東山經 | Not Implemented |
+| 碧陽 | 東山經 | Not Implemented |
+| 幼海 | 東山經 | Not Implemented |
+| 夾水／申水／濫水／鮪水／平水／溹水／泜水 | 西山經、北山經 | Not Implemented |
+| 液女之水／餘水／乳水／郁水 | 北山經、中山經 | Not Implemented |
+| 交觴之水／俞隨之水／瞻水／陂水／惠水／澗水／厭染之水／𦁎姑之水 | 中山經 | Not Implemented |
+| 陽狂水／來需之水／合水／太水／承水／從水／鯢水／求水 | 中山經 | Not Implemented |
+| 帝臺之漿 | 中山經 | Not Implemented |
+| 帝囷之水 | 中山經 | Not Implemented |
+| 天井 | 中山經 | Not Implemented |
+| 清泠之淵／雎漳之淵／漳淵／江淵／瀟湘之淵 | 中山經 | Not Implemented |
+| 梟谷／机谷／雚谷／共谷／蛇谷／育遺谷／中谷 | 西山經、中山經 | Not Implemented |
+| 朝陽之谷 | 海外東經 | Mentioned in Lore (`SHJ-WL08`) |
+| 溫源谷／波谷／禺谷 | 大荒經 | Not Implemented |
+| 昆侖南淵／昆侖九井 | 海內西經 | Not Implemented |
+| 從極之淵（忠極之淵） | 海內北經 | Not Implemented |
+| 雷澤 | 海內東經 | **Implemented** (`SHJ-HL16` — Thunder Marsh) |
+| 岷三江（首江／北江／南江）／淅江／廬江／彭澤 | 海內東經 | Not Implemented |
+| 淮水／湘水／沅水／贑水／西泗水／鬱水／肆水／潢水 | 海內東經 | Not Implemented |
+| 溫水／灑／潁水／潕 | 海內東經 | Not Implemented |
+| 鉅鹿澤／潦水／虖沲水 | 海內東經 | Not Implemented |
+| 少和之淵／從淵／緡淵／俊壇 | 大荒南經 | Not Implemented |
+| 青水 | 西山經、大荒南經 | Not Implemented |
+| 寒暑之水 | 大荒西經 | Not Implemented |
+| 三澤水（三淖） | 大荒西經 | Not Implemented |
+| 赤澤水／封淵／沈淵 | 大荒北經 | Not Implemented |
+| 若水／蒼梧之淵 | 海內經 | Not Implemented |
+| 東海 | 海內外經 | **Implemented** (`SHJ-WTR05` — Eastern Sea) |
+| 南海 | 海內外經 | **Implemented** (`SHJ-WTR06` — Southern Sea) |
+| 西海 | 海內外經 | **Implemented** (`SHJ-WTR07` — Western Sea) |
+| 北海 | 海內外經 | **Implemented** (`SHJ-WTR08` — Northern Sea) |
