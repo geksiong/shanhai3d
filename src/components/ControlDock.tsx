@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Compass, Eye, EyeOff, RotateCcw } from 'lucide-react';
+import { ChevronDown, ChevronUp, Compass, Eye, EyeOff, Music, RotateCcw, VolumeX } from 'lucide-react';
 import type { EntityArchetype, RealmId } from '../types/atlas';
 
 interface ControlDockProps {
@@ -8,12 +8,16 @@ interface ControlDockProps {
   isCollapsed: boolean;
   discoveredCount: number;
   totalCount: number;
+  bgmEnabled: boolean;
+  bgmVolume: number;
   onSelectRealm: (realm: RealmId | 'all') => void;
   onSelectArchetype: (archetype: EntityArchetype | 'all') => void;
   onToggleLabels: () => void;
   onResetCamera: () => void;
   onToggleCollapse: () => void;
   onOpenProgress: () => void;
+  onToggleBgm: () => void;
+  onChangeBgmVolume: (volume: number) => void;
 }
 
 const REALM_OPTIONS: ReadonlyArray<{ id: RealmId | 'all'; label: string }> = [
@@ -44,14 +48,20 @@ export function ControlDock({
   isCollapsed,
   discoveredCount,
   totalCount,
+  bgmEnabled,
+  bgmVolume,
   onSelectRealm,
   onSelectArchetype,
   onToggleLabels,
   onResetCamera,
   onToggleCollapse,
   onOpenProgress,
+  onToggleBgm,
+  onChangeBgmVolume,
 }: ControlDockProps) {
   const pct = totalCount === 0 ? 0 : Math.round((discoveredCount / totalCount) * 100);
+  const bgmPct = Math.round(bgmVolume * 100);
+  const bgmOff = !bgmEnabled || bgmPct === 0;
 
   return (
     <div className="pointer-events-none fixed right-0 bottom-4 left-0 z-20 flex flex-col items-center px-3">
@@ -81,7 +91,7 @@ export function ControlDock({
         <div
           role="region"
           aria-label="3D Atlas Controls"
-          className="pointer-events-auto flex max-w-[min(1160px,96vw)] flex-wrap items-center justify-center gap-x-2.5 gap-y-2 rounded-lg border border-[#D8CEBC] bg-[#F7F3EA]/96 px-3 py-2 shadow-lg xl:flex-nowrap"
+          className="pointer-events-auto flex max-w-[min(1260px,96vw)] flex-wrap items-center justify-center gap-x-2.5 gap-y-2 rounded-lg border border-[#D8CEBC] bg-[#F7F3EA]/96 px-3 py-2 shadow-lg xl:flex-nowrap"
         >
           {/* Cardinal Direction Camera Jump Presets */}
           <div className="flex items-center gap-0.5 overflow-x-auto" role="group" aria-label="Jump to cardinal direction">
@@ -162,6 +172,40 @@ export function ControlDock({
               <RotateCcw className="h-3.5 w-3.5 text-[#5A5247]" aria-hidden="true" />
               <span>Reset View</span>
             </button>
+
+            {/* Regional BGM Toggle & Volume Slider */}
+            <div
+              className="flex items-center gap-1.5 rounded border border-[#D8CEBC] bg-[#FBF8F1] px-2 py-1"
+              role="group"
+              aria-label="Background music controls"
+            >
+              <button
+                type="button"
+                onClick={onToggleBgm}
+                aria-pressed={!bgmOff}
+                aria-label={bgmOff ? 'Turn on background music' : 'Turn off background music'}
+                data-testid="bgm-toggle"
+                className="flex items-center gap-1 text-xs font-medium text-[#3D3730] whitespace-nowrap shrink-0 transition-colors hover:text-[#A62B22] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22]"
+              >
+                {bgmOff ? (
+                  <VolumeX className="h-3.5 w-3.5 text-[#8A7E6D]" aria-hidden="true" />
+                ) : (
+                  <Music className="h-3.5 w-3.5 text-[#2E5E4E]" aria-hidden="true" />
+                )}
+                <span>{bgmOff ? 'BGM Off' : 'BGM'}</span>
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={bgmOff ? 0 : bgmPct}
+                onChange={(e) => onChangeBgmVolume(Number(e.target.value) / 100)}
+                aria-label="Background music volume"
+                data-testid="bgm-volume-slider"
+                className="h-1.5 w-14 cursor-pointer accent-[#A62B22]"
+              />
+            </div>
 
             <button
               type="button"

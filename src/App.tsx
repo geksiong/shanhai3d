@@ -47,6 +47,13 @@ import {
   evaluateDayNightLighting,
   resolveInitialDayNightPhase,
 } from './world/dayNightCycle';
+import {
+  DEFAULT_BGM_PREFERENCES,
+  loadBgmPreferences,
+  normalizeBgmPreferences,
+  saveBgmPreferences,
+  type BgmPreferences,
+} from './world/bgmComposition';
 import { ShanHaiScene } from './components/ShanHaiScene';
 import { TopBar } from './components/TopBar';
 import { ControlDock } from './components/ControlDock';
@@ -68,6 +75,7 @@ export default function App() {
   const [viewMode, setViewMode] = useState<AtlasViewMode>('atlas');
 
   const [audioMuted, setAudioMuted] = useState(false);
+  const [bgmPrefs, setBgmPrefs] = useState<BgmPreferences>(() => loadBgmPreferences());
 
   const initialDayNight = useMemo(
     () =>
@@ -132,10 +140,32 @@ export default function App() {
     nonce: 0,
   });
 
-  // Persist progress changes to localStorage
+  // Persist progress and BGM preferences to localStorage
   useEffect(() => {
     savePersistedProgress(progress);
   }, [progress]);
+
+  useEffect(() => {
+    saveBgmPreferences(bgmPrefs);
+  }, [bgmPrefs]);
+
+  const handleToggleBgm = useCallback(() => {
+    setBgmPrefs((prev) => {
+      const nextEnabled = !prev.enabled;
+      const nextVolume =
+        nextEnabled && prev.volume <= 0.01 ? DEFAULT_BGM_PREFERENCES.volume : prev.volume;
+      return normalizeBgmPreferences({ enabled: nextEnabled, volume: nextVolume });
+    });
+  }, []);
+
+  const handleChangeBgmVolume = useCallback((volume: number) => {
+    setBgmPrefs((prev) =>
+      normalizeBgmPreferences({
+        enabled: volume > 0.005 ? true : prev.enabled,
+        volume,
+      }),
+    );
+  }, []);
 
   const discoveredSet = useMemo(() => new Set(progress.discoveredIds), [progress.discoveredIds]);
   const favoriteSet = useMemo(() => new Set(progress.favoriteIds), [progress.favoriteIds]);
@@ -511,6 +541,8 @@ export default function App() {
           viewMode={viewMode}
           explorerStateRef={explorerStateRef}
           audioMuted={audioMuted}
+          bgmEnabled={bgmPrefs.enabled}
+          bgmVolume={bgmPrefs.volume}
           paused={isLoreOpen && Boolean(selectedEntity)}
           onSelectEntity={handleSelectEntity}
           onAutoDiveHub={handleAutoDiveHub}
@@ -552,12 +584,16 @@ export default function App() {
           isCollapsed={dockCollapsed}
           discoveredCount={progressSummary.discoveredCount}
           totalCount={progressSummary.totalCount}
+          bgmEnabled={bgmPrefs.enabled}
+          bgmVolume={bgmPrefs.volume}
           onSelectRealm={handleSelectRealm}
           onSelectArchetype={handleSelectMapArchetype}
           onToggleLabels={() => setShowLabels((prev) => !prev)}
           onResetCamera={handleResetCamera}
           onToggleCollapse={() => setDockCollapsed((prev) => !prev)}
           onOpenProgress={() => setActiveDrawer('progress')}
+          onToggleBgm={handleToggleBgm}
+          onChangeBgmVolume={handleChangeBgmVolume}
         />
       )}
 
@@ -575,7 +611,11 @@ export default function App() {
           dayPeriod={explorerHud.dayPeriod}
           clockLabel={explorerHud.clockLabel}
           audioMuted={audioMuted}
+          bgmEnabled={bgmPrefs.enabled}
+          bgmVolume={bgmPrefs.volume}
           onToggleAudio={() => setAudioMuted((prev) => !prev)}
+          onToggleBgm={handleToggleBgm}
+          onChangeBgmVolume={handleChangeBgmVolume}
           onInspectEntity={handleExplorerQuickInspect}
           onOpenFullCard={handleOpenFullCard}
           onCloseQuickInspect={() => setQuickInspectEntityId(null)}

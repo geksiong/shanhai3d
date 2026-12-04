@@ -1,5 +1,5 @@
 import type { MutableRefObject } from 'react';
-import { BookOpen, Compass, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, Compass, Music, Volume2, VolumeX } from 'lucide-react';
 import type { ExplorerDayPeriod, ExplorerHudSnapshot, ShanHaiEntity } from '../types/atlas';
 import { ExplorerMinimap } from './ExplorerMinimap';
 import { ExplorerInspectCard } from './ExplorerInspectCard';
@@ -16,7 +16,11 @@ interface ExplorerHudProps {
   dayPeriod: ExplorerDayPeriod;
   clockLabel: string;
   audioMuted: boolean;
+  bgmEnabled: boolean;
+  bgmVolume: number;
   onToggleAudio: () => void;
+  onToggleBgm: () => void;
+  onChangeBgmVolume: (volume: number) => void;
   onInspectEntity: (entityId: string) => void;
   onOpenFullCard: (entityId: string) => void;
   onCloseQuickInspect: () => void;
@@ -41,7 +45,11 @@ export function ExplorerHud({
   dayPeriod,
   clockLabel,
   audioMuted,
+  bgmEnabled,
+  bgmVolume,
   onToggleAudio,
+  onToggleBgm,
+  onChangeBgmVolume,
   onInspectEntity,
   onOpenFullCard,
   onCloseQuickInspect,
@@ -49,6 +57,8 @@ export function ExplorerHud({
 }: ExplorerHudProps) {
   const showInspectPrompt =
     inspectEntity !== null && quickInspectEntity?.id !== inspectEntity.id;
+  const bgmPct = Math.round(bgmVolume * 100);
+  const bgmOff = !bgmEnabled || bgmPct === 0;
 
   return (
     <div
@@ -134,6 +144,41 @@ export function ExplorerHud({
             )}
             <span className="sr-only sm:not-sr-only">{audioMuted ? 'Muted' : 'Sound'}</span>
           </button>
+          <div
+            className="pointer-events-auto inline-flex items-center gap-1.5 border-l border-[#F7F3EA]/25 pl-2.5"
+            role="group"
+            aria-label="Background music controls"
+          >
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onToggleBgm();
+              }}
+              aria-pressed={!bgmOff}
+              aria-label={bgmOff ? 'Turn on background music' : 'Turn off background music'}
+              data-testid="explorer-bgm-toggle"
+              className="inline-flex items-center gap-1 text-[#F7F3EA] transition-colors hover:text-[#F2D59B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2D59B]"
+            >
+              {bgmOff ? (
+                <VolumeX className="h-3.5 w-3.5 text-[#D5B5A8]" aria-hidden="true" />
+              ) : (
+                <Music className="h-3.5 w-3.5 text-[#F2D59B]" aria-hidden="true" />
+              )}
+              <span className="sr-only sm:not-sr-only">{bgmOff ? 'BGM Off' : 'BGM'}</span>
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={bgmOff ? 0 : bgmPct}
+              onChange={(e) => onChangeBgmVolume(Number(e.target.value) / 100)}
+              aria-label="Background music volume"
+              data-testid="explorer-bgm-volume-slider"
+              className="h-1.5 w-14 cursor-pointer accent-[#F2D59B]"
+            />
+          </div>
           <button
             type="button"
             onClick={onExitExplorer}

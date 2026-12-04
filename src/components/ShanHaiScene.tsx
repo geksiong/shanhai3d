@@ -56,6 +56,7 @@ import {
   createFootprintTrail,
 } from '../world/footprintTrail';
 import { createExplorerAudioEngine } from '../world/explorerAudio';
+import { createBgmEngine } from '../world/bgmEngine';
 import { buildTravelerAndBoat } from '../world/travelerModel';
 
 interface CameraCommand {
@@ -76,6 +77,8 @@ interface ShanHaiSceneProps {
   viewMode: AtlasViewMode;
   explorerStateRef: MutableRefObject<ExplorerHudSnapshot>;
   audioMuted?: boolean;
+  bgmEnabled?: boolean;
+  bgmVolume?: number;
   paused?: boolean;
   onSelectEntity: (entityId: string) => void;
   onAutoDiveHub: (hubId: string | null) => void;
@@ -120,6 +123,8 @@ export function ShanHaiScene({
   viewMode,
   explorerStateRef,
   audioMuted = false,
+  bgmEnabled = true,
+  bgmVolume = 0.55,
   paused = false,
   onSelectEntity,
   onAutoDiveHub,
@@ -153,6 +158,8 @@ export function ShanHaiScene({
     showLabels,
     viewMode,
     audioMuted,
+    bgmEnabled,
+    bgmVolume,
     paused,
   });
   stateRef.current = {
@@ -164,6 +171,8 @@ export function ShanHaiScene({
     showLabels,
     viewMode,
     audioMuted,
+    bgmEnabled,
+    bgmVolume,
     paused,
   };
 
@@ -465,6 +474,23 @@ export function ShanHaiScene({
     scene.add(footprintTrail.group);
 
     const explorerAudio = createExplorerAudioEngine();
+    const bgmEngine = createBgmEngine();
+
+    const syncBgm = (posX: number, posZ: number) => {
+      const snap = bgmEngine.update({
+        x: posX,
+        z: posZ,
+        enabled: stateRef.current.bgmEnabled,
+        volume: stateRef.current.bgmVolume,
+        paused: stateRef.current.paused,
+      });
+      const vp = container?.parentElement;
+      if (vp) {
+        vp.dataset.bgmRegion = snap.region;
+        vp.dataset.bgmExoticness = snap.exoticness.toFixed(2);
+        vp.dataset.bgmActive = snap.isPlaying ? 'true' : 'false';
+      }
+    };
 
     const edgeBarrierGeo = new THREE.CylinderGeometry(
       WORLD_EDGE_RADIUS + 0.5,
@@ -996,6 +1022,7 @@ export function ShanHaiScene({
             elevation: getTerrainHeight(explorerSim.x, explorerSim.z),
             dtSec: stateRef.current.paused ? 0 : rawElapsed,
           });
+          syncBgm(explorerSim.x, explorerSim.z);
 
           // Keep living sky clouds, footprints & ambient audio alive while in active Explorer Mode
           if (!stateRef.current.paused) {
@@ -1299,6 +1326,7 @@ export function ShanHaiScene({
           if (dampingActive && !isSoftwareGl) {
             needsMoreFrames = true;
           }
+          syncBgm(controls.target.x, controls.target.z);
 
           // Zoom-to-Dive proximity detection (only during user-driven camera motion on visible hubs)
           const { activeHubId: curHubId, visibleEntityIds: vis } = stateRef.current;
@@ -1687,12 +1715,31 @@ export function ShanHaiScene({
       if (document.hidden) {
         pressedKeys.clear();
         isExplorerLooking = false;
+        const pos =
+          stateRef.current.viewMode === 'explorer'
+            ? { x: explorerSim.x, z: explorerSim.z }
+            : { x: controls.target.x, z: controls.target.z };
+        syncBgm(pos.x, pos.z);
       } else {
         lastTickMs = performance.now();
         requestRender();
       }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const onAnyUserGesture = () => {
+      bgmEngine.unlock();
+      if (stateRef.current.viewMode === 'explorer') {
+        explorerAudio.unlock();
+      }
+      const pos =
+        stateRef.current.viewMode === 'explorer'
+          ? { x: explorerSim.x, z: explorerSim.z }
+          : { x: controls.target.x, z: controls.target.z };
+      syncBgm(pos.x, pos.z);
+    };
+    window.addEventListener('pointerdown', onAnyUserGesture, { passive: true });
+    window.addEventListener('keydown', onAnyUserGesture, { passive: true });
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
@@ -1709,6 +1756,8 @@ export function ShanHaiScene({
       sceneApiRef.current = null;
 
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pointerdown', onAnyUserGesture);
+      window.removeEventListener('keydown', onAnyUserGesture);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
@@ -1728,6 +1777,7 @@ export function ShanHaiScene({
       skyAtmosphere.dispose();
       footprintTrail.dispose();
       explorerAudio.dispose();
+      bgmEngine.dispose();
       edgeBarrierGeo.dispose();
       edgeBarrierMat.dispose();
       terrainGeo.dispose();
@@ -1783,10 +1833,20 @@ export function ShanHaiScene({
     };
   }, [entities, hubChildrenMap, explorerStateRef]);
 
-  // Synchronize entity filter / discovery / favorite / selection / hub dive / pause visuals
+  // Synchronize entity filter / discovery / favorite / selection / hub dive / BGM / pause visuals
   useEffect(() => {
     sceneApiRef.current?.syncEntityVisuals();
-  }, [visibleEntityIds, discoveredIds, favoriteIds, selectedEntityId, activeHubId, showLabels, paused]);
+  }, [
+    visibleEntityIds,
+    discoveredIds,
+    favoriteIds,
+    selectedEntityId,
+    activeHubId,
+    showLabels,
+    bgmEnabled,
+    bgmVolume,
+    paused,
+  ]);
 
   // Switch cleanly between bird's-eye Atlas Mode and 3rd-person Explorer Mode
   useEffect(() => {
@@ -1809,6 +1869,8 @@ export function ShanHaiScene({
       data-active-hub={activeHubId ?? ''}
       data-visible-count={String(visibleEntityIds.size)}
       data-discovered-count={String(discoveredIds.size)}
+      data-bgm-enabled={bgmEnabled ? 'true' : 'false'}
+      data-bgm-volume={bgmVolume.toFixed(2)}
     >
       {/* Dedicated empty mount ref for Three.js WebGL canvas */}
       <div ref={mountRef} className="w-full h-full" />
