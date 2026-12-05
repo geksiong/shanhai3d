@@ -297,15 +297,15 @@ function evaluatePeaks(x: number, z: number, peaks: readonly MountainPeakSpec[])
       const angle = Math.atan2(dz, dx);
       const basePhase = i * 1.6180339 + p.x * 0.07 + p.z * 0.05;
 
-      // Sharp primary spine + radial alpine spurs fanning down flanks while keeping summit solid
+      // Broad weathered summit crown tapering into steep radial alpine spines and dry foothills
       const ridgeCrest = 1 - Math.abs(Math.sin(angle + basePhase));
       const spurCrest = 1 - Math.abs(Math.sin(angle * 1.5 + basePhase * 1.37));
-      const flankBlend = Math.min(1, d / 0.18);
+      const flankBlend = Math.min(1, d / 0.22);
       const ridgeStretch = 1 + flankBlend * (0.28 * ridgeCrest + 0.16 * spurCrest);
       const effectiveD = d / ridgeStretch;
 
-      // Steep concave alpine peak spire resting on a natural dry foothill apron
-      const shapedD = (effectiveD * effectiveD) / Math.sqrt(effectiveD * effectiveD + 0.024);
+      const crownD = effectiveD * (1 - 0.62 * Math.exp(-effectiveD * effectiveD * 14.0));
+      const shapedD = (crownD * crownD) / Math.sqrt(crownD * crownD + 0.068);
       const sharpness = p.sharpness ?? 1.9;
       const decay = 0.88 + sharpness * 0.42;
       const cragShape = 0.71 * Math.exp(-shapedD * decay) + 0.29 * Math.exp(-d * d * 0.94);

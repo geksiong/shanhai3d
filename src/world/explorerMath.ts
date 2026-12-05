@@ -1,5 +1,6 @@
 import { getTerrainHeight } from './terrainMath';
-import type { PlacementMode, TravelerVehicle } from '../types/atlas';
+import { DEITY_SPIRIT_IDS } from '../data/classicTaxonomy';
+import type { EntityCategory, PlacementMode, TravelerVehicle } from '../types/atlas';
 
 /**
  * Playable circular boundary beyond the outer continents and solitary far-sea peaks
@@ -74,22 +75,182 @@ export interface ExplorerMoveInput {
   cameraYaw: number;
 }
 
+export interface MonumentScaleSpec {
+  sculptureScale: number;
+  pedestalScale: number;
+}
+
+const GRAND_LANDMARK_OR_TITAN_IDS: ReadonlySet<string> = new Set([
+  'mount-kunlun',
+  'mount-buzhou',
+  'mount-zhong',
+  'mount-beiji-tiangui',
+  'penglai-isle',
+  'mount-cangwu',
+  'fusang-tree',
+  'jianmu-tree',
+  'ruomu-tree',
+  'xunmu-tree',
+  'denglin-grove',
+  'fengmu-maple',
+  'guilin-cassias',
+  'xing-tian',
+  'zhulong',
+  'xiangliu',
+  'kua-fu',
+  'xiaoyang-giant',
+  'country-of-giants',
+  'ba-snake',
+  'yinglong',
+  'gong-gong',
+  'chi-you',
+  'huangdi',
+  'yandi-shennong',
+  'dijun',
+  'zhuanxu',
+  'shaohao',
+  'xiwangmu',
+  'nuwa',
+  'ao-turtle',
+  'peng-kun',
+  'giant-sea-bream',
+  'giant-sea-crab',
+]);
+
 /**
- * Returns the solid horizontal collision radius matching each monument's stone plinth or sea medallion.
+ * Returns tiered sculpture & pedestal scale multipliers so cosmic mountains, sacred trees,
+ * and titans tower heroically while everyday beasts, birds, fish, and nested companions
+ * sit at balanced, immersive human-adjacent proportions.
+ */
+export function getMonumentScaleSpec(
+  entityId: string,
+  category: EntityCategory,
+  placementMode: PlacementMode,
+): MonumentScaleSpec {
+  const isGrand = GRAND_LANDMARK_OR_TITAN_IDS.has(entityId);
+  const isDeityOrLand = category === 'location' || DEITY_SPIRIT_IDS.has(entityId);
+
+  if (placementMode === 'nested') {
+    if (isGrand) return { sculptureScale: 0.68, pedestalScale: 0.70 };
+    if (isDeityOrLand) return { sculptureScale: 0.58, pedestalScale: 0.64 };
+    return { sculptureScale: 0.48, pedestalScale: 0.58 };
+  }
+
+  if (placementMode === 'sea') {
+    if (isGrand || category === 'water') {
+      return { sculptureScale: 0.84, pedestalScale: 0.78 };
+    }
+    return { sculptureScale: 0.62, pedestalScale: 0.64 };
+  }
+
+  if (placementMode === 'waterway') {
+    return { sculptureScale: 0.75, pedestalScale: 0.75 };
+  }
+
+  if (isGrand) return { sculptureScale: 0.90, pedestalScale: 0.84 };
+  if (isDeityOrLand) return { sculptureScale: 0.72, pedestalScale: 0.72 };
+  return { sculptureScale: 0.56, pedestalScale: 0.62 };
+}
+
+/**
+ * Returns the solid horizontal collision radius matching each monument's scaled stone plinth or sea medallion.
  */
 export function getEntityCollisionRadius(
   placementMode: PlacementMode,
   isHub: boolean,
+  entityId?: string,
+  category: EntityCategory = 'location',
 ): number {
-  if (placementMode === 'sea') return 2.45;
-  if (placementMode === 'waterway') return 1.15;
-  if (placementMode === 'nested') return 1.42;
-  return isHub ? 2.15 : 1.92;
+  const pedestalScale = entityId
+    ? getMonumentScaleSpec(entityId, category, placementMode).pedestalScale
+    : placementMode === 'nested'
+      ? 0.64
+      : 0.76;
+
+  if (placementMode === 'sea') return 2.45 * pedestalScale;
+  if (placementMode === 'waterway') return 1.05;
+  if (placementMode === 'nested') return 1.45 * pedestalScale;
+  return (isHub ? 2.30 : 1.92) * pedestalScale;
 }
 
 export function getTravelerCollisionRadius(boatBlend: number): number {
   const t = Math.max(0, Math.min(1, boatBlend));
   return TRAVELER_FOOT_RADIUS * (1 - t) + TRAVELER_BOAT_RADIUS * t;
+}
+
+export interface PedestalGroundingSpec {
+  baseY: number;
+  edgeDrop: number;
+  foundationTopRadius: number;
+  foundationBottomRadius: number;
+  foundationHeight: number;
+  foundationCenterY: number;
+  showShadowDisc: boolean;
+}
+
+/**
+ * Samples surrounding terrain heights around a pedestal's footprint so that:
+ * - Mountaintop pedestals bed gently into the summit crown instead of teetering on a tip,
+ * - The tapered octagonal stone foundation extends well below the lowest perimeter point,
+ * - Flat horizontal contact shadows are suppressed on steep peaks where they would jut into midair.
+ */
+export function computePedestalGroundingSpec(
+  x: number,
+  z: number,
+  pedestalScale: number,
+  isNested = false,
+  isHub = false,
+): PedestalGroundingSpec {
+  const centerH = getTerrainHeight(x, z);
+  const sampleRadius = (isNested ? 1.28 : isHub ? 2.05 : 1.72) * pedestalScale;
+
+  let minH = centerH;
+  let maxH = centerH;
+  let sumH = 0;
+  let count = 0;
+
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const h = getTerrainHeight(x + Math.cos(a) * sampleRadius, z + Math.sin(a) * sampleRadius);
+    if (h < minH) minH = h;
+    if (h > maxH) maxH = h;
+    sumH += h;
+    count++;
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = ((i + 0.5) / 4) * Math.PI * 2;
+    const r = sampleRadius * 0.55;
+    const h = getTerrainHeight(x + Math.cos(a) * r, z + Math.sin(a) * r);
+    if (h < minH) minH = h;
+    if (h > maxH) maxH = h;
+    sumH += h;
+    count++;
+  }
+
+  const avgH = sumH / count;
+  const seatOffset = Math.min(0.30, Math.max(0, centerH - avgH) * 0.35);
+  const uphillLift = Math.min(0.24, Math.max(0, maxH - centerH) * 0.22);
+  const baseY = Math.max(0.15, centerH - seatOffset + uphillLift);
+
+  const edgeDrop = Math.max(0.25, baseY - minH);
+  const foundationTopY = (isNested ? 0.26 : isHub ? 0.20 : 0.36) * pedestalScale;
+  const foundationBottomY = -(edgeDrop + 0.72);
+  const foundationHeight = foundationTopY - foundationBottomY;
+  const foundationCenterY = (foundationTopY + foundationBottomY) * 0.5;
+  const foundationTopRadius = (isNested ? 1.14 : isHub ? 1.92 : 1.50) * pedestalScale;
+  const slopeFlare = Math.min(1.15, Math.max(0, edgeDrop - 0.32) * 0.40);
+  const foundationBottomRadius =
+    (isNested ? 1.38 : isHub ? 2.18 : 1.84) * pedestalScale + slopeFlare;
+
+  return {
+    baseY,
+    edgeDrop,
+    foundationTopRadius,
+    foundationBottomRadius,
+    foundationHeight,
+    foundationCenterY,
+    showShadowDisc: edgeDrop < 0.42,
+  };
 }
 
 export function createInitialExplorerState(): ExplorerSimState {

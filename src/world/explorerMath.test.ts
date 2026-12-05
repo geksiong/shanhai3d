@@ -6,6 +6,7 @@ import {
   clampToWorldEdge,
   computeCrystalDistanceVisibility,
   computeCrystalRevealTarget,
+  computePedestalGroundingSpec,
   createInitialExplorerState,
   CRYSTAL_REVEAL_FULL_DIST,
   CRYSTAL_REVEAL_START_DIST,
@@ -15,6 +16,7 @@ import {
   type ExplorerObstacle,
   type ExplorerSimState,
   getEntityCollisionRadius,
+  getMonumentScaleSpec,
   getTravelerCollisionRadius,
   isWaterAt,
   projectWorldToMinimap,
@@ -237,3 +239,53 @@ test('projectWorldToMinimap maps origin to center and world edge to inner ring',
   assert.equal(eastEdge.mx, 170);
   assert.equal(eastEdge.my, 90);
 });
+
+test('getMonumentScaleSpec and collision radii follow tiered world, nested, and sea scales', () => {
+  const kunlun = getMonumentScaleSpec('mount-kunlun', 'location', 'world');
+  const dijiang = getMonumentScaleSpec('dijiang', 'creature', 'world');
+  const xuanGui = getMonumentScaleSpec('xuan-gui', 'creature', 'world');
+
+  assert.ok(kunlun.sculptureScale > dijiang.sculptureScale, 'Cosmic mountains should tower over deities');
+  assert.ok(dijiang.sculptureScale > xuanGui.sculptureScale, 'Deities should scale larger than everyday beasts');
+  assert.ok(xuanGui.sculptureScale <= 0.6 && xuanGui.pedestalScale <= 0.65);
+
+  const guanguanNested = getMonumentScaleSpec('guanguan', 'creature', 'nested');
+  assert.ok(guanguanNested.sculptureScale < xuanGui.sculptureScale, 'Nested companions should be more compact than world beasts');
+
+  const easternSea = getMonumentScaleSpec('eastern-sea', 'water', 'sea');
+  const chiruSea = getMonumentScaleSpec('chiru', 'creature', 'sea');
+  assert.ok(easternSea.sculptureScale > chiruSea.sculptureScale, 'Great sea realms should exceed minor sea creatures');
+
+  const compactRadius = getEntityCollisionRadius('world', false, 'xuan-gui', 'creature');
+  const grandHubRadius = getEntityCollisionRadius('world', true, 'mount-kunlun', 'location');
+  const nestedRadius = getEntityCollisionRadius('nested', false, 'guanguan', 'creature');
+  assert.ok(nestedRadius < compactRadius && compactRadius < grandHubRadius);
+});
+
+test('computePedestalGroundingSpec anchors mountaintop and hillside plinths below lowest perimeter terrain', () => {
+  // Mount Kunlun (-30, -3) and Mount Taiqi (-38.5, -12.5) sit on steep high peaks
+  for (const [id, x, z, isNested, isHub] of [
+    ['mount-kunlun', -30, -3, false, true],
+    ['mount-taiqi', -38.5, -12.5, false, true],
+    ['kaiming', -35, -19, false, false],
+    ['jiao', -29.31, -15.11, true, false],
+  ] as const) {
+    const spec = getMonumentScaleSpec(id, 'location', isNested ? 'nested' : 'world');
+    const g = computePedestalGroundingSpec(x, z, spec.pedestalScale, isNested, isHub);
+    const foundationBottomWorldY = g.baseY + (g.foundationCenterY - g.foundationHeight * 0.5);
+    const sampleR = (isNested ? 1.28 : isHub ? 2.05 : 1.72) * spec.pedestalScale;
+
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const edgeH = getTerrainHeight(x + Math.cos(a) * sampleR, z + Math.sin(a) * sampleR);
+      assert.ok(
+        foundationBottomWorldY <= edgeH - 0.5,
+        `${id} foundation bottom (${foundationBottomWorldY.toFixed(2)}) must sit well below perimeter terrain (${edgeH.toFixed(2)})`,
+      );
+    }
+    if (g.edgeDrop >= 0.42) {
+      assert.equal(g.showShadowDisc, false, `${id} should suppress flat floating shadowDisc on steep peak`);
+    }
+  }
+});
+

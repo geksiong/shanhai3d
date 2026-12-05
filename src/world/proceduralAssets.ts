@@ -11,6 +11,7 @@ import {
   createMonumentMaterials,
   type MonumentMaterialLibrary,
 } from './sculptureMaterials';
+import { computePedestalGroundingSpec, getMonumentScaleSpec } from './explorerMath';
 import {
   buildEntitySculpture,
   buildRiverWaystone,
@@ -415,44 +416,81 @@ export function buildEntityMonument(
   root.name = `monument-${entity.id}`;
 
   const { x, z } = entity.coordinates;
-  const baseY = Math.max(0.15, getTerrainHeight(x, z));
+  const { sculptureScale, pedestalScale } = getMonumentScaleSpec(
+    entity.id,
+    entity.category,
+    'world',
+  );
+  const grounding = computePedestalGroundingSpec(x, z, pedestalScale, false, isHub);
+  const baseY = grounding.baseY;
   root.position.set(x, baseY, z);
 
   const modelGroup = new THREE.Group();
   modelGroup.name = `model-${entity.id}`;
   root.add(modelGroup);
 
-  // Grounded contact shadow disc
-  const shadowDisc = new THREE.Mesh(new THREE.CircleGeometry(2.4, 24), mats.shadowMat);
-  shadowDisc.rotation.x = -Math.PI / 2;
-  shadowDisc.position.y = 0.04;
-  modelGroup.add(shadowDisc);
+  // Grounded contact shadow disc on gentle ground (suppressed on steep mountaintops)
+  if (grounding.showShadowDisc) {
+    const shadowDisc = new THREE.Mesh(
+      new THREE.CircleGeometry((isHub ? 2.65 : 2.35) * pedestalScale, 24),
+      mats.shadowMat,
+    );
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.position.y = 0.04;
+    modelGroup.add(shadowDisc);
+  }
 
-  // Carved octagonal stone pedestal embedded slightly into terrain slope so nothing floats
-  const foundation = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.82, 0.96, 8), mats.stone);
-  foundation.position.y = -0.16;
+  // Carved octagonal stone retaining bastion anchored well below the lowest perimeter slope
+  const foundation = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      grounding.foundationTopRadius,
+      grounding.foundationBottomRadius,
+      grounding.foundationHeight,
+      8,
+    ),
+    mats.stone,
+  );
+  foundation.position.y = grounding.foundationCenterY;
   foundation.castShadow = castShadow;
   foundation.receiveShadow = true;
   modelGroup.add(foundation);
 
-  const plinthStep = new THREE.Mesh(new THREE.CylinderGeometry(1.26, 1.4, 0.14, 8), mats.darkSlate);
-  plinthStep.position.y = 0.36;
+  // Upper altar tier when hub has an outer terrace, ensuring all steps sit cleanly on solid masonry
+  if (isHub) {
+    const upperStoneTier = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.42 * pedestalScale, 1.56 * pedestalScale, 0.20 * pedestalScale, 8),
+      mats.stone,
+    );
+    upperStoneTier.position.y = 0.25 * pedestalScale;
+    upperStoneTier.castShadow = castShadow;
+    upperStoneTier.receiveShadow = true;
+    modelGroup.add(upperStoneTier);
+  }
+
+  const plinthStep = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.26 * pedestalScale, 1.4 * pedestalScale, 0.14 * pedestalScale, 8),
+    mats.darkSlate,
+  );
+  plinthStep.position.y = 0.36 * pedestalScale;
   plinthStep.castShadow = castShadow;
   plinthStep.receiveShadow = true;
   modelGroup.add(plinthStep);
 
-  // Status ring circling the plinth (updated dynamically for discovered / favorite / selected state)
+  // Status ring hugging the stone plinth shoulder (zero floating overhang)
   const ringMat = new THREE.MeshStandardMaterial({
     color: 0x8e7c62,
     roughness: 0.32,
     metalness: 0.75,
   });
-  const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(1.66, 0.085, 10, 32), ringMat);
+  const ringMesh = new THREE.Mesh(
+    new THREE.TorusGeometry(1.45 * pedestalScale, 0.075 * pedestalScale, 10, 32),
+    ringMat,
+  );
   ringMesh.rotation.x = Math.PI / 2;
-  ringMesh.position.y = 0.34;
+  ringMesh.position.y = 0.34 * pedestalScale;
   modelGroup.add(ringMesh);
 
-  // Expandable hub indicator: subtle outer bronze-gold compass halo
+  // Expandable hub indicator: bronze-gold compass halo resting directly on the lower stone terrace ledge
   let hubHaloMesh: THREE.Mesh | undefined;
   if (isHub) {
     const haloMat = new THREE.MeshStandardMaterial({
@@ -462,17 +500,19 @@ export function buildEntityMonument(
       roughness: 0.28,
       metalness: 0.82,
     });
-    hubHaloMesh = new THREE.Mesh(new THREE.TorusGeometry(2.26, 0.055, 8, 40), haloMat);
+    hubHaloMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(1.86 * pedestalScale, 0.06 * pedestalScale, 8, 40),
+      haloMat,
+    );
     hubHaloMesh.rotation.x = Math.PI / 2;
-    hubHaloMesh.position.y = 0.22;
+    hubHaloMesh.position.y = 0.21 * pedestalScale;
     modelGroup.add(hubHaloMesh);
   }
 
   // Build entity-specific realistic 3D sculpture matched to Shan Hai Jing text
   const { sculpture, height, animatedParts } = buildEntitySculpture(entity, mats, castShadow);
-  const sculptureScale = 1.08;
   sculpture.scale.setScalar(sculptureScale);
-  sculpture.position.y = 0.435;
+  sculpture.position.y = 0.435 * pedestalScale;
 
   // Present quadrupeds in heroic 3/4 profile (head + full flank + legs + tails visible)
   // and front-facing deities/phoenixes slightly angled toward the south-southeast focus camera
@@ -506,7 +546,7 @@ export function buildEntityMonument(
   modelGroup.add(sculpture);
 
   // Top celestial finial orb floating cleanly above the sculpture's crown
-  const beaconY = 0.42 + height * sculptureScale + 0.62;
+  const beaconY = 0.42 * pedestalScale + height * sculptureScale + 0.52;
   const beaconMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(entity.accentHex),
     emissive: new THREE.Color(entity.accentHex),
@@ -514,19 +554,20 @@ export function buildEntityMonument(
     roughness: 0.22,
     metalness: 0.78,
   });
-  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), beaconMat);
+  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), beaconMat);
   beaconMesh.position.y = beaconY;
   modelGroup.add(beaconMesh);
 
   // Floating crystal representation for Explorer Mode when viewed from afar
-  const crystalGroup = buildFloatingCrystal(entity.accentHex, mats, 1.0);
-  crystalGroup.position.y = 2.05;
+  const crystalGroup = buildFloatingCrystal(entity.accentHex, mats, 0.88);
+  crystalGroup.position.y = 1.75;
   root.add(crystalGroup);
 
   // Invisible generous raycast target cylinder for crisp click & hover picking
-  const hitHeight = Math.max(4.6, beaconY + 0.8);
+  const hitHeight = Math.max(3.8, beaconY + 0.7);
+  const hitRadius = Math.max(1.4, 2.15 * pedestalScale);
   const hitProxy = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.15, 2.15, hitHeight, 12),
+    new THREE.CylinderGeometry(hitRadius, hitRadius, hitHeight, 12),
     mats.hitProxyMat,
   );
   hitProxy.position.y = hitHeight * 0.5;
@@ -544,7 +585,7 @@ export function buildEntityMonument(
     hitProxy,
     baseY,
     worldPos: new THREE.Vector3(x, baseY, z),
-    labelAnchor: new THREE.Vector3(x, baseY + beaconY + 0.82, z),
+    labelAnchor: new THREE.Vector3(x, baseY + beaconY + 0.72, z),
     hubHaloMesh,
     bloomScale: 1,
     morphProgress: 1,
@@ -798,19 +839,29 @@ export function buildSeaMarker(
   modelGroup.name = `model-sea-${entity.id}`;
   root.add(modelGroup);
 
+  const { sculptureScale, pedestalScale } = getMonumentScaleSpec(
+    entity.id,
+    entity.category,
+    'sea',
+  );
+
   // Outer carved bronze cartographic medallion ring
   const ringMat = new THREE.MeshStandardMaterial({
     color: 0xc59a45,
     roughness: 0.28,
     metalness: 0.82,
   });
-  const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.11, 10, 36), ringMat);
+  const ringMesh = new THREE.Mesh(
+    new THREE.TorusGeometry(2.35 * pedestalScale, 0.11 * pedestalScale, 10, 36),
+    ringMat,
+  );
   ringMesh.rotation.x = Math.PI / 2;
   ringMesh.position.y = 0.08;
   modelGroup.add(ringMesh);
 
   // Bespoke 3D sea-realm sculpture (waves, whirlpool vortex, dunes, bubbling jade spring)
   const seaSculpture = buildSeaSculpture(entity, mats, castShadow);
+  seaSculpture.scale.setScalar(sculptureScale);
   modelGroup.add(seaSculpture);
 
   const animatedParts: THREE.Object3D[] = [];
@@ -833,17 +884,18 @@ export function buildSeaMarker(
     roughness: 0.22,
     metalness: 0.8,
   });
-  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), beaconMat);
-  beaconMesh.position.y = 1.65;
+  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.30, 0), beaconMat);
+  beaconMesh.position.y = 1.55 * sculptureScale + 0.25;
   modelGroup.add(beaconMesh);
 
-  const crystalGroup = buildFloatingCrystal(entity.accentHex, mats, 1.08);
-  crystalGroup.position.y = 2.05;
+  const crystalGroup = buildFloatingCrystal(entity.accentHex, mats, 0.92);
+  crystalGroup.position.y = 1.85;
   root.add(crystalGroup);
 
   // Generous clickable raycast disc/cylinder over open water
+  const seaHitRadius = Math.max(1.8, 3.2 * pedestalScale);
   const hitProxy = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.2, 3.2, 3.0, 14),
+    new THREE.CylinderGeometry(seaHitRadius, seaHitRadius, 2.8, 14),
     mats.hitProxyMat,
   );
   hitProxy.position.y = 1.1;
@@ -882,22 +934,39 @@ export function buildNestedSatellite(
   root.name = `nested-${entity.id}`;
 
   const { x, z } = entity.coordinates;
-  const baseY = Math.max(0.15, getTerrainHeight(x, z));
+  const { sculptureScale: nestedScale, pedestalScale } = getMonumentScaleSpec(
+    entity.id,
+    entity.category,
+    'nested',
+  );
+  const grounding = computePedestalGroundingSpec(x, z, pedestalScale, true);
+  const baseY = grounding.baseY;
   root.position.set(x, baseY, z);
 
   const modelGroup = new THREE.Group();
   modelGroup.name = `model-nested-${entity.id}`;
   root.add(modelGroup);
 
-  // Compact stone base plinth with carved dark-slate presentation cap
-  const foundation = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.32, 0.8, 8), mats.stone);
-  foundation.position.y = -0.14;
+  // Compact stone retaining bastion embedded deeply into the hillside slope
+  const foundation = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      grounding.foundationTopRadius,
+      grounding.foundationBottomRadius,
+      grounding.foundationHeight,
+      8,
+    ),
+    mats.stone,
+  );
+  foundation.position.y = grounding.foundationCenterY;
   foundation.castShadow = castShadow;
   foundation.receiveShadow = true;
   modelGroup.add(foundation);
 
-  const nestedCap = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.02, 0.1, 8), mats.darkSlate);
-  nestedCap.position.y = 0.25;
+  const nestedCap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.92 * pedestalScale, 1.02 * pedestalScale, 0.1 * pedestalScale, 8),
+    mats.darkSlate,
+  );
+  nestedCap.position.y = 0.25 * pedestalScale;
   nestedCap.receiveShadow = true;
   modelGroup.add(nestedCap);
 
@@ -906,16 +975,18 @@ export function buildNestedSatellite(
     roughness: 0.3,
     metalness: 0.78,
   });
-  const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.075, 8, 28), ringMat);
+  const ringMesh = new THREE.Mesh(
+    new THREE.TorusGeometry(1.12 * pedestalScale, 0.07 * pedestalScale, 8, 28),
+    ringMat,
+  );
   ringMesh.rotation.x = Math.PI / 2;
-  ringMesh.position.y = 0.24;
+  ringMesh.position.y = 0.24 * pedestalScale;
   modelGroup.add(ringMesh);
 
-  // Bespoke 0.78x text-faithful nested sculpture
+  // Bespoke compact text-faithful nested sculpture
   const { sculpture, height, animatedParts } = buildEntitySculpture(entity, mats, castShadow);
-  const nestedScale = 0.78;
   sculpture.scale.setScalar(nestedScale);
-  sculpture.position.y = 0.3;
+  sculpture.position.y = 0.3 * pedestalScale;
   if (entity.id === 'yingzhao' || entity.id === 'tianwu') {
     sculpture.rotation.y = -0.68;
   } else if (entity.category === 'creature') {
@@ -923,7 +994,7 @@ export function buildNestedSatellite(
   }
   modelGroup.add(sculpture);
 
-  const beaconY = 0.24 + height * nestedScale + 0.44;
+  const beaconY = 0.24 * pedestalScale + height * nestedScale + 0.38;
   const beaconMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(entity.accentHex),
     emissive: new THREE.Color(entity.accentHex),
@@ -931,17 +1002,18 @@ export function buildNestedSatellite(
     roughness: 0.22,
     metalness: 0.8,
   });
-  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), beaconMat);
+  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.20, 0), beaconMat);
   beaconMesh.position.y = beaconY;
   modelGroup.add(beaconMesh);
 
-  const crystalGroup = buildFloatingCrystal(entity.accentHex, mats, 0.82);
-  crystalGroup.position.y = 1.65;
+  const crystalGroup = buildFloatingCrystal(entity.accentHex, mats, 0.76);
+  crystalGroup.position.y = 1.45;
   root.add(crystalGroup);
 
-  const hitProxyHeight = Math.max(3.6, beaconY + 0.6);
+  const hitProxyHeight = Math.max(3.2, beaconY + 0.55);
+  const nestedHitRadius = Math.max(1.1, 1.6 * pedestalScale);
   const hitProxy = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.6, 1.6, hitProxyHeight, 10),
+    new THREE.CylinderGeometry(nestedHitRadius, nestedHitRadius, hitProxyHeight, 10),
     mats.hitProxyMat,
   );
   hitProxy.position.y = hitProxyHeight * 0.5;

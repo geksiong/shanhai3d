@@ -274,7 +274,7 @@ export function ShanHaiScene({
 
     // 1. Sculpted 3D Blue-and-Green Relief Terrain Mesh (Inner Continent + Inland Seas + Beyond-Sea Islands)
     const terrainSize = 280;
-    const terrainSegs = 192;
+    const terrainSegs = 224;
     const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, terrainSegs, terrainSegs);
     terrainGeo.rotateX(-Math.PI / 2);
 
@@ -455,15 +455,23 @@ export function ShanHaiScene({
 
     // Precomputed horizontal collision obstacles for all 3D monuments (nested filtered dynamically by bloom)
     const monumentObstacles: Array<{ handle: MonumentHandle; obstacle: ExplorerObstacle }> =
-      monuments.map((handle) => ({
-        handle,
-        obstacle: {
-          id: handle.entityId,
-          x: handle.worldPos.x,
-          z: handle.worldPos.z,
-          radius: getEntityCollisionRadius(handle.placementMode, hubIdSet.has(handle.entityId)),
-        },
-      }));
+      monuments.map((handle) => {
+        const entity = entityMap.get(handle.entityId);
+        return {
+          handle,
+          obstacle: {
+            id: handle.entityId,
+            x: handle.worldPos.x,
+            z: handle.worldPos.z,
+            radius: getEntityCollisionRadius(
+              handle.placementMode,
+              hubIdSet.has(handle.entityId),
+              handle.entityId,
+              entity?.category,
+            ),
+          },
+        };
+      });
     const activeObstacles: ExplorerObstacle[] = [];
 
     // 8. Explorer Mode 3rd-person Traveler + automatic Boat rig, lantern glow, fading footprints, sky & audio
