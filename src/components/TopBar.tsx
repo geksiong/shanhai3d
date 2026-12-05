@@ -3,12 +3,14 @@ import type { AtlasViewMode, DrawerTab } from '../types/atlas';
 interface TopBarProps {
   activeDrawer: DrawerTab | null;
   viewMode: AtlasViewMode;
+  isAboutOpen: boolean;
   favoriteCount: number;
   discoveredCount: number;
   totalCount: number;
   onSelectAtlas: () => void;
   onSelectExplorer: () => void;
   onOpenDrawer: (tab: DrawerTab) => void;
+  onOpenAbout: () => void;
   onExploreNext: () => void;
 }
 
@@ -20,17 +22,19 @@ interface TopBarProps {
 export function TopBar({
   activeDrawer,
   viewMode,
+  isAboutOpen,
   favoriteCount,
   discoveredCount,
   totalCount,
   onSelectAtlas,
   onSelectExplorer,
   onOpenDrawer,
+  onOpenAbout,
   onExploreNext,
 }: TopBarProps) {
   const allDiscovered = discoveredCount >= totalCount && totalCount > 0;
-  const isExplorerActive = activeDrawer === null && viewMode === 'explorer';
-  const isAtlasActive = activeDrawer === null && viewMode === 'atlas';
+  const isExplorerActive = !isAboutOpen && activeDrawer === null && viewMode === 'explorer';
+  const isAtlasActive = !isAboutOpen && activeDrawer === null && viewMode === 'atlas';
 
   return (
     <header className="fixed top-0 right-0 left-0 z-30 border-b border-[#D8CEBC] bg-[#F7F3EA]/96">
@@ -115,14 +119,31 @@ export function TopBar({
           <button
             type="button"
             onClick={() => onOpenDrawer('progress')}
-            aria-current={activeDrawer === 'progress' ? 'page' : undefined}
+            aria-current={!isAboutOpen && activeDrawer === 'progress' ? 'page' : undefined}
             className={`whitespace-nowrap shrink-0 border-b-2 py-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22] ${
-              activeDrawer === 'progress'
+              !isAboutOpen && activeDrawer === 'progress'
                 ? 'border-[#A62B22] text-[#1A1815]'
                 : 'border-transparent hover:border-[#C5B8A0] hover:text-[#1A1815]'
             }`}
           >
             Progress
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              onOpenAbout();
+            }}
+            aria-current={isAboutOpen ? 'page' : undefined}
+            data-testid="nav-about"
+            className={`whitespace-nowrap shrink-0 border-b-2 py-4 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#A62B22] ${
+              isAboutOpen
+                ? 'border-[#A62B22] text-[#1A1815]'
+                : 'border-transparent hover:border-[#C5B8A0] hover:text-[#1A1815]'
+            }`}
+          >
+            About
           </button>
         </nav>
 

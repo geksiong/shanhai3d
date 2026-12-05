@@ -61,6 +61,7 @@ import { DiveBreadcrumbBar } from './components/DiveBreadcrumbBar';
 import { AtlasDrawer } from './components/AtlasDrawer';
 import { LoreModal } from './components/LoreModal';
 import { ExplorerHud } from './components/ExplorerHud';
+import { AboutPage } from './components/AboutPage';
 
 const VALID_ENTITY_IDS = new Set(SHAN_HAI_ENTITIES.map((e) => e.id));
 
@@ -123,6 +124,7 @@ export default function App() {
   const [quickInspectEntityId, setQuickInspectEntityId] = useState<string | null>(null);
   const [activeHubId, setActiveHubId] = useState<string | null>(null);
   const [isLoreOpen, setIsLoreOpen] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
 
   const [drawerFilters, setDrawerFilters] = useState<AtlasFilterState>({
     searchQuery: '',
@@ -242,6 +244,8 @@ export default function App() {
       if (e.key === 'Escape') {
         if (isLoreOpen) {
           setIsLoreOpen(false);
+        } else if (isAboutOpen) {
+          setIsAboutOpen(false);
         } else if (quickInspectEntityId !== null) {
           setQuickInspectEntityId(null);
         } else if (activeDrawer !== null) {
@@ -259,7 +263,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isLoreOpen, quickInspectEntityId, activeDrawer, activeHubId, handleExitDive]);
+  }, [isLoreOpen, isAboutOpen, quickInspectEntityId, activeDrawer, activeHubId, handleExitDive]);
 
   const handleDiscoverEntity = useCallback((entityId: string) => {
     setProgress((prev) => markEntityDiscovered(prev, entityId));
@@ -279,6 +283,7 @@ export default function App() {
   const handleEnterExplorer = useCallback(() => {
     setActiveDrawer(null);
     setIsLoreOpen(false);
+    setIsAboutOpen(false);
     setQuickInspectEntityId(null);
     setActiveHubId(null);
     setViewMode('explorer');
@@ -286,8 +291,16 @@ export default function App() {
 
   const handleReturnAtlas = useCallback(() => {
     setActiveDrawer(null);
+    setIsAboutOpen(false);
     setQuickInspectEntityId(null);
     setViewMode('atlas');
+  }, []);
+
+  const handleToggleAbout = useCallback(() => {
+    setActiveDrawer(null);
+    setQuickInspectEntityId(null);
+    setIsLoreOpen(false);
+    setIsAboutOpen((prev) => !prev);
   }, []);
 
   const handleExplorerQuickInspect = useCallback((entityId: string) => {
@@ -401,6 +414,7 @@ export default function App() {
         setMapArchetype('all');
       }
       setActiveDrawer(null);
+      setIsAboutOpen(false);
       handleSelectEntity(next.id);
     }
   }, [progress.discoveredIds, selectedEntityId, mapArchetype, handleSelectEntity]);
@@ -543,7 +557,7 @@ export default function App() {
           audioMuted={audioMuted}
           bgmEnabled={bgmPrefs.enabled}
           bgmVolume={bgmPrefs.volume}
-          paused={isLoreOpen && Boolean(selectedEntity)}
+          paused={(isLoreOpen && Boolean(selectedEntity)) || isAboutOpen}
           onSelectEntity={handleSelectEntity}
           onAutoDiveHub={handleAutoDiveHub}
           onDiscoverEntity={handleDiscoverEntity}
@@ -555,12 +569,17 @@ export default function App() {
       <TopBar
         activeDrawer={activeDrawer}
         viewMode={viewMode}
+        isAboutOpen={isAboutOpen}
         favoriteCount={progressSummary.favoriteCount}
         discoveredCount={progressSummary.discoveredCount}
         totalCount={progressSummary.totalCount}
         onSelectAtlas={handleReturnAtlas}
         onSelectExplorer={handleEnterExplorer}
-        onOpenDrawer={(tab) => setActiveDrawer((prev) => (prev === tab ? null : tab))}
+        onOpenDrawer={(tab) => {
+          setIsAboutOpen(false);
+          setActiveDrawer((prev) => (prev === tab ? null : tab));
+        }}
+        onOpenAbout={handleToggleAbout}
         onExploreNext={handleExploreNext}
       />
 
@@ -645,6 +664,14 @@ export default function App() {
           onFlyToRealm={handleFlyToRealmFromProgress}
           onFilterByClassic={handleFilterByClassicFromProgress}
           onResetProgress={handleResetProgress}
+        />
+      )}
+
+      {/* Museum Editorial About Broadsheet */}
+      {isAboutOpen && (
+        <AboutPage
+          onReturnAtlas={handleReturnAtlas}
+          onEnterExplorer={handleEnterExplorer}
         />
       )}
 
