@@ -61,15 +61,7 @@ export function createBgmEngine(): BgmEngine {
   let reverbSend: GainNode | null = null;
   let reverbReturn: GainNode | null = null;
 
-  // Smoothly crossfading continuous harmonic drone bed
-  let droneRootOsc: OscillatorNode | null = null;
-  let droneFifthOsc: OscillatorNode | null = null;
-  let droneOvertoneOsc: OscillatorNode | null = null;
-  let droneOvertoneGain: GainNode | null = null;
-  let droneFilter: BiquadFilterNode | null = null;
-  let droneMasterGain: GainNode | null = null;
   let noiseBuf: AudioBuffer | null = null;
-  let startedNodes: AudioScheduledSourceNode[] = [];
 
   let schedulerTimer = 0;
   let suspendTimer = 0;
@@ -86,13 +78,8 @@ export function createBgmEngine(): BgmEngine {
 
   // Cached audio parameter targets to avoid spamming setTargetAtTime at 60-120Hz
   let prevTargetGain = -1;
-  let prevDroneRegion: BgmRegionId | null = null;
+  let prevBgmRegion: BgmRegionId | null = null;
   let prevReverbMix = -1;
-  let prevDroneHz = -1;
-  let prevFifthHz = -1;
-  let prevOvertoneHz = -1;
-  let prevOvertoneGain = -1;
-  let prevFilterHz = -1;
 
   const initContext = () => {
     if (ctx || disposed || typeof window === 'undefined') return;
@@ -148,47 +135,6 @@ export function createBgmEngine(): BgmEngine {
     fbGain.connect(delayL);
     delayL.connect(reverbReturn);
     delayR.connect(reverbReturn);
-
-    // Continuous harmonic drone bed that morphs smoothly as the traveler crosses realms
-    droneFilter = ctx.createBiquadFilter();
-    droneFilter.type = 'lowpass';
-    droneFilter.frequency.value = currentZone.theme.droneBrightnessHz;
-    droneFilter.Q.value = 1.1;
-
-    droneMasterGain = ctx.createGain();
-    droneMasterGain.gain.value = 0.14;
-    droneFilter.connect(droneMasterGain);
-    droneMasterGain.connect(musicBus);
-    droneMasterGain.connect(reverbSend);
-
-    droneRootOsc = ctx.createOscillator();
-    droneRootOsc.type = 'triangle';
-    droneRootOsc.frequency.value = midiToHz(currentZone.theme.droneMidi);
-    const rootMix = ctx.createGain();
-    rootMix.gain.value = 0.62;
-    droneRootOsc.connect(rootMix);
-    rootMix.connect(droneFilter);
-
-    droneFifthOsc = ctx.createOscillator();
-    droneFifthOsc.type = 'sine';
-    droneFifthOsc.frequency.value = midiToHz(currentZone.theme.droneFifthMidi);
-    const fifthMix = ctx.createGain();
-    fifthMix.gain.value = 0.44;
-    droneFifthOsc.connect(fifthMix);
-    fifthMix.connect(droneFilter);
-
-    droneOvertoneOsc = ctx.createOscillator();
-    droneOvertoneOsc.type = 'sine';
-    droneOvertoneOsc.frequency.value = midiToHz(currentZone.theme.rootMidi + 12);
-    droneOvertoneGain = ctx.createGain();
-    droneOvertoneGain.gain.value = currentZone.theme.overtoneGain;
-    droneOvertoneOsc.connect(droneOvertoneGain);
-    droneOvertoneGain.connect(droneFilter);
-
-    droneRootOsc.start();
-    droneFifthOsc.start();
-    droneOvertoneOsc.start();
-    startedNodes.push(droneRootOsc, droneFifthOsc, droneOvertoneOsc);
 
     noiseBuf = createNoiseBuffer(ctx, 1.2);
     nextStepTime = ctx.currentTime + 0.08;
@@ -604,6 +550,51 @@ export function createBgmEngine(): BgmEngine {
     }
   };
 
+  const playWarmBassPluck = (
+    freq: number,
+    time: number,
+    dur: number,
+    vel: number,
+  ) => {
+    if (!ctx || !musicBus || !reverbSend) return;
+
+    const noteOut = ctx.createGain();
+    noteOut.connect(musicBus);
+    noteOut.connect(reverbSend);
+
+    const fund = ctx.createOscillator();
+    const oct = ctx.createOscillator();
+    fund.type = 'sine';
+    oct.type = 'sine';
+    fund.frequency.setValueAtTime(freq, time);
+    oct.frequency.setValueAtTime(freq * 2.0, time);
+
+    const octGain = ctx.createGain();
+    octGain.gain.value = 0.18;
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(420, time);
+    lp.frequency.exponentialRampToValueAtTime(200, time + dur);
+    lp.Q.value = 0.5;
+
+    noteOut.gain.setValueAtTime(0.0001, time);
+    noteOut.gain.linearRampToValueAtTime(0.11 * vel, time + 0.045);
+    noteOut.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+    fund.connect(lp);
+    oct.connect(octGain);
+    octGain.connect(lp);
+    lp.connect(noteOut);
+    fund.onended = () => {
+      noteOut.disconnect();
+    };
+    fund.start(time);
+    oct.start(time);
+    fund.stop(time + dur + 0.04);
+    oct.stop(time + dur + 0.04);
+  };
+
   function scheduleSteps() {
     if (disposed || !ctx || ctx.state !== 'running') return;
     if (!lastEnabled || lastVolume <= 0.001 || lastPaused || document.hidden) {
@@ -624,6 +615,12 @@ export function createBgmEngine(): BgmEngine {
       const melDeg = theme.melodyPattern[idx];
       const counterDeg = theme.counterPattern[idx];
       const perc = theme.percussionPattern[idx];
+
+      if (idx === 0) {
+        playWarmBassPluck(midiToHz(theme.droneMidi), nextStepTime, stepSec * 5.2, 0.72);
+      } else if (idx === 8 && phraseCycle % 2 === 0) {
+        playWarmBassPluck(midiToHz(theme.droneFifthMidi), nextStepTime, stepSec * 4.4, 0.44);
+      }
 
       if (melDeg >= 0) {
         // Gentle octave lift every alternate 16-step phrase for organic flow
@@ -725,16 +722,7 @@ export function createBgmEngine(): BgmEngine {
       startScheduler();
     }
 
-    if (
-      ctx &&
-      masterGain &&
-      reverbSend &&
-      droneRootOsc &&
-      droneFifthOsc &&
-      droneOvertoneOsc &&
-      droneOvertoneGain &&
-      droneFilter
-    ) {
+    if (ctx && masterGain && reverbSend) {
       const now = ctx.currentTime;
       const theme = currentZone.theme;
 
@@ -743,35 +731,10 @@ export function createBgmEngine(): BgmEngine {
         masterGain.gain.setTargetAtTime(targetGain, now, 0.16);
       }
 
-      if (prevDroneRegion !== currentZone.primaryRegion || Math.abs(theme.reverbMix - prevReverbMix) > 0.005) {
-        prevDroneRegion = currentZone.primaryRegion;
+      if (prevBgmRegion !== currentZone.primaryRegion || Math.abs(theme.reverbMix - prevReverbMix) > 0.005) {
+        prevBgmRegion = currentZone.primaryRegion;
         prevReverbMix = theme.reverbMix;
         reverbSend.gain.setTargetAtTime(theme.reverbMix, now, 0.55);
-      }
-
-      const droneHz = midiToHz(theme.droneMidi);
-      const fifthHz = midiToHz(theme.droneFifthMidi);
-      const overtoneHz = midiToHz(theme.rootMidi + 12 + (currentZone.exoticness > 0.65 ? 1 : 0));
-
-      if (Math.abs(droneHz - prevDroneHz) > 0.05) {
-        prevDroneHz = droneHz;
-        droneRootOsc.frequency.setTargetAtTime(droneHz, now, 0.85);
-      }
-      if (Math.abs(fifthHz - prevFifthHz) > 0.05) {
-        prevFifthHz = fifthHz;
-        droneFifthOsc.frequency.setTargetAtTime(fifthHz, now, 0.85);
-      }
-      if (Math.abs(overtoneHz - prevOvertoneHz) > 0.05) {
-        prevOvertoneHz = overtoneHz;
-        droneOvertoneOsc.frequency.setTargetAtTime(overtoneHz, now, 0.95);
-      }
-      if (Math.abs(theme.overtoneGain - prevOvertoneGain) > 0.002) {
-        prevOvertoneGain = theme.overtoneGain;
-        droneOvertoneGain.gain.setTargetAtTime(theme.overtoneGain, now, 0.75);
-      }
-      if (Math.abs(theme.droneBrightnessHz - prevFilterHz) > 1) {
-        prevFilterHz = theme.droneBrightnessHz;
-        droneFilter.frequency.setTargetAtTime(theme.droneBrightnessHz, now, 0.75);
       }
     }
 
@@ -789,14 +752,6 @@ export function createBgmEngine(): BgmEngine {
         window.clearTimeout(suspendTimer);
         suspendTimer = 0;
       }
-      for (const node of startedNodes) {
-        try {
-          node.stop();
-        } catch {
-          // Ignore already stopped nodes
-        }
-      }
-      startedNodes = [];
       if (ctx) {
         ctx.close().catch(() => {});
         ctx = null;
