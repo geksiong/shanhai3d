@@ -29,12 +29,15 @@ export interface TravelerRigHandle {
  * paired with an automatic wooden classical Chinese junk/sampan sailboat (curved hull, battened
  * parchment sail, bow lantern, rudder, and animated foam wake) that blooms smoothly on water.
  */
+export const TRAVELER_MODEL_SCALE = 0.56;
+
 export function buildTravelerAndBoat(
   mats: MonumentMaterialLibrary,
   castShadow: boolean,
 ): TravelerRigHandle {
   const root = new THREE.Group();
   root.name = 'explorer-traveler-root';
+  root.scale.setScalar(TRAVELER_MODEL_SCALE);
 
   const ownedGeos: THREE.BufferGeometry[] = [];
   const ownedMats: THREE.Material[] = [];
@@ -386,11 +389,11 @@ export function buildTravelerAndBoat(
     boatBlend: number,
     time: number,
   ) => {
-    const isMoving = speed > 0.25;
+    const isMoving = speed > 0.18;
     const landFactor = 1 - boatBlend;
 
     // 1. Land gait cycle synced to distance traveled (zero skating)
-    const stride = isMoving ? Math.min(1, speed / 7.5) * landFactor : 0;
+    const stride = isMoving ? Math.min(1, speed / 3.4) * landFactor : 0;
     const swing = Math.sin(walkPhase) * 0.62 * stride;
     leftLeg.rotation.x = swing;
     rightLeg.rotation.x = -swing;

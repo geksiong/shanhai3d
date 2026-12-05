@@ -26,13 +26,16 @@ import {
   WORLD_OVERVIEW_CAMERA,
 } from '../world/terrainMath';
 import {
+  computeCrystalDistanceVisibility,
   computeCrystalRevealTarget,
   createInitialExplorerState,
+  CRYSTAL_VISIBLE_MAX_DIST,
   EXPLORER_INSPECT_DIST,
   EXPLORER_SPAWN,
   type ExplorerObstacle,
   getEntityCollisionRadius,
   getExplorerSurfaceY,
+  resolveExplorerCameraY,
   stepExplorerState,
   WORLD_EDGE_RADIUS,
 } from '../world/explorerMath';
@@ -553,7 +556,7 @@ export function ShanHaiScene({
     let explorerSim = createInitialExplorerState();
     let explorerCamYaw = EXPLORER_SPAWN.yaw + Math.PI;
     let explorerCamPitch = DEFAULT_EXPLORER_PITCH;
-    let explorerCamDist = 9.0;
+    let explorerCamDist = 6.2;
     let explorerCamInitialized = false;
     let isExplorerLooking = false;
     let lastLookPointer = { x: 0, y: 0 };
@@ -656,6 +659,7 @@ export function ShanHaiScene({
       atmo: ReturnType<typeof evaluateDayNightLighting>,
       seaAudio: number,
       riverAudio: number,
+      visibleCrystals: number,
     ) => {
       const snapshot: ExplorerHudSnapshot = {
         x: explorerSim.x,
@@ -687,6 +691,7 @@ export function ShanHaiScene({
         setDatasetIfChanged(viewportEl, 'dayPeriod', atmo.period);
         setDatasetIfChanged(viewportEl, 'timePhase', atmo.phase.toFixed(4));
         setDatasetIfChanged(viewportEl, 'activeFootprints', String(footprintTrail.activeCount));
+        setDatasetIfChanged(viewportEl, 'visibleCrystals', String(visibleCrystals));
         setDatasetIfChanged(viewportEl, 'cloudDrift', skyAtmosphere.driftPhase.toFixed(2));
         setDatasetIfChanged(viewportEl, 'seaAudio', seaAudio.toFixed(2));
         setDatasetIfChanged(viewportEl, 'riverAudio', riverAudio.toFixed(2));
@@ -700,7 +705,12 @@ export function ShanHaiScene({
       }
     };
 
-    const applyMonumentMorphVisual = (m: MonumentHandle, t: number, timeSec: number) => {
+    const applyMonumentMorphVisual = (
+      m: MonumentHandle,
+      t: number,
+      timeSec: number,
+      dist: number,
+    ) => {
       const clamped = Math.max(0, Math.min(1, t));
       const eased = clamped * clamped * (3 - 2 * clamped);
       const showModel = eased > 0.025;
@@ -711,15 +721,20 @@ export function ShanHaiScene({
         m.modelGroup.scale.setScalar(Math.max(0.001, eased));
       }
 
-      const showCrystal = eased < 0.96;
+      const distVis = computeCrystalDistanceVisibility(dist);
+      const showCrystal = eased < 0.96 && distVis > 0.01;
       m.crystalGroup.visible = showCrystal;
       if (showCrystal) {
-        const crystalScale = Math.max(0.001, 1 - eased);
+        const crystalScale = Math.max(0.001, (1 - eased) * distVis);
         m.crystalGroup.scale.setScalar(crystalScale);
         const phase = (m.worldPos.x * 0.17 + m.worldPos.z * 0.13) % (Math.PI * 2);
         const baseCrystalY = m.placementMode === 'waterway' ? m.baseY + 1.85 : m.placementMode === 'nested' ? 1.65 : 2.05;
         m.crystalGroup.position.y = baseCrystalY + Math.sin(timeSec * 2.4 + phase) * 0.24 + eased * 0.95;
         m.crystalGroup.rotation.y = timeSec * (1.2 + eased * 4.2) + phase;
+      }
+      if (!showModel && !showCrystal) {
+        m.root.visible = false;
+        m.hitProxy.visible = false;
       }
     };
 
@@ -1164,12 +1179,6 @@ export function ShanHaiScene({
           const horizDist = Math.cos(groundTilt) * explorerCamDist * (1 - skyTilt * 0.56);
           const camX = explorerSim.x + Math.sin(explorerCamYaw) * horizDist;
           const camZ = explorerSim.z + Math.cos(explorerCamYaw) * horizDist;
-          const terrainUnderCam = getTerrainHeight(camX, camZ);
-          const camY = Math.max(
-            surfaceY + 2.05 + Math.sin(groundTilt) * explorerCamDist,
-            terrainUnderCam + 1.05,
-          );
-          _expCamDesired.set(camX, camY, camZ);
           const lookFwdX = -Math.sin(explorerCamYaw);
           const lookFwdZ = -Math.cos(explorerCamYaw);
           // Looking up gazes high over the traveler's hat into the floating cloud deck & sky dome;
@@ -1177,10 +1186,20 @@ export function ShanHaiScene({
           const lookForwardReach = skyTilt * 14.0 - Math.max(0, groundTilt - 0.35) * 1.4;
           const lookY =
             surfaceY +
-            2.15 +
-            explorerSim.boatBlend * 0.45 +
+            1.28 +
+            explorerSim.boatBlend * 0.26 +
             skyTilt * 28.5 -
             Math.max(0, groundTilt - 0.35) * 1.3;
+          const baseCamY = surfaceY + 1.48 + Math.sin(groundTilt) * explorerCamDist;
+          const camY = resolveExplorerCameraY(
+            explorerSim.x,
+            explorerSim.z,
+            camX,
+            camZ,
+            lookY,
+            baseCamY,
+          );
+          _expCamDesired.set(camX, camY, camZ);
           _expLookDesired.set(
             explorerSim.x + lookFwdX * lookForwardReach,
             lookY,
@@ -1219,6 +1238,7 @@ export function ShanHaiScene({
           let nearestDist = Infinity;
           let nearestReveal = 0;
           let inspectId: string | null = null;
+          let visibleCrystals = 0;
           const morphLambda = isSoftwareGl ? 14 : 7.5;
 
           for (const m of monuments) {
@@ -1228,6 +1248,7 @@ export function ShanHaiScene({
             if (dSq > EXPLORER_VIEW_DIST_SQ && m.entityId !== stateRef.current.selectedEntityId) {
               m.root.visible = false;
               m.hitProxy.visible = false;
+              m.crystalGroup.visible = false;
               if (m.tetherMesh) m.tetherMesh.visible = false;
               continue;
             }
@@ -1251,6 +1272,8 @@ export function ShanHaiScene({
               m.hitProxy.visible = activeInExplorer;
               if (activeInExplorer) {
                 m.root.scale.setScalar(Math.max(0.001, m.bloomScale));
+              } else {
+                m.crystalGroup.visible = false;
               }
               if (m.tetherMesh) {
                 m.tetherMesh.visible = activeInExplorer;
@@ -1272,7 +1295,8 @@ export function ShanHaiScene({
               m.morphProgress = targetReveal;
             }
 
-            applyMonumentMorphVisual(m, m.morphProgress, animTime + flowStep);
+            applyMonumentMorphVisual(m, m.morphProgress, animTime + flowStep, d);
+            if (m.crystalGroup.visible) visibleCrystals++;
 
             if (d < nearestDist) {
               nearestDist = d;
@@ -1314,6 +1338,7 @@ export function ShanHaiScene({
             currentAtmosphere,
             waterAudio.seaGain,
             waterAudio.riverGain,
+            visibleCrystals,
           );
         } else {
           // ===================================================================
@@ -1618,19 +1643,21 @@ export function ShanHaiScene({
           const dx = m.worldPos.x - explorerSim.x;
           const dz = m.worldPos.z - explorerSim.z;
           const dSq = dx * dx + dz * dz;
+          const d = Math.sqrt(dSq);
           if (
             m.placementMode === 'nested' ||
-            (dSq > EXPLORER_VIEW_DIST_SQ && m.entityId !== stateRef.current.selectedEntityId)
+            (d > CRYSTAL_VISIBLE_MAX_DIST && m.entityId !== stateRef.current.selectedEntityId)
           ) {
             m.root.visible = false;
             m.hitProxy.visible = false;
+            m.crystalGroup.visible = false;
             if (m.tetherMesh) m.tetherMesh.visible = false;
             continue;
           }
           m.root.visible = true;
           m.hitProxy.visible = true;
-          m.morphProgress = computeCrystalRevealTarget(Math.sqrt(dSq));
-          applyMonumentMorphVisual(m, m.morphProgress, animTime);
+          m.morphProgress = computeCrystalRevealTarget(d);
+          applyMonumentMorphVisual(m, m.morphProgress, animTime, d);
         }
         travelerRig.root.visible = true;
       } else {
@@ -1763,7 +1790,7 @@ export function ShanHaiScene({
 
     const onWheel = (ev: WheelEvent) => {
       if (stateRef.current.viewMode !== 'explorer') return;
-      explorerCamDist = THREE.MathUtils.clamp(explorerCamDist + ev.deltaY * 0.006, 5.4, 16.0);
+      explorerCamDist = THREE.MathUtils.clamp(explorerCamDist + ev.deltaY * 0.006, 3.6, 12.5);
       requestRender();
     };
 

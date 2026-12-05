@@ -21,7 +21,9 @@ export const EXPLORER_SPAWN = {
   yaw: 0.15,
 } as const;
 
-/** Distances (world units) controlling crystal <-> 3D model transformation */
+/** Distances (world units) controlling crystal visibility and crystal <-> 3D model transformation */
+export const CRYSTAL_VISIBLE_FADE_START_DIST = 26.0;
+export const CRYSTAL_VISIBLE_MAX_DIST = 34.0;
 export const CRYSTAL_REVEAL_START_DIST = 8.6;
 export const CRYSTAL_REVEAL_FULL_DIST = 5.2;
 export const EXPLORER_INSPECT_DIST = 6.8;
@@ -30,16 +32,16 @@ export const EXPLORER_INSPECT_DIST = 6.8;
 export const WATER_ENTER_HEIGHT = 0.06;
 export const WATER_EXIT_HEIGHT = 0.24;
 
-export const WALK_SPEED = 8.6;
-export const SPRINT_SPEED = 16.5;
-export const BOAT_SPEED = 14.5;
-export const BOAT_SPRINT_SPEED = 24.0;
+export const WALK_SPEED = 3.8;
+export const SPRINT_SPEED = 9.0;
+export const BOAT_SPEED = 12.5;
+export const BOAT_SPRINT_SPEED = 22.0;
 export const REVERSE_SPEED_FACTOR = 0.72;
 export const TURN_SPEED = 2.05; // rad/s (~117 deg/sec)
 
-/** Physical collision footprint radii (world units) for traveler and boat */
-export const TRAVELER_FOOT_RADIUS = 0.52;
-export const TRAVELER_BOAT_RADIUS = 1.05;
+/** Physical collision footprint radii (world units) scaled for the 0.56x traveler and boat */
+export const TRAVELER_FOOT_RADIUS = 0.30;
+export const TRAVELER_BOAT_RADIUS = 0.60;
 
 export interface ExplorerObstacle {
   id: string;
@@ -323,7 +325,7 @@ export function stepExplorerState(
   // Advance walk cycle forward when walking ahead, reverse smoothly when backing up
   const moveSign = movedDx * fwdX + movedDz * fwdZ >= 0 ? 1 : -1;
   const walkPhase =
-    nextVehicle === 'foot' ? state.walkPhase + movedDist * 2.4 * moveSign : state.walkPhase;
+    nextVehicle === 'foot' ? state.walkPhase + movedDist * 3.6 * moveSign : state.walkPhase;
 
   return {
     x: clamped.x,
@@ -354,6 +356,52 @@ export function computeCrystalRevealTarget(
   if (distance <= fullDist) return 1;
   const t = (startDist - distance) / (startDist - fullDist);
   return t * t * (3 - 2 * t);
+}
+
+/**
+ * Smoothstep distance visibility factor in [0, 1] for distant floating crystals:
+ * - <= CRYSTAL_VISIBLE_FADE_START_DIST -> 1 (full crystal size)
+ * - >= CRYSTAL_VISIBLE_MAX_DIST -> 0 (hidden beyond horizon threshold)
+ */
+export function computeCrystalDistanceVisibility(
+  distance: number,
+  fadeStart = CRYSTAL_VISIBLE_FADE_START_DIST,
+  maxDist = CRYSTAL_VISIBLE_MAX_DIST,
+): number {
+  if (distance <= fadeStart) return 1;
+  if (distance >= maxDist) return 0;
+  const t = (maxDist - distance) / (maxDist - fadeStart);
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Ensures the 3rd-person camera sightline clears any intermediate bluff or ridge
+ * between the traveler and the camera position.
+ */
+export function resolveExplorerCameraY(
+  travelerX: number,
+  travelerZ: number,
+  camX: number,
+  camZ: number,
+  lookY: number,
+  baseCamY: number,
+): number {
+  let requiredY = baseCamY;
+  const sampleFractions = [0.35, 0.55, 0.78, 1.0];
+  for (let i = 0; i < sampleFractions.length; i++) {
+    const t = sampleFractions[i];
+    const sx = travelerX + (camX - travelerX) * t;
+    const sz = travelerZ + (camZ - travelerZ) * t;
+    const terrainH = getTerrainHeight(sx, sz);
+    const clearanceY = terrainH + 0.75;
+    if (clearanceY > lookY) {
+      const neededCamY = lookY + (clearanceY - lookY) / t;
+      if (neededCamY > requiredY) {
+        requiredY = neededCamY;
+      }
+    }
+  }
+  return Math.min(lookY + 12.0, requiredY);
 }
 
 /**

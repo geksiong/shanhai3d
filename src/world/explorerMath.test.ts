@@ -4,10 +4,13 @@ import { SHAN_HAI_ENTITIES } from '../data/expansionRegistry';
 import { getTerrainHeight } from './terrainMath';
 import {
   clampToWorldEdge,
+  computeCrystalDistanceVisibility,
   computeCrystalRevealTarget,
   createInitialExplorerState,
   CRYSTAL_REVEAL_FULL_DIST,
   CRYSTAL_REVEAL_START_DIST,
+  CRYSTAL_VISIBLE_FADE_START_DIST,
+  CRYSTAL_VISIBLE_MAX_DIST,
   EXPLORER_SPAWN,
   type ExplorerObstacle,
   type ExplorerSimState,
@@ -15,11 +18,16 @@ import {
   getTravelerCollisionRadius,
   isWaterAt,
   projectWorldToMinimap,
+  resolveExplorerCameraY,
   resolveObstacleCollisions,
   resolveTravelerVehicle,
   stepExplorerState,
+  TRAVELER_BOAT_RADIUS,
+  TRAVELER_FOOT_RADIUS,
+  WALK_SPEED,
   WORLD_EDGE_RADIUS,
 } from './explorerMath';
+import { TRAVELER_MODEL_SCALE } from './travelerModel';
 
 test('explorer spawns on dry land with all nearby entities starting as floating crystals', () => {
   const initial = createInitialExplorerState();
@@ -195,6 +203,29 @@ test('computeCrystalRevealTarget morphs smoothly from floating crystal (0) to fu
   const midDist = (CRYSTAL_REVEAL_START_DIST + CRYSTAL_REVEAL_FULL_DIST) * 0.5;
   const midReveal = computeCrystalRevealTarget(midDist);
   assert.ok(midReveal > 0.45 && midReveal < 0.55, `Expected ~0.5 at midpoint, got ${midReveal}`);
+});
+
+test('computeCrystalDistanceVisibility hides floating crystals cleanly beyond max visibility distance', () => {
+  assert.equal(computeCrystalDistanceVisibility(CRYSTAL_REVEAL_START_DIST), 1);
+  assert.equal(computeCrystalDistanceVisibility(CRYSTAL_VISIBLE_FADE_START_DIST), 1);
+  assert.equal(computeCrystalDistanceVisibility(CRYSTAL_VISIBLE_MAX_DIST), 0);
+  assert.equal(computeCrystalDistanceVisibility(CRYSTAL_VISIBLE_MAX_DIST + 20), 0);
+
+  const midDist = (CRYSTAL_VISIBLE_FADE_START_DIST + CRYSTAL_VISIBLE_MAX_DIST) * 0.5;
+  const midVis = computeCrystalDistanceVisibility(midDist);
+  assert.ok(midVis > 0.45 && midVis < 0.55, `Expected ~0.5 fade at midpoint, got ${midVis}`);
+
+  assert.ok(TRAVELER_MODEL_SCALE <= 0.6, `Expected compact traveler scale <= 0.6, got ${TRAVELER_MODEL_SCALE}`);
+  assert.ok(TRAVELER_FOOT_RADIUS <= 0.35 && TRAVELER_BOAT_RADIUS <= 0.7);
+  assert.ok(WALK_SPEED <= 4.2, `Expected calm unhurried walking speed <= 4.2, got ${WALK_SPEED}`);
+
+  // Coastal bluff sightline clearance check just offshore of the southern cliff
+  const resolvedY = resolveExplorerCameraY(10.01, 40.76, 9.08, 34.7, 1.54, 2.8);
+  const midCliffH = getTerrainHeight(9.5, 37.5);
+  assert.ok(
+    resolvedY > midCliffH + 0.6,
+    `Expected camera Y (${resolvedY.toFixed(2)}) to clear intermediate coastal bluff (${midCliffH.toFixed(2)})`,
+  );
 });
 
 test('projectWorldToMinimap maps origin to center and world edge to inner ring', () => {

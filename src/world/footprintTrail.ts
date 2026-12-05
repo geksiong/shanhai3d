@@ -32,10 +32,10 @@ export interface FootprintTrailHandle {
 
 export const MAX_FOOTPRINTS = 96;
 export const FOOTPRINT_LIFETIME_SEC = 10.5;
-export const FOOTPRINT_WIDTH = 0.5;
-export const FOOTPRINT_LENGTH = 0.94;
-export const FOOTPRINT_LATERAL_OFFSET = 0.145;
-export const FOOTPRINT_STEP_DISTANCE = 0.58;
+export const FOOTPRINT_WIDTH = 0.28;
+export const FOOTPRINT_LENGTH = 0.52;
+export const FOOTPRINT_LATERAL_OFFSET = 0.08;
+export const FOOTPRINT_STEP_DISTANCE = 0.34;
 
 const _up = new THREE.Vector3(0, 1, 0);
 const _normal = new THREE.Vector3();
@@ -206,9 +206,9 @@ export function createFootprintTrail(): FootprintTrailHandle {
     nextCursor = (nextCursor + 1) % MAX_FOOTPRINTS;
 
     slot.mesh.position.set(
-      fx + _normal.x * 0.16,
-      meshSurfaceY + Math.max(0.14, _normal.y * 0.16),
-      fz + _normal.z * 0.16,
+      fx + _normal.x * 0.11,
+      meshSurfaceY + Math.max(0.09, _normal.y * 0.11),
+      fz + _normal.z * 0.11,
     );
     _alignQuat.setFromUnitVectors(_up, _normal);
     _yawQuat.setFromAxisAngle(_up, yaw);

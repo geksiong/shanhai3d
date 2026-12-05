@@ -10,17 +10,26 @@ import {
   MAX_FOOTPRINTS,
 } from './footprintTrail';
 
-test('footprint dimensions and stride spacing are visibly larger, closer, and aligned with traveler legs', () => {
-  assert.ok(FOOTPRINT_WIDTH >= 0.46, `Expected larger width, got ${FOOTPRINT_WIDTH}`);
-  assert.ok(FOOTPRINT_LENGTH >= 0.88, `Expected larger length, got ${FOOTPRINT_LENGTH}`);
+import { TRAVELER_MODEL_SCALE } from './travelerModel';
+
+test('footprint dimensions and stride spacing match the scaled traveler stature and leg stance', () => {
   assert.ok(
-    FOOTPRINT_STEP_DISTANCE <= 0.65,
-    `Expected close step spacing <= 0.65, got ${FOOTPRINT_STEP_DISTANCE}`,
+    FOOTPRINT_WIDTH >= 0.24 && FOOTPRINT_WIDTH <= 0.34,
+    `Expected compact scaled footprint width (0.24..0.34), got ${FOOTPRINT_WIDTH}`,
   );
-  // Traveler legs sit at x = ±0.14 in travelerModel.ts; keep lateral track offset aligned
   assert.ok(
-    Math.abs(FOOTPRINT_LATERAL_OFFSET - 0.14) <= 0.02,
-    `Expected lateral offset near traveler leg stance (0.14), got ${FOOTPRINT_LATERAL_OFFSET}`,
+    FOOTPRINT_LENGTH >= 0.46 && FOOTPRINT_LENGTH <= 0.62,
+    `Expected compact scaled footprint length (0.46..0.62), got ${FOOTPRINT_LENGTH}`,
+  );
+  assert.ok(
+    FOOTPRINT_STEP_DISTANCE <= 0.4,
+    `Expected close scaled step spacing <= 0.4, got ${FOOTPRINT_STEP_DISTANCE}`,
+  );
+  // Traveler legs sit at x = ±0.14 * TRAVELER_MODEL_SCALE; keep lateral track offset aligned
+  const expectedStance = 0.14 * TRAVELER_MODEL_SCALE;
+  assert.ok(
+    Math.abs(FOOTPRINT_LATERAL_OFFSET - expectedStance) <= 0.015,
+    `Expected lateral offset near scaled traveler leg stance (${expectedStance.toFixed(3)}), got ${FOOTPRINT_LATERAL_OFFSET}`,
   );
   assert.ok(MAX_FOOTPRINTS >= 80, 'Pool size should hold a generous dense trail');
 });
