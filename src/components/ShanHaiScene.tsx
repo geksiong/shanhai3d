@@ -701,6 +701,11 @@ export function ShanHaiScene({
         setDatasetIfChanged(viewportEl, 'activeFootprints', String(footprintTrail.activeCount));
         setDatasetIfChanged(viewportEl, 'visibleCrystals', String(visibleCrystals));
         setDatasetIfChanged(viewportEl, 'cloudDrift', skyAtmosphere.driftPhase.toFixed(2));
+        setDatasetIfChanged(
+          viewportEl,
+          'skyRotation',
+          skyAtmosphere.celestialRotationRad.toFixed(4),
+        );
         setDatasetIfChanged(viewportEl, 'seaAudio', seaAudio.toFixed(2));
         setDatasetIfChanged(viewportEl, 'riverAudio', riverAudio.toFixed(2));
         setDatasetIfChanged(viewportEl, 'lastWildlife', explorerAudio.lastWildlifeEvent);
@@ -1366,6 +1371,11 @@ export function ShanHaiScene({
           const atlasViewportEl = container?.parentElement;
           setDatasetIfChanged(atlasViewportEl, 'dayPeriod', currentAtlasAtmosphere.period);
           setDatasetIfChanged(atlasViewportEl, 'timePhase', currentAtlasAtmosphere.phase.toFixed(4));
+          setDatasetIfChanged(
+            atlasViewportEl,
+            'skyRotation',
+            skyAtmosphere.celestialRotationRad.toFixed(4),
+          );
           explorerAudio.update({
             active: false,
             muted: true,

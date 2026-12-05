@@ -248,7 +248,7 @@ export function evaluateDayNightLighting(rawPhase: number): DayNightAtmosphere {
 
   const baseCloud = lerpRgb(PALETTE.nightCloud, PALETTE.dayCloud, dayFactor);
   const cloudTint = lerpRgb(baseCloud, PALETTE.twilightCloud, twilightFactor * 0.68);
-  const cloudOpacity = lerp(0.56, 0.86, dayFactor);
+  const cloudOpacity = lerp(0.18, 0.86, dayFactor);
 
   const starOpacity = smoothstep(0.35, 0.92, nightFactor) * 0.92;
   const lanternIntensity = smoothstep(0.25, 0.85, nightFactor) * 2.4;

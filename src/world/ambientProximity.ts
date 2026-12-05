@@ -3,7 +3,7 @@ import { getTerrainHeight } from './terrainMath';
 import type { TravelerVehicle } from '../types/atlas';
 
 /** Vertical camera pitch limits in Explorer Mode (radians) */
-export const MIN_EXPLORER_PITCH = -0.62; // Looking up into the sky & drifting clouds
+export const MIN_EXPLORER_PITCH = -0.74; // Looking high into the night sky & celestial zenith
 export const MAX_EXPLORER_PITCH = 0.88; // Looking down at footprints & mountain ridges
 export const DEFAULT_EXPLORER_PITCH = 0.22; // Balanced scenic horizon view
 export const PITCH_KEY_SPEED = 1.25; // rad/s when holding R / F or PageUp / PageDown
