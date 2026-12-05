@@ -36,20 +36,20 @@ test('Mount Kunlun peak is the tallest western massif above sea level', () => {
   assert.ok(oceanHeight <= -2.0, `Expected outer ocean <= -2.0, got ${oceanHeight}`);
 });
 
-test('atlas registry contains 148 entries across Core (40), Waters (13), Nested Realms (15), Bestiary & Homelands (40), and Eighteen Scrolls (40)', () => {
-  assert.equal(ALL_ATLAS_ENTITIES.length, 148);
+test('atlas registry contains 196 entries across Core (40), Waters (13), Nested Realms (15), Bestiary & Homelands (40), Eighteen Scrolls (40), Mythic Pantheon (24), and Celestial Realms (24)', () => {
+  assert.equal(ALL_ATLAS_ENTITIES.length, 196);
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const riverEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'waterway');
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
-  assert.equal(worldEntities.length, 88);
+  assert.equal(worldEntities.length, 119);
   assert.equal(riverEntities.length, 4);
-  assert.equal(seaEntities.length, 18); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas + 9 Sea Creatures/Peoples
-  assert.equal(nestedEntities.length, 38);
+  assert.equal(seaEntities.length, 26); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas + 17 Sea Creatures/Peoples
+  assert.equal(nestedEntities.length, 47);
 });
 
-test('all 88 world entities sit on dry land with clean spatial separation, and all 18 sea entities sit over open water cleanly separated', () => {
+test('all 119 world entities sit on dry land with clean spatial separation, and all 26 sea entities sit over open water cleanly separated', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
 
@@ -166,6 +166,28 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     'nuba',
     'chi-you',
     'duguang-plain',
+    'yanhuo-country',
+    'xuanyuan-country',
+    'shaman-xian',
+    'nieer-country',
+    'mount-cangwu',
+    'mount-jishi',
+    'huangdi',
+    'yandi-shennong',
+    'zhuanxu',
+    'dijun',
+    'houyi',
+    'shaohao',
+    'nuchou',
+    'yibi-country',
+    'houji',
+    'jiaojing-country',
+    'guilin-cassias',
+    'wuchang-country',
+    'yanwei',
+    'heichi-country',
+    'xuangu-country',
+    'tiangou',
   ];
   for (const id of outerIds) {
     const e = ENTITY_BY_ID[id];
@@ -351,7 +373,7 @@ test('getFilteredAtlasCameraPreset focuses shared cardinal realms and falls back
   );
 });
 
-test('every one of the 148 entities sits cleanly inside its assigned cardinal or central realm', () => {
+test('every one of the 196 entities sits cleanly inside its assigned cardinal or central realm', () => {
   for (const entity of ALL_ATLAS_ENTITIES) {
     const { x, z } = entity.coordinates;
     const bgm = evaluateBgmZone(x, z);
@@ -374,7 +396,7 @@ test('every one of the 148 entities sits cleanly inside its assigned cardinal or
   }
 });
 
-test('all 38 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
+test('all 47 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
@@ -473,3 +495,36 @@ test('marshes and marsh creatures lie near coastlines on low wetland terrain, an
     'Expected broad lateral desert sand coverage around Shifting Sands stream',
   );
 });
+
+test('relative compass sequences, shared habitats, and mountain directions match Shan Hai Jing source texts', () => {
+  // West (X) is negative, East (X) is positive; North (Z) is negative, South (Z) is positive
+  const byId = (id: string) => ENTITY_BY_ID[id];
+
+  // Overseas West (Hai Wai Xi Jing): Shaman Xian <- North: Women <- North: Xuanyuan
+  assert.ok(byId('country-of-women').coordinates.z < byId('shaman-xian').coordinates.z);
+  assert.ok(byId('xuanyuan-country').coordinates.z < byId('country-of-women').coordinates.z);
+
+  // Overseas West: Yibi <- North: Qigong; Longyu <- North: White People
+  assert.ok(byId('qigong-country').coordinates.z < byId('yibi-country').coordinates.z);
+  assert.ok(byId('white-people-country').coordinates.z < byId('longyu').coordinates.z);
+
+  // Overseas East (Hai Wai Dong Jing): Giants <- North: Shebishi <- North: Gentlemen; Xuangu <- North: Maomin
+  assert.ok(byId('shebishi').coordinates.z < byId('country-of-giants').coordinates.z);
+  assert.ok(byId('country-of-gentlemen').coordinates.z < byId('shebishi').coordinates.z);
+  assert.ok(byId('maomin-country').coordinates.z < byId('xuangu-country').coordinates.z);
+
+  // Overseas South (Hai Wai Nan Jing): Pierced-Chest -> East: Jiaojing; Huantou -> South: Yanhuo
+  assert.ok(byId('jiaojing-country').coordinates.x > byId('pierced-chest-country').coordinates.x);
+  assert.ok(byId('yanhuo-country').coordinates.z > byId('huantou').coordinates.z);
+
+  // Inner Mountains: Gu east of Mount Zhong; Changyou east of Lili; Tiangou west of Zhang'e & Kunlun
+  assert.ok(byId('gu-zhongshan').coordinates.x > byId('mount-zhong').coordinates.x);
+  assert.ok(byId('changyou').coordinates.x > byId('lili').coordinates.x);
+  assert.ok(byId('tiangou').coordinates.x < byId('zheng').coordinates.x);
+  assert.ok(byId('tiangou').coordinates.x < byId('mount-kunlun').coordinates.x);
+
+  // Shared Jade Mountain habitat: Jiao nested under Xiwangmu
+  assert.equal(byId('jiao').placementMode, 'nested');
+  assert.equal(byId('jiao').parentHubId, 'xiwangmu');
+});
+

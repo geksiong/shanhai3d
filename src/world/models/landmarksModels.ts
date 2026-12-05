@@ -1074,6 +1074,201 @@ export function buildSeaSculpture(
     return g;
   }
 
+  // 10. Luoyu (蠃鱼): Indigo flying fish spreading twin feathered bird wings above western waves ("鱼身而鸟翼")
+  if (entity.id === 'luoyu') {
+    addSeaWaveRing(g, mats, castShadow, 1.38);
+    const body = addPart(g, new THREE.SphereGeometry(0.42, 10, 8), mats.indigoScale, 0, 0.84, 0.08, castShadow);
+    body.scale.set(0.68, 0.82, 1.72);
+    const fluke = addPart(g, new THREE.ConeGeometry(0.24, 0.48, 5), mats.azurePlumage, 0, 0.78, -0.88, castShadow);
+    fluke.rotation.x = Math.PI / 2;
+    const wR = createSculptedWing(mats, mats.azurePlumage, mats.gold, 0.96, 0.42, castShadow, 5);
+    wR.position.set(0.22, 0.96, 0.14);
+    wR.rotation.z = 0.28;
+    wR.userData.animRole = 'wingRight';
+    g.add(wR);
+    const wL = createSculptedWing(mats, mats.azurePlumage, mats.gold, 0.96, 0.42, castShadow, 5);
+    wL.scale.x = -1;
+    wL.position.set(-0.22, 0.96, 0.14);
+    wL.rotation.z = -0.28;
+    wL.userData.animRole = 'wingLeft';
+    g.add(wL);
+    for (const side of [-1, 1]) {
+      addPart(g, new THREE.SphereGeometry(0.05, 6, 6), mats.eyeGold, side * 0.18, 0.94, 0.62, false);
+    }
+    return g;
+  }
+
+  // 11. Bohu Fish (薄鱼): Bronze-ochre sturgeon-carp with one central glowing eye ("如鳣鱼而一目")
+  if (entity.id === 'bohu-fish') {
+    addSeaWaveRing(g, mats, castShadow, 1.34);
+    const bodyPts = [
+      new THREE.Vector3(0, 0.48, -0.84),
+      new THREE.Vector3(0, 0.84, -0.14),
+      new THREE.Vector3(0, 0.98, 0.56),
+    ];
+    addPart(g, createTaperedTubeGeometry(bodyPts, (t) => 0.34 * Math.sin(t * Math.PI * 0.82 + 0.24), 14, 8, { ridgeAmp: 0.2 }), mats.ochreScale, 0, 0, 0, castShadow);
+    const snout = addPart(g, new THREE.ConeGeometry(0.18, 0.42, 6), mats.bronze, 0, 0.94, 0.86, castShadow);
+    snout.rotation.x = Math.PI / 2;
+    const eye = addPart(g, new THREE.SphereGeometry(0.1, 9, 8), mats.eyeGold, 0, 1.14, 0.58, false);
+    eye.userData.trait = 'bohuEye';
+    addPart(g, new THREE.SphereGeometry(0.045, 6, 6), mats.eyeDark, 0, 1.14, 0.66, false);
+    return g;
+  }
+
+  // 12. Renyu (人鱼): Four-legged giant salamander-fish arching above northern swells ("如䱱鱼，四足")
+  if (entity.id === 'renyu') {
+    addSeaWaveRing(g, mats, castShadow, 1.36);
+    const bodyPts = [
+      new THREE.Vector3(0, 0.44, -0.86),
+      new THREE.Vector3(0, 0.78, -0.16),
+      new THREE.Vector3(0, 0.94, 0.48),
+    ];
+    addPart(g, createTaperedTubeGeometry(bodyPts, (t) => 0.28 * Math.sin(t * Math.PI * 0.8 + 0.26), 14, 8, { squashY: 0.72 }), mats.emeraldScale, 0, 0, 0, castShadow);
+    addPart(g, new THREE.SphereGeometry(0.24, 9, 8), mats.emeraldScale, 0, 0.96, 0.68, castShadow).scale.set(1.2, 0.68, 1.1);
+    for (const [sx, sz] of [
+      [-1, 0.36],
+      [1, 0.36],
+      [-1, -0.36],
+      [1, -0.36],
+    ]) {
+      const foot = addPart(
+        g,
+        createTaperedTubeGeometry([new THREE.Vector3(sx * 0.2, 0.74, sz), new THREE.Vector3(sx * 0.46, 0.42, sz + 0.1)], () => 0.065, 6, 5),
+        mats.jadeLight,
+        0,
+        0,
+        0,
+        castShadow,
+      );
+      foot.userData.trait = 'renyuFoot';
+    }
+    return g;
+  }
+
+  // 13. Long-Armed Country (长臂国): Coastal mariner wading atop reef clutching two sea fish ("捕鱼水中，两手各操一鱼")
+  if (entity.id === 'changbi-country') {
+    addSeaWaveRing(g, mats, castShadow, 1.44);
+    addPart(g, new THREE.CylinderGeometry(0.46, 0.62, 0.44, 7), mats.darkSlate, 0, 0.22, 0, castShadow);
+    addPart(g, new THREE.CylinderGeometry(0.2, 0.28, 0.88, 8), mats.skinBronze, 0, 0.88, 0, castShadow);
+    const head = createHumanDeityHead(mats, castShadow, { scale: 0.74, skinMat: mats.skinBronze, crownStyle: 'topknot' });
+    head.position.set(0, 1.54, 0.04);
+    g.add(head);
+    for (const side of [-1, 1]) {
+      const armPts = [
+        new THREE.Vector3(side * 0.2, 1.24, 0),
+        new THREE.Vector3(side * 0.78, 1.12, 0.14),
+        new THREE.Vector3(side * 1.18, 0.42, 0.28),
+      ];
+      addPart(g, createTaperedTubeGeometry(armPts, () => 0.06, 10, 6), mats.skinBronze, 0, 0, 0, castShadow);
+      const fish = addPart(g, new THREE.SphereGeometry(0.16, 8, 7), mats.crimsonScale, side * 1.2, 0.42, 0.34, castShadow);
+      fish.scale.set(0.65, 0.75, 1.65);
+      fish.userData.trait = 'changbiFish';
+    }
+    return g;
+  }
+
+  // 14. Lu Fish (鯥): Amphibious ox-fish with wing-ribs & serpent tail ("状如牛，蛇尾有翼")
+  if (entity.id === 'lu-fish') {
+    addSeaWaveRing(g, mats, castShadow, 1.38);
+    const body = addPart(g, new THREE.SphereGeometry(0.46, 10, 8), mats.jade, 0, 0.72, 0.14, castShadow);
+    body.scale.set(0.84, 0.88, 1.56);
+    const tailPts = [
+      new THREE.Vector3(0, 0.68, -0.44),
+      new THREE.Vector3(-0.28, 0.88, -0.88),
+      new THREE.Vector3(0.22, 1.18, -1.2),
+    ];
+    addPart(g, createTaperedTubeGeometry(tailPts, (t) => 0.15 * (1 - t * 0.72), 11, 7), mats.emeraldScale, 0, 0, 0, castShadow);
+    for (const side of [-1, 1]) {
+      const horn = addPart(g, new THREE.ConeGeometry(0.05, 0.26, 6), mats.ivoryHorn, side * 0.18, 1.06, 0.62, castShadow);
+      horn.rotation.z = -side * 0.55;
+      const w = createSculptedWing(mats, mats.azurePlumage, mats.gold, 0.72, 0.28, castShadow, 4);
+      w.position.set(side * 0.34, 0.78, 0.1);
+      w.rotation.z = side * 0.24;
+      if (side < 0) w.scale.x = -1;
+      w.userData.trait = 'luWing';
+      w.userData.animRole = side > 0 ? 'wingRight' : 'wingLeft';
+      g.add(w);
+    }
+    return g;
+  }
+
+  // 15. Ranyi Fish (冉遗之鱼): Six-footed fish with snake head & horse ears ("鱼身蛇首六足")
+  if (entity.id === 'ranyi-fish') {
+    addSeaWaveRing(g, mats, castShadow, 1.36);
+    const bodyPts = [
+      new THREE.Vector3(0, 0.52, -0.82),
+      new THREE.Vector3(0, 0.84, -0.08),
+      new THREE.Vector3(0, 1.06, 0.54),
+    ];
+    addPart(g, createTaperedTubeGeometry(bodyPts, (t) => 0.3 * Math.sin(t * Math.PI * 0.82 + 0.22), 14, 8), mats.emeraldScale, 0, 0, 0, castShadow);
+    const sHead = createDragonSerpentHead(mats, mats.emeraldScale, castShadow, { scale: 0.66, horned: true });
+    sHead.position.set(0, 1.14, 0.68);
+    g.add(sHead);
+    for (let i = 0; i < 6; i++) {
+      const side = i < 3 ? -1 : 1;
+      const zOff = (1 - (i % 3)) * 0.42;
+      const foot = addPart(
+        g,
+        createTaperedTubeGeometry([new THREE.Vector3(side * 0.2, 0.72, zOff), new THREE.Vector3(side * 0.48, 0.38, zOff + 0.08)], () => 0.055, 6, 5),
+        mats.jadeLight,
+        0,
+        0,
+        0,
+        castShadow,
+      );
+      foot.userData.trait = 'ranyiFoot';
+    }
+    return g;
+  }
+
+  // 16. Xiuxiu Fish (鰼鰼之鱼): Magpie fish fanning 10 scale-tipped wings ("状如鹊而十翼")
+  if (entity.id === 'xiuxiu-fish') {
+    addSeaWaveRing(g, mats, castShadow, 1.42);
+    const body = addPart(g, new THREE.SphereGeometry(0.38, 10, 8), mats.indigoScale, 0, 0.84, 0.06, castShadow);
+    body.scale.set(0.68, 0.82, 1.72);
+    const beak = addPart(g, new THREE.ConeGeometry(0.06, 0.24, 6), mats.gold, 0, 0.9, 0.76, castShadow);
+    beak.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 10; i++) {
+      const side = i < 5 ? -1 : 1;
+      const row = i % 5;
+      const z = 0.34 - row * 0.18;
+      const wing = addPart(
+        g,
+        new THREE.BoxGeometry(0.56, 0.045, 0.11),
+        row % 2 === 0 ? mats.waterCrystal : mats.snowWhite,
+        side * 0.46,
+        0.88 + Math.sin(row * 0.7) * 0.08,
+        z,
+        castShadow,
+      );
+      wing.rotation.z = side * (0.28 - row * 0.05);
+      wing.userData.trait = 'xiuxiuWing';
+      addPart(g, new THREE.OctahedronGeometry(0.065, 0), mats.gold, side * 0.74, 0.94 + Math.sin(row * 0.7) * 0.08, z, false);
+    }
+    return g;
+  }
+
+  // 17. Hairy Folk Country (毛民国): Fleece-clad islander on basalt reef orbited by 4 birds ("使四鸟")
+  if (entity.id === 'maomin-country') {
+    addSeaWaveRing(g, mats, castShadow, 1.42);
+    addPart(g, new THREE.CylinderGeometry(0.58, 0.76, 0.48, 7), mats.darkSlate, 0, 0.24, 0, castShadow);
+    addPart(g, new THREE.CylinderGeometry(0.24, 0.32, 0.88, 8), mats.boarHide, 0, 0.92, 0, castShadow);
+    const head = createHumanDeityHead(mats, castShadow, { scale: 0.74, skinMat: mats.skinBronze, crownStyle: 'disheveled' });
+    head.position.set(0, 1.56, 0.04);
+    g.add(head);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.4;
+      const bird = new THREE.Group();
+      bird.position.set(Math.cos(a) * 0.95, 1.48 + (i % 2) * 0.24, Math.sin(a) * 0.95);
+      addPart(bird, new THREE.SphereGeometry(0.11, 7, 6), mats.snowWhite, 0, 0, 0, castShadow).scale.set(0.8, 0.85, 1.4);
+      addPart(bird, new THREE.BoxGeometry(0.36, 0.03, 0.1), mats.azurePlumage, 0, 0.04, 0, castShadow);
+      bird.userData.trait = 'maominBird';
+      bird.userData.animRole = 'bob';
+      g.add(bird);
+    }
+    return g;
+  }
+
   // Four Seas & Bohai / Great Marsh: sculpted curling classical sea waves with white-foam tips + sea-deity jade pillar
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;

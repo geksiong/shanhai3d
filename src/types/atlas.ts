@@ -7,7 +7,9 @@ export type ExpansionPackId =
   | 'sacred-waters'
   | 'wilderness-legends'
   | 'bestiary-homelands'
-  | 'eighteen-scrolls';
+  | 'eighteen-scrolls'
+  | 'mythic-pantheon'
+  | 'celestial-realms';
 
 export type PlacementMode = 'world' | 'waterway' | 'sea' | 'nested';
 

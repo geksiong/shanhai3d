@@ -145,6 +145,20 @@ export const DEITY_SPIRIT_IDS: ReadonlySet<string> = new Set([
   'nuba',
   'chi-you',
   'gun-xirang',
+  // Mythic Pantheon Pack (6 sovereigns, deities & heroes)
+  'taifeng',
+  'huangdi',
+  'yandi-shennong',
+  'zhuanxu',
+  'dijun',
+  'houyi',
+  // Celestial Realms Pack (6 deities & ancestral figures)
+  'gu-zhongshan',
+  'shaohao',
+  'houji',
+  'nuchou',
+  'yanwei',
+  'yanlong',
 ]);
 
 const SCROLL_MATCHERS: ReadonlyArray<{ id: ScrollId; regex: RegExp }> = [

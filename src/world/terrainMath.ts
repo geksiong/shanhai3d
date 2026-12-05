@@ -81,12 +81,25 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: 16.0, z: -1.0, height: 7.2, radius: 7.0, sharpness: 1.95 }, // Mount Manqu (蔓渠之山)
   { x: 6.5, z: -15.8, height: 7.4, radius: 7.0, sharpness: 2.0 }, // Mount Jinli (堇理之山)
 
-  // Eighteen Scrolls Compendium — 5 Inner Continent Peaks
+  // Eighteen Scrolls Compendium — 4 Inner Continent Peaks
   { x: -8.5, z: -14.5, height: 6.8, radius: 6.2, sharpness: 1.9 }, // Mount Shaoshi / Dishiu (少室之山 · 帝休)
   { x: -37.0, z: 6.5, height: 7.6, radius: 6.6, sharpness: 2.0 }, // Mount Zhang'e / Zheng (章莪之山 · 狰)
-  { x: -18.5, z: -6.2, height: 7.2, radius: 6.6, sharpness: 1.95 }, // Mount Yin / Tiangou (阴山 · 天狗)
   { x: -23.5, z: -35.5, height: 8.0, radius: 7.4, sharpness: 2.0 }, // Mount Shaoxian / Yayu (少咸之山 · 窫窳)
   { x: 38.0, z: -11.5, height: 7.4, radius: 6.6, sharpness: 1.95 }, // Mount Geng / Zhuru (耿山 · 朱獳)
+
+  // Mythic Pantheon Pack — 4 Inner Continent Peaks
+  { x: -2.5, z: 34.5, height: 7.4, radius: 6.4, sharpness: 1.95 }, // Changyou (长右之山)
+  { x: -4.0, z: 20.0, height: 6.8, radius: 6.0, sharpness: 1.9 }, // Lili (柜山 · 狸力)
+  { x: 11.5, z: -31.5, height: 7.6, radius: 6.4, sharpness: 2.0 }, // Zhuhuai (北岳之山 · 诸怀)
+  { x: 32.0, z: 16.0, height: 7.2, radius: 6.4, sharpness: 1.95 }, // Longzhi (凫丽之山 · 蠪侄)
+
+  // Celestial Realms Pack — 6 Inner Continent Peaks
+  { x: -20.0, z: 12.0, height: 7.2, radius: 5.8, sharpness: 2.0 }, // Qinyuan (昆仑之丘 · 钦原)
+  { x: -14.0, z: 32.0, height: 7.4, radius: 6.2, sharpness: 1.95 }, // Yong Owl (令丘之山 · 颙)
+  { x: 3.8, z: -33.2, height: 7.8, radius: 6.2, sharpness: 2.0 }, // Gu — Dragon-Son (钟山之东 · 鼓)
+  { x: 4.0, z: -24.0, height: 7.4, radius: 6.0, sharpness: 1.95 }, // Huanshu (带山 · 䑏疏)
+  { x: 20.0, z: -14.0, height: 7.0, radius: 5.8, sharpness: 2.0 }, // Lingling (空桑之山 · 軨軨)
+  { x: 30.0, z: 8.0, height: 7.4, radius: 6.2, sharpness: 1.95 }, // Dongdong (泰山 · 狪狪)
 ];
 
 /**
@@ -95,9 +108,9 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
  * isolated oceanic space for solitary islands (e.g. Kui at 7,000 li, North Pole Pillar, Women's Isle).
  */
 export const OUTER_CONTINENT_SHELVES: readonly MountainPeakSpec[] = [
-  // East: Penglai–LieGushe–Gentlemen–Giants Immortal Subcontinent
+  // East: Penglai–LieGushe–Gentlemen–Shebishi–Giants Immortal Subcontinent
   { x: 86.0, z: -5.0, height: 4.1, radius: 16.5, sharpness: 1.25 },
-  { x: 96.0, z: -3.0, height: 3.9, radius: 14.5, sharpness: 1.25 },
+  { x: 96.0, z: 4.0, height: 3.9, radius: 15.0, sharpness: 1.25 },
   // East: Tang Valley Solar Island (Fusang + Yushiqie) separated by sea strait
   { x: 103.0, z: 28.5, height: 4.0, radius: 12.0, sharpness: 1.3 },
   // East: Near-shore Wu-Gufeng Headland (low coastal Thunder Marsh + Mount Gufeng)
@@ -123,10 +136,25 @@ export const OUTER_CONTINENT_SHELVES: readonly MountainPeakSpec[] = [
 
   // North: Northwest Twilight Massif (Zhulong + Xiangliu)
   { x: -46.0, z: -75.0, height: 4.2, radius: 13.0, sharpness: 1.3 },
+  // East: Dawn Sea Bridge (Di Jun) linking Penglai–Wang Hai
+  { x: 82.0, z: -34.0, height: 3.9, radius: 11.5, sharpness: 1.3 },
+  // South: Cangwu–Flame Emperor Peninsula & Yanhuo Cape
+  { x: -18.0, z: 96.0, height: 4.1, radius: 13.5, sharpness: 1.28 },
+  { x: 20.0, z: 100.0, height: 4.0, radius: 13.0, sharpness: 1.28 },
+  // West: Western Plateau extension toward Huangdi
+  { x: -102.0, z: -34.0, height: 4.4, radius: 12.5, sharpness: 1.3 },
   // North: Broad Northern Wilderness Tundra Continent (Xunmu + Youdu + Nüba + Qiongqiong + Chi You + Jiliang)
   { x: -10.0, z: -87.0, height: 4.2, radius: 17.5, sharpness: 1.22 },
   { x: 14.0, z: -88.0, height: 4.2, radius: 17.5, sharpness: 1.22 },
   { x: 24.0, z: -82.0, height: 3.9, radius: 13.5, sharpness: 1.25 },
+  // Celestial Realms outer cluster shelves (preserving open-ocean straits)
+  { x: -100.0, z: -12.0, height: 4.2, radius: 13.5, sharpness: 1.28 }, // Shaohao–Qigong western plateau
+  { x: -94.0, z: 20.0, height: 3.9, radius: 13.5, sharpness: 1.28 }, // Nuchou–Yibi western coastal ridge
+  { x: -38.0, z: 92.0, height: 4.1, radius: 12.5, sharpness: 1.28 }, // Houji–Duguang southern terrace
+  { x: 16.0, z: 80.0, height: 3.8, radius: 11.5, sharpness: 1.3 }, // Guilin–Pierced-Chest southern isle chain
+  { x: -42.0, z: -90.0, height: 4.1, radius: 12.0, sharpness: 1.3 }, // Yanwei NW cape
+  { x: 95.0, z: 42.0, height: 3.9, radius: 11.0, sharpness: 1.3 }, // Heichi eastern island
+  { x: 98.0, z: -20.0, height: 3.9, radius: 11.0, sharpness: 1.3 }, // Xuangu eastern headland
 ];
 
 /**
@@ -139,8 +167,8 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: 89.0, z: -18.0, height: 8.6, radius: 9.4, sharpness: 1.95 }, // Mount Lie-Gushe
   { x: 92.0, z: -3.0, height: 7.8, radius: 9.8, sharpness: 1.8 }, // Country of Gentlemen
   { x: 80.0, z: 3.0, height: 7.6, radius: 9.2, sharpness: 1.9 }, // Goumang Isle
-  { x: 88.0, z: 12.0, height: 8.6, radius: 9.4, sharpness: 1.95 }, // Shebishi
-  { x: 104.0, z: -6.0, height: 8.4, radius: 9.6, sharpness: 1.9 }, // Country of Giants
+  { x: 90.0, z: 8.0, height: 8.6, radius: 9.4, sharpness: 1.95 }, // Shebishi (south of Country of Gentlemen)
+  { x: 100.0, z: 14.0, height: 8.4, radius: 9.6, sharpness: 1.9 }, // Country of Giants (south of Shebishi)
 
   { x: 101.0, z: 35.0, height: 8.4, radius: 10.6, sharpness: 1.8 }, // Fusang Sun-Tree Isle (hub)
   { x: 105.0, z: 22.0, height: 8.4, radius: 9.6, sharpness: 1.95 }, // Rain-Master's Spirit (north of Fusang)
@@ -159,9 +187,9 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: -6.0, z: 76.0, height: 9.0, radius: 10.4, sharpness: 1.85 }, // Mount Luwu (hub)
 
   { x: 32.0, z: 85.0, height: 8.4, radius: 9.6, sharpness: 1.95 }, // Twin-Winged Birds (Biyi)
-  { x: 45.0, z: 79.0, height: 8.4, radius: 9.8, sharpness: 1.9 }, // Pierced-Chest Country
+  { x: 28.0, z: 72.0, height: 8.4, radius: 9.8, sharpness: 1.9 }, // Pierced-Chest Country (west of Cross-Shinned)
   { x: 42.0, z: 96.0, height: 8.6, radius: 10.8, sharpness: 1.78 }, // Land of Feathered Folk (hub)
-  { x: 26.0, z: 102.0, height: 8.6, radius: 9.8, sharpness: 1.95 }, // Huantou
+  { x: 28.0, z: 92.0, height: 8.6, radius: 9.8, sharpness: 1.95 }, // Huantou (north of Fire-Eating Country)
 
   { x: 6.0, z: 98.0, height: 9.4, radius: 10.0, sharpness: 2.0 }, // Zhurong — Fire Cape
   { x: -8.0, z: 110.0, height: 9.2, radius: 10.2, sharpness: 1.95 }, // Crimson Maple of Mount Song
@@ -177,9 +205,10 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
 
   { x: -72.0, z: -2.0, height: 9.0, radius: 9.8, sharpness: 2.0 }, // Erfu's Minister Wei — Mount Shushu
   { x: -86.0, z: 6.0, height: 9.2, radius: 10.0, sharpness: 1.98 }, // Xing Tian — Mount Changyang
-  { x: -100.0, z: 2.0, height: 8.8, radius: 10.0, sharpness: 1.92 }, // Qigong Country
-  { x: -80.0, z: 22.0, height: 9.2, radius: 11.2, sharpness: 1.78 }, // Country of White Folk (hub, lone coast isle)
-  { x: -102.0, z: 24.0, height: 9.2, radius: 10.4, sharpness: 1.88 }, // Country of Women ("水周之" moated isle)
+  { x: -110.0, z: -14.0, height: 9.0, radius: 10.0, sharpness: 1.92 }, // Qigong Country (north of One-Armed)
+  { x: -80.0, z: 22.0, height: 9.2, radius: 11.2, sharpness: 1.78 }, // Country of White Folk (hub, north of Longyu)
+  { x: -100.0, z: 2.0, height: 9.2, radius: 10.4, sharpness: 1.88 }, // Country of Women (north of Shaman Xian)
+  { x: -70.0, z: -18.0, height: 9.0, radius: 9.8, sharpness: 1.98 }, // Mount Yin / Tiangou (west of Zhang'e)
 
   // Solitary western sea-crossing crag & far-SW Tianmu Plain
   { x: -74.0, z: 42.0, height: 9.8, radius: 11.4, sharpness: 1.8 }, // Mount Yiwang (hub, lone sea crag)
@@ -199,6 +228,31 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   // Bridge isle toward Penglai & extreme isolated northern polar drain pillar
   { x: 46.0, z: -66.0, height: 9.4, radius: 11.2, sharpness: 1.78 }, // Linshi Country (hub)
   { x: 44.0, z: -106.0, height: 10.8, radius: 11.4, sharpness: 1.88 }, // North Pole Heaven Pillar (hub, lone polar peak)
+
+  // ================= MYTHIC PANTHEON: 11 OUTER PEAKS =================
+  { x: 82.0, z: -32.0, height: 9.4, radius: 9.8, sharpness: 2.0 }, // Di Jun — High Sky Sovereign
+  { x: 112.0, z: 22.0, height: 9.2, radius: 9.8, sharpness: 1.98 }, // Houyi — Celestial Archer
+  { x: 18.0, z: 106.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Fire-Eating Country (south of Huantou)
+  { x: -16.0, z: 86.0, height: 9.4, radius: 10.2, sharpness: 2.0 }, // Mount Cangwu
+  { x: -20.0, z: 104.0, height: 9.6, radius: 10.2, sharpness: 2.0 }, // Yandi — Flame Emperor
+  { x: -86.0, z: -19.0, height: 9.2, radius: 9.8, sharpness: 1.95 }, // Country of Xuanyuan
+  { x: -86.0, z: 16.0, height: 8.8, radius: 9.6, sharpness: 1.95 }, // Kingdom of Shaman Xian
+  { x: -74.0, z: -34.0, height: 9.6, radius: 9.8, sharpness: 2.0 }, // Mount Jishi
+  { x: -106.0, z: -34.0, height: 10.6, radius: 10.4, sharpness: 2.05 }, // Huangdi — Yellow Emperor
+  { x: 22.0, z: -76.0, height: 8.4, radius: 9.4, sharpness: 1.95 }, // Long-Eared Country
+  { x: -8.0, z: -102.0, height: 10.2, radius: 10.4, sharpness: 2.0 }, // Zhuanxu — Sovereign of the North
+
+  // ================= CELESTIAL REALMS: 10 OUTER PEAKS =================
+  { x: -96.0, z: -8.0, height: 9.8, radius: 10.0, sharpness: 2.0 }, // Shaohao — White Sovereign
+  { x: -88.0, z: 30.0, height: 9.0, radius: 9.8, sharpness: 1.95 }, // Nüchou — Shamaness Under Ten Suns
+  { x: -104.0, z: 14.0, height: 9.0, radius: 9.8, sharpness: 1.95 }, // One-Armed Country (south of Qigong)
+  { x: -36.0, z: 98.0, height: 9.4, radius: 10.2, sharpness: 1.98 }, // Houji — Lord of the Hundred Grains
+  { x: 45.0, z: 79.0, height: 8.6, radius: 9.6, sharpness: 1.95 }, // Cross-Shinned Country (east of Pierced-Chest)
+  { x: 8.0, z: 88.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Eight Cassia Trees of Guilin
+  { x: -4.0, z: -74.0, height: 8.8, radius: 9.6, sharpness: 1.95 }, // Hollow-Bellied Country
+  { x: -40.0, z: -96.0, height: 9.6, radius: 10.0, sharpness: 2.0 }, // Yanwei — Twin-Headed Serpent
+  { x: 92.0, z: 46.0, height: 8.6, radius: 9.6, sharpness: 1.95 }, // Black-Teeth Country
+  { x: 102.0, z: -24.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Black-Legged Country
 ];
 
 export const MASSIF_PEAKS: readonly MountainPeakSpec[] = [

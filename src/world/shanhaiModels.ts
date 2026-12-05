@@ -12,14 +12,17 @@ import { DEITY_SERPENT_SCULPTURE_BUILDERS } from './models/deitiesSerpentsModels
 import { HOMELAND_SCULPTURE_BUILDERS } from './models/homelandsModels';
 import { BESTIARY_PACK_SCULPTURE_BUILDERS } from './models/bestiaryPackModels';
 import { EIGHTEEN_SCROLLS_SCULPTURE_BUILDERS } from './models/eighteenScrollsModels';
+import { MYTHIC_PANTHEON_SCULPTURE_BUILDERS } from './models/mythicPantheonModels';
+import { CELESTIAL_REALMS_SCULPTURE_BUILDERS } from './models/celestialRealmsModels';
 
 export { buildRiverWaystone, buildSeaSculpture };
 export type { SculptureBuilder };
 
 /**
  * Complete registry mapping every world & nested entity ID across Core Atlas (40),
- * Great Wilderness Nested Realm (15), Bestiary & Sacred Homelands (40), and
- * Eighteen Scrolls & Great Seas (31 world/nested) to its bespoke 3D sculpture.
+ * Great Wilderness Nested Realm (15), Bestiary & Sacred Homelands (40),
+ * Eighteen Scrolls & Great Seas (31 world/nested), and Mythic Pantheon (20 world/nested)
+ * to its bespoke 3D sculpture.
  */
 export const BESPOKE_SCULPTURE_BUILDERS: Readonly<Record<string, SculptureBuilder>> = {
   ...LANDMARK_SCULPTURE_BUILDERS,
@@ -28,6 +31,8 @@ export const BESPOKE_SCULPTURE_BUILDERS: Readonly<Record<string, SculptureBuilde
   ...HOMELAND_SCULPTURE_BUILDERS,
   ...BESTIARY_PACK_SCULPTURE_BUILDERS,
   ...EIGHTEEN_SCROLLS_SCULPTURE_BUILDERS,
+  ...MYTHIC_PANTHEON_SCULPTURE_BUILDERS,
+  ...CELESTIAL_REALMS_SCULPTURE_BUILDERS,
 };
 
 /**

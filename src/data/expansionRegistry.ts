@@ -15,6 +15,8 @@ import {
   EIGHTEEN_SCROLLS_RAW_NESTED,
   EIGHTEEN_SCROLLS_WORLD_AND_SEA,
 } from './packs/eighteenScrollsPack';
+import { MYTHIC_PANTHEON_ENTITIES } from './packs/mythicPantheonPack';
+import { CELESTIAL_REALMS_ENTITIES } from './packs/celestialRealmsPack';
 
 /**
  * Declarative Expansion Pack Registry.
@@ -68,6 +70,24 @@ export const EXPANSION_PACKS: readonly ExpansionPackMetadata[] = [
       'Forty celebrated spirits, sovereigns, peoples, and oceanic prodigies spanning every single one of the eighteen canonical scrolls across the enlarged Four Seas and outer islands.',
     order: 5,
   },
+  {
+    id: 'mythic-pantheon',
+    nameEn: 'Sovereigns, Kingdoms & Bestiary Pantheon',
+    nameZh: '山海帝灵邦国志',
+    shortLabel: 'Mythic Pantheon',
+    description:
+      'Twenty-four iconic primordial sovereigns, heroes, overseas nations, and mountain-and-sea wonders uniting Huangdi, Yandi, Di Jun, Zhuanxu, and Houyi with classic fauna.',
+    order: 6,
+  },
+  {
+    id: 'celestial-realms',
+    nameEn: 'Celestial Marvels & Ancient Peoples',
+    nameZh: '山海灵迹群国志',
+    shortLabel: 'Celestial Marvels',
+    description:
+      'Twenty-four classic wonders including White Sovereign Shaohao, Houji, Shamaness Nüchou, Yanwei, Eight Cassias of Guilin, winged sea prodigies, and far overseas nations.',
+    order: 7,
+  },
 ];
 
 export const PACK_LOOKUP: Readonly<Record<ExpansionPackId, ExpansionPackMetadata>> =
@@ -82,6 +102,8 @@ const baseEntities: ShanHaiEntity[] = [
   ...SACRED_WATERS_ENTITIES,
   ...BESTIARY_HOMELANDS_HUBS,
   ...EIGHTEEN_SCROLLS_WORLD_AND_SEA,
+  ...MYTHIC_PANTHEON_ENTITIES.filter((e) => e.placementMode !== 'nested'),
+  ...CELESTIAL_REALMS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
 ];
 const baseById = new Map<string, ShanHaiEntity>(baseEntities.map((e) => [e.id, e]));
 
@@ -89,6 +111,8 @@ const allRawNestedEntities: ShanHaiEntity[] = [
   ...WILDERNESS_LEGENDS_RAW_ENTITIES,
   ...BESTIARY_HOMELANDS_RAW_CREATURES,
   ...EIGHTEEN_SCROLLS_RAW_NESTED,
+  ...MYTHIC_PANTHEON_ENTITIES.filter((e) => e.placementMode === 'nested'),
+  ...CELESTIAL_REALMS_ENTITIES.filter((e) => e.placementMode === 'nested'),
 ];
 
 const rawGroupedByHub = new Map<string, ShanHaiEntity[]>();
@@ -103,7 +127,7 @@ const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
   'mount-kunlun': 0.3491,
   'mount-taishi': 0.35,
   'mount-gumi': 0.9,
-  'mount-zhong': 1.9,
+  'mount-zhong': 1.5,
   'denglin-grove': 4.5379,
   'mount-niuyang': 3.927,
   'mount-xiaoci': 2.0944,
@@ -112,6 +136,12 @@ const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
   'mount-qingyao': 2.4435,
   'mount-manqu': 4.7997,
   'mount-jinli': 1.7453,
+  'mount-qingqiu': 0.3,
+  'mount-cangwu': 5.2,
+  'duguang-plain': 1.6,
+  dijun: 5.2,
+  xiwangmu: 3.5,
+  'mount-qiaoming': 1.85,
 };
 
 const resolvedNestedEntities: ShanHaiEntity[] = allRawNestedEntities.map((raw) => {

@@ -3,7 +3,7 @@ import type { PlacementMode, TravelerVehicle } from '../types/atlas';
 
 /**
  * Playable circular boundary beyond the outer continents and solitary far-sea peaks
- * (compass ring sits near r = 124; all 148 entities including Kui at 7,000 li and Great Abyss sit inside r <= 122).
+ * (compass ring sits near r = 124; all 172 entities including Kui at 7,000 li and Great Abyss sit inside r <= 122).
  */
 export const WORLD_EDGE_RADIUS = 128.0;
 
