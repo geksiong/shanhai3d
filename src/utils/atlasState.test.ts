@@ -59,9 +59,10 @@ test('filterEntities searches English, Chinese, archetype, Classic division, and
     { searchQuery: '', realm: 'all', archetype: 'deity', classic: 'all', discovery: 'all' },
     [],
   );
-  assert.equal(byDeities.length, 21);
+  assert.equal(byDeities.length, 33);
   assert.ok(byDeities.some((e) => e.id === 'xiwangmu'));
   assert.ok(byDeities.some((e) => e.id === 'nuwa'));
+  assert.ok(byDeities.some((e) => e.id === 'changxi'));
   assert.ok(!byDeities.some((e) => e.id === 'nine-tailed-fox'));
 
   const byBeasts = filterEntities(
@@ -69,9 +70,10 @@ test('filterEntities searches English, Chinese, archetype, Classic division, and
     { searchQuery: '', realm: 'all', archetype: 'beast', classic: 'all', discovery: 'all' },
     [],
   );
-  assert.equal(byBeasts.length, 36);
+  assert.equal(byBeasts.length, 54);
   assert.ok(byBeasts.some((e) => e.id === 'nine-tailed-fox'));
   assert.ok(byBeasts.some((e) => e.id === 'boyi'));
+  assert.ok(byBeasts.some((e) => e.id === 'zheng'));
 
   const byWaters = filterEntities(
     SHAN_HAI_ENTITIES,
@@ -95,7 +97,7 @@ test('filterEntities searches English, Chinese, archetype, Classic division, and
     { searchQuery: '', realm: 'all', archetype: 'all', classic: 'div:wilderness', discovery: 'all' },
     [],
   );
-  assert.equal(mountainsDiv.length + seasDiv.length + wildernessDiv.length, 108);
+  assert.equal(mountainsDiv.length + seasDiv.length + wildernessDiv.length, 148);
   assert.ok(mountainsDiv.length > 0 && seasDiv.length > 0 && wildernessDiv.length > 0);
 
   // Scroll filter surfaces cross-cited entities (e.g. Mount Buzhou cites 西次三经 · 大荒西经)
@@ -179,7 +181,7 @@ test('resolveVisibleAtlasEntityIds mirrors Index filters while in Index and fall
     southFiltered,
     'deity',
   );
-  assert.equal(visibleWhenClosed.size, 21);
+  assert.equal(visibleWhenClosed.size, 33);
   assert.ok(visibleWhenClosed.has('nuwa'));
   assert.equal(visibleWhenClosed.has('mount-ji'), false);
 });
@@ -192,25 +194,25 @@ test('computeProgress tallies deities, beasts, lands, waters, cardinal direction
   progress = markEntityDiscovered(progress, 'boyi');
 
   const summary = computeProgress(SHAN_HAI_ENTITIES, progress);
-  assert.equal(summary.totalCount, 108);
+  assert.equal(summary.totalCount, 148);
   assert.equal(summary.discoveredCount, 5);
   assert.equal(summary.favoriteCount, 1);
   assert.equal(summary.deitiesDiscovered, 1);
-  assert.equal(summary.deitiesTotal, 21);
+  assert.equal(summary.deitiesTotal, 33);
   assert.equal(summary.beastsDiscovered, 2);
-  assert.equal(summary.beastsTotal, 36);
+  assert.equal(summary.beastsTotal, 54);
   assert.equal(summary.locationsDiscovered, 1);
   assert.equal(summary.creaturesDiscovered, 3);
   assert.equal(summary.watersDiscovered, 1);
-  assert.equal(summary.creaturesTotal, 57);
-  assert.equal(summary.locationsTotal, 38);
+  assert.equal(summary.creaturesTotal, 87);
+  assert.equal(summary.locationsTotal, 48);
   assert.equal(summary.watersTotal, 13);
-  assert.equal(summary.percentage, Math.round((5 / 108) * 100));
+  assert.equal(summary.percentage, Math.round((5 / 148) * 100));
 
   assert.equal(summary.byClassic.length, 3);
   assert.equal(
     summary.byClassic.reduce((acc, c) => acc + c.total, 0),
-    108,
+    148,
   );
   assert.equal(
     summary.byClassic.reduce((acc, c) => acc + c.discovered, 0),

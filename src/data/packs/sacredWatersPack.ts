@@ -168,7 +168,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'east',
     chapterZh: '海外东经 · 大荒东经',
     chapterEn: 'Classic of Regions Beyond the Eastern Sea',
-    coordinates: { x: 52, z: 2 },
+    coordinates: { x: 58, z: 2 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#2C6A73',
     omenOrNature: 'Solar Horizon Separating Inner Peaks from Immortal Isles',
@@ -199,7 +199,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'south',
     chapterZh: '海外南经 · 大荒南经',
     chapterEn: 'Classic of Regions Beyond the Southern Sea',
-    coordinates: { x: 2, z: 52 },
+    coordinates: { x: 2, z: 58 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#2F6F63',
     omenOrNature: 'Warm Maritime Channel Before Feathered Kingdoms & Fire Deities',
@@ -230,7 +230,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'west',
     chapterZh: '海外西经 · 大荒西经',
     chapterEn: 'Classic of Regions Beyond the Western Sea',
-    coordinates: { x: -52, z: 2 },
+    coordinates: { x: -58, z: 2 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#35546A',
     omenOrNature: 'Twilight Channel Between Kunlun & Mount Buzhou',
@@ -261,7 +261,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'north',
     chapterZh: '海外北经 · 大荒北经',
     chapterEn: 'Classic of Regions Beyond the Northern Sea',
-    coordinates: { x: -2, z: -52 },
+    coordinates: { x: -2, z: -58 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#243B4A',
     omenOrNature: 'Frigid Polar Strait Before Mount Youdu & Xiangliu',
@@ -294,7 +294,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'east',
     chapterZh: '大荒东经',
     chapterEn: 'Classic of the Great Wilderness: East',
-    coordinates: { x: 76, z: -22 },
+    coordinates: { x: 114, z: -42 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#1F4B58',
     omenOrNature: 'Bottomless Eastern Trench & Realm of Shaohao',
@@ -328,19 +328,19 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     coordinates: { x: -46.8, z: 25.8 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#B68A45',
-    omenOrNature: 'Flowing Golden Desert Stream Issuing from Mount Zhong',
+    omenOrNature: 'Sweeping Golden Desert Stream Issuing from Mount Zhong',
     summary:
-      'A drifting river of golden desert dunes issuing from Mount Zhong, sweeping westward and then southward past the Mound of Kunlun before pouring into the southwestern sea.',
+      'A vast, sweeping desert river of golden dunes issuing from Mount Zhong, curving westward and southward past Mount Kunlun before pouring into the southwestern sea.',
     historicalDescription: [
-      'In archaic Chinese geography, the Shifting Sands (Liusha)—reflecting real memory of the Taklamakan and Badain Jaran deserts—were conceived like a liquid frontier river of moving sand.',
-      'The Shan Hai Jing traces Liusha directly from Mount Zhong in the north, sweeping westward and turning south past Kunlun into the southwestern sea near the Black River.',
+      'In archaic Chinese geography, the Shifting Sands (Liusha)—reflecting real memory of the Taklamakan and Badain Jaran deserts—were conceived as a vast flowing sea and desert stream of moving sand.',
+      'The Shan Hai Jing traces Liusha directly from Mount Zhong in the north, sweeping broadly westward and turning south past Kunlun into the southwestern sea near the Black River.',
     ],
     originalChinese:
       '流沙出钟山，西行又南行昆仑之虚，西南入海，黑水之山。',
     englishTranslation:
       'The Shifting Sands issue from Mount Zhong, sweep westward and then southward past the Mound of Kunlun, and flow southwest into the sea near the Mountain of the Black River.',
     appearanceOrGeography:
-      'Sweeping golden-ochre sand course curving from Mount Zhong past Kunlun’s western marches into the southwestern coastal sea.',
+      'Broad, sweeping golden-ochre desert dune stream curving from Mount Zhong past Kunlun’s western marches into the southwestern coastal sea.',
     culturalSignificance:
       'Iconic western desert frontier of Chinese antiquity, later immortalized in Journey to the West.',
   },
@@ -382,7 +382,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     catalogNumber: 'SHJ-WTR12',
     packId: 'sacred-waters',
     placementMode: 'sea',
-    nameEn: 'Youze — Jade Salt Marsh',
+    nameEn: 'Youze — Jade Salt Lake',
     nameZh: '泑泽',
     pinyin: 'Yǒuzé',
     category: 'water',
@@ -392,19 +392,19 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     coordinates: { x: -18.2, z: -13.2 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#3A746E',
-    omenOrNature: 'Subterranean-Fed Inland Sea East of Mount Kunlun',
+    omenOrNature: 'Subterranean-Fed Desert Salt Lake East of Mount Kunlun',
     summary:
       'The shimmering inland salt lake east of Mount Kunlun where the primordial Yellow River gathers, swirls beneath the mountains, and surges onward toward the Central Plains.',
     historicalDescription: [
-      'Known historically as the mythological counterpart of Lop Nur in the Tarim Basin, Youze ("Dark-Glinting Marsh") holds a pivotal place in the Classic of the Western Mountains: the Yellow River pours from Kunlun into Youze’s depths, where its waters flow underground before bursting forth again toward the east.',
+      'Known historically as the mythological counterpart of Lop Nur in the Tarim Basin, Youze ("Dark-Glinting Salt Lake") holds a pivotal place in the Classic of the Western Mountains: the Yellow River pours from Kunlun into Youze’s depths, where its waters flow underground before bursting forth again toward the east.',
       'Classical Han geographers marveled that its waters neither overflowed in summer flood nor ran dry in winter drought, treating Youze as the hidden hydrological heart of the western interior.',
     ],
     originalChinese:
       '又西北三百七十里，曰不周之山……东望泑泽，河水所潜也，其源浑浑泡泡。',
     englishTranslation:
-      'Three hundred and seventy li farther northwest rises Mount Buzhou... Gazing eastward lies Youze Marsh, where the Yellow River sinks beneath the earth, its wellsprings surging and bubbling endlessly.',
+      'Three hundred and seventy li farther northwest rises Mount Buzhou... Gazing eastward lies Youze Lake, where the Yellow River sinks beneath the earth, its wellsprings surging and bubbling endlessly.',
     appearanceOrGeography:
-      'High-basin turquoise-jade inland lake nestled in the valley between Mount Kunlun, Xiwangmu’s Jade Mountain, and Mount Zhong.',
+      'High-basin turquoise-jade inland salt lake nestled in the valley between Mount Kunlun, Xiwangmu’s Jade Mountain, and Mount Zhong.',
     culturalSignificance:
       'Famous ancient inland sea linking Kunlun’s sacred springs to the historical Silk Road mystery of Lop Nur.',
   },
@@ -420,23 +420,23 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'north',
     chapterZh: '海外北经 · 大荒北经',
     chapterEn: 'Classic Beyond the Northern Sea & Great Wilderness: North',
-    coordinates: { x: 5, z: -34 },
+    coordinates: { x: 7.0, z: -39.2 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#2C5C68',
-    omenOrNature: 'Thousand-Li Inland Sea of the Northern Plains',
+    omenOrNature: 'Thousand-Li Coastal Marsh Lagoon of the Northern Shore',
     summary:
-      'The vast northern inland lake spanning a thousand li—the final destination sought by the thirsty giant Kua Fu and the great moulting grounds of migratory birds.',
+      'The vast northern coastal marshland spanning a thousand li along the Northern Sea shore—the final destination sought by the thirsty giant Kua Fu and the great moulting grounds of migratory waterbirds.',
     historicalDescription: [
-      'When Kua Fu raced the sun and drank dry both the Yellow and Wei Rivers, he turned north toward this immense inland lake—called simply Daze ("Great Marsh") or Hanhai—though he perished upon the road before reaching its cool shores.',
-      'The Great Wilderness Northern Classic adds a striking natural-history detail: measuring a thousand li across, the Great Marsh is where flocks of northern birds gather each season to shed and renew their plumage.',
+      'When Kua Fu raced the sun and drank dry both the Yellow and Wei Rivers, he turned north toward this immense coastal marsh—called simply Daze ("Great Marsh") or Hanhai—though he perished upon the road before reaching its cool shores.',
+      'The Great Wilderness Northern Classic adds a striking natural-history detail: measuring a thousand li across, the Great Marsh is where flocks of northern birds gather along the coast each season to shed and renew their plumage.',
     ],
     originalChinese:
       '河、渭不足，北饮大泽。未至，道渴而死……又有大泽方千里，群鸟所解。',
     englishTranslation:
       'Finding the Yellow and Wei Rivers insufficient, he turned north to drink from the Great Marsh, yet perished of thirst upon the road... There is also a Great Marsh a thousand li square, where all the flocks of birds gather to molt.',
     appearanceOrGeography:
-      'Broad indigo-teal inland basin set into the northern plain east of Mount Zhong.',
+      'Broad indigo-teal coastal marsh lagoon set along the northern shoreline east of Mount Qiaoming.',
     culturalSignificance:
-      'Iconic northern inland sea of the Kua Fu myth and classical Chinese accounts of northern steppe lakes.',
+      'Iconic northern coastal marsh of the Kua Fu myth and classical Chinese accounts of migratory wetlands.',
   },
 ];

@@ -1,7 +1,7 @@
 # 《山海經》全目索引與應用實現狀態
 # Shan Hai Jing — Complete Entity Catalog & Implementation Status
 
-> This catalog indexes the realms, classics, seas, deities, mythical creatures, overseas countries & peoples, mountains, sacred landmarks/flora, and rivers extracted directly from the complete 18-scroll original Chinese text in [`shanhaijing-original-chinese.md`](./shanhaijing-original-chinese.md), cross-referenced against all **108 interactive 3D entries** implemented across `Core Atlas` (40), `Sacred Waters` (13), `Wilderness Legends` (15), and `Bestiary & Sacred Homelands` (40).
+> This catalog indexes the realms, classics, seas, deities, mythical creatures, overseas countries & peoples, mountains, sacred landmarks/flora, and rivers extracted directly from the complete 18-scroll original Chinese text in [`shanhaijing-original-chinese.md`](./shanhaijing-original-chinese.md), cross-referenced against **148 interactive 3D entries** implemented across `Core Atlas` (40), `Sacred Waters` (13), `Wilderness Legends` (15), `Bestiary & Sacred Homelands` (40), and `Eighteen Scrolls & Great Seas` (40).
 
 ### Status Legend
 
@@ -25,7 +25,7 @@
 | Mountains & Peaks (名山丘嶽) | 529 | 26 | 19 | 484 |
 | Rivers, Marshes & Sacred Waters (江河淵澤) | 291 | 15 | 10 | 266 |
 
-*Note: Several figures span multiple mythological roles (for example, Zhulong is both a deity and a dragon, and Mount Kunlun / Fusang / Penglai appear under both Mountains and Sacred Landmarks). Across all four expansion packs, there are **108 unique interactive 3D entries** in the app: 40 Core Atlas + 13 Sacred Waters & Four Seas + 15 Great Wilderness & Nested Realms + 40 Bestiary & Sacred Homelands (58 creatures/deities + 37 legendary locations/homelands + 13 rivers/seas/marshes).*
+*Note: Several figures span multiple mythological roles (for example, Zhulong is both a deity and a dragon, and Mount Kunlun / Fusang / Penglai appear under both Mountains and Sacred Landmarks). Across all five expansion packs, there are **148 unique interactive 3D entries** in the app: 40 Core Atlas + 13 Sacred Waters & Four Seas + 15 Great Wilderness & Nested Realms + 40 Bestiary & Sacred Homelands + 40 Eighteen Scrolls & Great Seas (87 creatures/deities + 48 legendary locations/homelands + 13 rivers/seas/marshes, including 9 oceanic creatures & sea-peoples inside the enlarged Four Seas).*
 
 ## 2. Quick Reference: All 108 Implemented App Entries
 

@@ -42,13 +42,13 @@ export const INLAND_SEA_BASINS: readonly InlandSeaSpec[] = [
     rotation: 0.22,
   },
   {
-    // Great Marsh (大泽 / 瀚海) — vast northern plain inland lake sought by Kua Fu
+    // Great Marsh (大泽 / 瀚海) — vast northern coastal lagoon sought by Kua Fu
     id: 'great-marsh',
-    center: [5, -34],
-    rx: 6.2,
-    rz: 4.5,
+    center: [7.0, -39.2],
+    rx: 5.8,
+    rz: 4.4,
     carveDepth: 3.9,
-    rotation: -0.1,
+    rotation: -0.08,
   },
 ];
 
@@ -150,8 +150,8 @@ export const SHIFTING_SANDS_SPEC: RiverHydrologySpec = {
     [-43.5, 22.8],
     [-46.8, 25.8],
   ],
-  width: 2.55,
-  carveDepth: 0.46,
+  width: 5.4,
+  carveDepth: 0.42,
   colorHex: '#C99A49',
 };
 
@@ -256,7 +256,7 @@ const SHIFTING_SANDS_SEGMENTS: readonly SampledRiverSegment[] = (() => {
     const lenSq = abx * abx + abz * abz;
     if (lenSq < 1e-6) continue;
     const tMid = (a.t + b.t) * 0.5;
-    const widthScale = 0.55 + Math.pow(tMid, 0.65) * 0.72;
+    const widthScale = 0.62 + Math.pow(tMid, 0.58) * 0.88;
     segs.push({
       ax: a.x,
       az: a.z,
@@ -384,7 +384,7 @@ export function getShiftingSandsInfluence(x: number, z: number): {
 
     if (dist < minDist) minDist = dist;
 
-    const troughRadius = s.halfWidth * 1.9;
+    const troughRadius = s.halfWidth * 1.45;
     if (dist < troughRadius) {
       const headwaterFade = smoothstep(0.0, 0.11, s.tMid);
       const profile = 1 - smoothstep(s.halfWidth * 0.25, troughRadius, dist);
@@ -392,10 +392,10 @@ export function getShiftingSandsInfluence(x: number, z: number): {
       if (depth > maxCarve) maxCarve = depth;
     }
 
-    const sandOuter = s.halfWidth * 2.45;
+    const sandOuter = s.halfWidth * 2.55;
     if (dist < sandOuter) {
       const headwaterFade = smoothstep(0.0, 0.06, s.tMid);
-      const sand = (1 - smoothstep(s.halfWidth * 0.45, sandOuter, dist)) * (0.45 + 0.55 * headwaterFade);
+      const sand = (1 - smoothstep(s.halfWidth * 0.45, sandOuter, dist)) * (0.5 + 0.5 * headwaterFade);
       if (sand > maxSand) maxSand = sand;
     }
   }

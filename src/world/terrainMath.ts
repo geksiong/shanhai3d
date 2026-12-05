@@ -48,7 +48,7 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: -12, z: 24, height: 8.2, radius: 8.4, sharpness: 1.95 }, // Nine-Tailed Fox
   { x: 14, z: 25, height: 9.8, radius: 9.0, sharpness: 2.05 }, // Fenghuang
   { x: 22, z: 33, height: 9.0, radius: 8.2, sharpness: 2.05 }, // Mount Danxue
-  { x: -8, z: 37, height: 7.4, radius: 7.8, sharpness: 1.9 }, // Ba Snake
+  { x: -9.5, z: 39.8, height: 3.95, radius: 7.4, sharpness: 1.55 }, // Ba Snake coastal marsh
   { x: 7, z: 37, height: 7.1, radius: 7.6, sharpness: 1.9 }, // Xuan Gui
 
   // Inner North Realm — Mount Zhong & Northern Crags (6 inner sites)
@@ -80,43 +80,125 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: 12.0, z: 12.0, height: 7.6, radius: 7.2, sharpness: 1.95 }, // Mount Qingyao (青要之山)
   { x: 16.0, z: -1.0, height: 7.2, radius: 7.0, sharpness: 1.95 }, // Mount Manqu (蔓渠之山)
   { x: 6.5, z: -15.8, height: 7.4, radius: 7.0, sharpness: 2.0 }, // Mount Jinli (堇理之山)
+
+  // Eighteen Scrolls Compendium — 5 Inner Continent Peaks
+  { x: -8.5, z: -14.5, height: 6.8, radius: 6.2, sharpness: 1.9 }, // Mount Shaoshi / Dishiu (少室之山 · 帝休)
+  { x: -37.0, z: 6.5, height: 7.6, radius: 6.6, sharpness: 2.0 }, // Mount Zhang'e / Zheng (章莪之山 · 狰)
+  { x: -18.5, z: -6.2, height: 7.2, radius: 6.6, sharpness: 1.95 }, // Mount Yin / Tiangou (阴山 · 天狗)
+  { x: -23.5, z: -35.5, height: 8.0, radius: 7.4, sharpness: 2.0 }, // Mount Shaoxian / Yayu (少咸之山 · 窫窳)
+  { x: 38.0, z: -11.5, height: 7.4, radius: 6.6, sharpness: 1.95 }, // Mount Geng / Zhuru (耿山 · 朱獳)
 ];
 
 /**
- * Outer Ring Islands & Lands BEYOND the Four Seas (海外经 & 大荒经, r ~ 60..71).
- * Separated from the Inner Continent by the navigable Four Seas ocean channel.
+ * Broad undulating continental & island-chain shelves underlying clustered outer realms
+ * in the Shan Hai Jing (海外经 & 大荒经), leaving wide open bays, deep straits, and
+ * isolated oceanic space for solitary islands (e.g. Kui at 7,000 li, North Pole Pillar, Women's Isle).
+ */
+export const OUTER_CONTINENT_SHELVES: readonly MountainPeakSpec[] = [
+  // East: Penglai–LieGushe–Gentlemen–Giants Immortal Subcontinent
+  { x: 86.0, z: -5.0, height: 4.1, radius: 16.5, sharpness: 1.25 },
+  { x: 96.0, z: -3.0, height: 3.9, radius: 14.5, sharpness: 1.25 },
+  // East: Tang Valley Solar Island (Fusang + Yushiqie) separated by sea strait
+  { x: 103.0, z: 28.5, height: 4.0, radius: 12.0, sharpness: 1.3 },
+  // East: Near-shore Wu-Gufeng Headland (low coastal Thunder Marsh + Mount Gufeng)
+  { x: 58.0, z: 38.5, height: 3.6, radius: 11.2, sharpness: 1.3 },
+  // Northeast: Great Wilderness Corner Peninsula (Wang Hai + Yinglong)
+  { x: 88.0, z: -52.0, height: 4.2, radius: 13.0, sharpness: 1.3 },
+
+  // South: Overseas Winged-Folk Archipelago Chain (Biyi -> Pierced Chest -> Feathered Folk -> Huantou)
+  { x: 38.5, z: 83.0, height: 3.8, radius: 13.0, sharpness: 1.25 },
+  { x: 35.0, z: 97.0, height: 3.9, radius: 13.5, sharpness: 1.25 },
+  // South: Staggered Inner-Outer Southern Ridge (Mount Ji + Mount Luwu)
+  { x: 2.0, z: 74.0, height: 4.0, radius: 13.0, sharpness: 1.3 },
+  // South: Deep Southern Fire Cape (Zhurong + Crimson Maple)
+  { x: -1.0, z: 104.0, height: 4.2, radius: 13.5, sharpness: 1.3 },
+  // Southwest: Duguang–Xiaoyang Fertile Homeland Island
+  { x: -41.0, z: 82.0, height: 4.0, radius: 13.0, sharpness: 1.28 },
+
+  // West: Great Western Wilderness High Plateau (Buzhou + Shaman Peng + Changxi + Prince Changqin)
+  { x: -88.0, z: -34.0, height: 4.6, radius: 16.5, sharpness: 1.3 },
+  { x: -91.0, z: -42.0, height: 4.3, radius: 14.0, sharpness: 1.3 },
+  // West: Overseas Western Chain (Erfu Wei + Xing Tian + Qigong)
+  { x: -85.0, z: 2.5, height: 3.9, radius: 14.0, sharpness: 1.3 },
+
+  // North: Northwest Twilight Massif (Zhulong + Xiangliu)
+  { x: -46.0, z: -75.0, height: 4.2, radius: 13.0, sharpness: 1.3 },
+  // North: Broad Northern Wilderness Tundra Continent (Xunmu + Youdu + Nüba + Qiongqiong + Chi You + Jiliang)
+  { x: -10.0, z: -87.0, height: 4.2, radius: 17.5, sharpness: 1.22 },
+  { x: 14.0, z: -88.0, height: 4.2, radius: 17.5, sharpness: 1.22 },
+  { x: 24.0, z: -82.0, height: 3.9, radius: 13.5, sharpness: 1.25 },
+];
+
+/**
+ * Outer Continents, Island Chains & Solitary Oceanic Peaks BEYOND the enlarged Four Seas
+ * (海外经 & 大荒经), clustered by canonical Shan Hai Jing geographical clues.
  */
 export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
-  // Beyond the Eastern & Northeastern Sea (海外东经 · 大荒东经)
-  { x: 61, z: -13, height: 8.8, radius: 8.4, sharpness: 2.0 }, // Penglai Isle
-  { x: 70, z: -5, height: 7.4, radius: 9.0, sharpness: 1.8 }, // Country of Gentlemen (hub)
-  { x: 66, z: 10, height: 7.6, radius: 9.2, sharpness: 1.85 }, // Fusang Sun-Tree Isle (hub)
-  { x: 64, z: -27, height: 8.2, radius: 7.9, sharpness: 2.1 }, // Kui — Mount Liubo
-  { x: 61.5, z: 20.5, height: 7.2, radius: 7.8, sharpness: 1.95 }, // Goumang Isle
-  { x: 50, z: -43, height: 9.3, radius: 8.0, sharpness: 2.05 }, // Yinglong — Xiongli Mound
+  // ================= EAST: Immortal Subcontinent, Solar Isle, Wu Headland, NE Cape, Lone Kui =================
+  { x: 76.0, z: -12.0, height: 9.2, radius: 9.6, sharpness: 2.0 }, // Penglai Isle
+  { x: 89.0, z: -18.0, height: 8.6, radius: 9.4, sharpness: 1.95 }, // Mount Lie-Gushe
+  { x: 92.0, z: -3.0, height: 7.8, radius: 9.8, sharpness: 1.8 }, // Country of Gentlemen
+  { x: 80.0, z: 3.0, height: 7.6, radius: 9.2, sharpness: 1.9 }, // Goumang Isle
+  { x: 88.0, z: 12.0, height: 8.6, radius: 9.4, sharpness: 1.95 }, // Shebishi
+  { x: 104.0, z: -6.0, height: 8.4, radius: 9.6, sharpness: 1.9 }, // Country of Giants
 
-  // Beyond the Southern Sea (海外南经 · 大荒南经)
-  { x: 3, z: 66, height: 7.8, radius: 9.4, sharpness: 1.8 }, // Land of Feathered Folk (hub)
-  { x: -25, z: 61, height: 8.8, radius: 8.4, sharpness: 2.0 }, // Zhurong — Southern Fire Isle
+  { x: 101.0, z: 35.0, height: 8.4, radius: 10.6, sharpness: 1.8 }, // Fusang Sun-Tree Isle (hub)
+  { x: 105.0, z: 22.0, height: 8.4, radius: 9.6, sharpness: 1.95 }, // Rain-Master's Spirit (north of Fusang)
 
-  // Beyond the Western Sea (海外西经 · 大荒西经)
-  { x: -64, z: -18, height: 12.9, radius: 9.6, sharpness: 2.2 }, // Mount Buzhou (hub)
-  { x: -66, z: 6, height: 8.8, radius: 8.4, sharpness: 2.0 }, // Xing Tian — Mount Changyang
+  { x: 62.0, z: 34.0, height: 3.95, radius: 11.4, sharpness: 1.45 }, // Thunder Marsh (hub, low coastal wetland)
+  { x: 56.0, z: 44.0, height: 8.8, radius: 10.4, sharpness: 1.85 }, // Mount Gufeng (hub)
 
-  // Beyond the Northern & Northwestern Sea (海外北经 · 大荒北经)
-  { x: -2, z: -66, height: 11.4, radius: 9.2, sharpness: 2.15 }, // Mount Youdu (hub)
-  { x: -26, z: -61, height: 9.2, radius: 8.8, sharpness: 1.95 }, // Xiangliu — Northern Flood Isle (hub)
-  { x: -41.0, z: -52.0, height: 10.8, radius: 8.6, sharpness: 2.15 }, // Zhulong — Mount Zhangwei
+  { x: 84.0, z: -46.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Wang Hai
+  { x: 92.0, z: -58.0, height: 9.8, radius: 10.2, sharpness: 2.05 }, // Yinglong — Xiongli Mound (NE Corner)
 
-  // Bestiary & Sacred Homelands — 8 Outer Sea Islands
-  { x: 16.5, z: 62, height: 8.2, radius: 8.8, sharpness: 1.95 }, // Mount Ji (基山)
-  { x: -13, z: 64, height: 8.6, radius: 8.8, sharpness: 2.0 }, // Mount Luwu (鹿吴之山)
-  { x: -60.5, z: 22.5, height: 8.8, radius: 9.0, sharpness: 2.0 }, // Mount Yiwang (翼望之山)
-  { x: -59, z: 34, height: 8.0, radius: 9.0, sharpness: 1.85 }, // Country of White Folk (白民之国)
-  { x: 22, z: -62, height: 8.2, radius: 8.8, sharpness: 1.9 }, // Linshi Country (林氏国)
-  { x: 34, z: -55, height: 9.4, radius: 9.0, sharpness: 2.1 }, // North Pole Heaven Pillar (北极天柜)
-  { x: 51.5, z: 41.5, height: 8.6, radius: 9.0, sharpness: 2.0 }, // Mount Gufeng (姑逢之山)
-  { x: 57.5, z: 31.0, height: 7.4, radius: 9.0, sharpness: 1.8 }, // Thunder Marsh (雷泽)
+  // Solitary remote sea crag "7,000 li into the Eastern Sea"
+  { x: 120.0, z: 7.0, height: 10.2, radius: 10.8, sharpness: 2.05 }, // Kui — Mount Liubo
+
+  // ================= SOUTH: Winged Archipelago, Inner Ridge, Fire Cape, SW Duguang =================
+  { x: 10.0, z: 72.0, height: 8.8, radius: 10.4, sharpness: 1.85 }, // Mount Ji (hub)
+  { x: -6.0, z: 76.0, height: 9.0, radius: 10.4, sharpness: 1.85 }, // Mount Luwu (hub)
+
+  { x: 32.0, z: 85.0, height: 8.4, radius: 9.6, sharpness: 1.95 }, // Twin-Winged Birds (Biyi)
+  { x: 45.0, z: 79.0, height: 8.4, radius: 9.8, sharpness: 1.9 }, // Pierced-Chest Country
+  { x: 42.0, z: 96.0, height: 8.6, radius: 10.8, sharpness: 1.78 }, // Land of Feathered Folk (hub)
+  { x: 26.0, z: 102.0, height: 8.6, radius: 9.8, sharpness: 1.95 }, // Huantou
+
+  { x: 6.0, z: 98.0, height: 9.4, radius: 10.0, sharpness: 2.0 }, // Zhurong — Fire Cape
+  { x: -8.0, z: 110.0, height: 9.2, radius: 10.2, sharpness: 1.95 }, // Crimson Maple of Mount Song
+
+  { x: -34.0, z: 78.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Xiaoyang Giant
+  { x: -48.0, z: 86.0, height: 8.6, radius: 10.4, sharpness: 1.85 }, // Plain of Duguang
+
+  // ================= WEST: Buzhou Plateau, Overseas Chain, Moated Isle, Lone Yiwang, Far SW Tianmu =================
+  { x: -84.0, z: -30.0, height: 13.4, radius: 11.4, sharpness: 2.05 }, // Mount Buzhou (hub)
+  { x: -98.0, z: -22.0, height: 9.6, radius: 10.0, sharpness: 2.0 }, // Shaman Peng — Mount Ling
+  { x: -96.0, z: -44.0, height: 9.4, radius: 10.0, sharpness: 1.98 }, // Changxi Lunar Pool
+  { x: -78.0, z: -50.0, height: 9.4, radius: 10.0, sharpness: 1.98 }, // Prince Changqin — Mount Yao
+
+  { x: -72.0, z: -2.0, height: 9.0, radius: 9.8, sharpness: 2.0 }, // Erfu's Minister Wei — Mount Shushu
+  { x: -86.0, z: 6.0, height: 9.2, radius: 10.0, sharpness: 1.98 }, // Xing Tian — Mount Changyang
+  { x: -100.0, z: 2.0, height: 8.8, radius: 10.0, sharpness: 1.92 }, // Qigong Country
+  { x: -80.0, z: 22.0, height: 9.2, radius: 11.2, sharpness: 1.78 }, // Country of White Folk (hub, lone coast isle)
+  { x: -102.0, z: 24.0, height: 9.2, radius: 10.4, sharpness: 1.88 }, // Country of Women ("水周之" moated isle)
+
+  // Solitary western sea-crossing crag & far-SW Tianmu Plain
+  { x: -74.0, z: 42.0, height: 9.8, radius: 11.4, sharpness: 1.8 }, // Mount Yiwang (hub, lone sea crag)
+  { x: -98.0, z: 56.0, height: 10.0, radius: 10.8, sharpness: 1.95 }, // Xiahou Kai — Tianmu Plain
+
+  // ================= NORTH: NW Twilight Isle, Northern Tundra Continent, NE Bridge, Extreme Arctic Pillar =================
+  { x: -54.0, z: -76.0, height: 11.2, radius: 10.0, sharpness: 2.1 }, // Zhulong — Mount Zhangwei
+  { x: -38.0, z: -74.0, height: 4.6, radius: 11.2, sharpness: 1.55 }, // Xiangliu — Coastal Flood Marsh (hub)
+
+  { x: -18.0, z: -80.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Xunmu Giant Tree
+  { x: -2.0, z: -90.0, height: 12.0, radius: 11.2, sharpness: 2.0 }, // Mount Youdu (hub)
+  { x: 14.0, z: -76.0, height: 8.6, radius: 9.6, sharpness: 1.92 }, // Qiongqiong Steed
+  { x: -22.0, z: -98.0, height: 9.6, radius: 10.0, sharpness: 2.0 }, // Nüba — Drought Goddess
+  { x: 14.0, z: -100.0, height: 10.0, radius: 10.2, sharpness: 2.05 }, // Chi You — War Deity
+  { x: 32.0, z: -82.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Jiliang Longevity Steed
+
+  // Bridge isle toward Penglai & extreme isolated northern polar drain pillar
+  { x: 46.0, z: -66.0, height: 9.4, radius: 11.2, sharpness: 1.78 }, // Linshi Country (hub)
+  { x: 44.0, z: -106.0, height: 10.8, radius: 11.4, sharpness: 1.88 }, // North Pole Heaven Pillar (hub, lone polar peak)
 ];
 
 export const MASSIF_PEAKS: readonly MountainPeakSpec[] = [
@@ -191,14 +273,14 @@ export function getUncarvedTerrainHeight(x: number, z: number): number {
   const theta = Math.atan2(z, x);
 
   // Organic multi-harmonic coastline distortion creating bays, coves, and rocky capes
-  const westShelfBoost = 2.6 * Math.exp(-Math.pow(Math.cos((theta - 0.05) * 0.5), 2) * 3.0);
+  const westShelfBoost = 3.2 * Math.exp(-Math.pow(Math.cos((theta - 0.05) * 0.5), 2) * 3.0);
   const rawInnerWarp =
     2.9 * Math.sin(theta * 3 + 0.72) +
     2.1 * Math.cos(theta * 5 - 1.15) +
     1.3 * Math.sin(theta * 7 + 1.9) +
     0.9 * pseudoNoise2D(x * 0.28, z * 0.28) +
     westShelfBoost;
-  const innerCoastWarp = Math.max(-5.2, Math.min(3.1, rawInnerWarp));
+  const innerCoastWarp = Math.max(-5.2, Math.min(3.6, rawInnerWarp));
 
   // Inner continent drops into the Four Seas channel across an irregular organic coastline
   const innerStart = 41.6 + innerCoastWarp;
@@ -206,18 +288,16 @@ export function getUncarvedTerrainHeight(x: number, z: number): number {
   const innerFalloff = Math.max(0, Math.min(1, 1 - Math.max(0, radialDist - innerStart) / (innerEnd - innerStart)));
   const innerLand = evaluatePeaks(x, z, INNER_CONTINENT_PEAKS) * innerFalloff;
 
-  // Outer Overseas & Great Wilderness islands rise beyond the Four Seas with organic archipelagic shores
+  // Outer continents, archipelagos & lone seamounts beyond the Four Seas (no circular outer cutoff ring)
   const outerWarp =
     1.8 * Math.sin(theta * 4 - 0.8) +
     1.2 * Math.cos(theta * 7 + 1.4) +
     0.85 * pseudoNoise2D(x * 0.22, z * 0.22);
   const clampedOuterWarp = Math.max(-2.6, Math.min(2.8, outerWarp));
-  const outerInnerMask = Math.max(0, Math.min(1, (radialDist - (54.8 + clampedOuterWarp * 0.55)) / 4.4));
-  const outerEdgeFalloff = Math.max(
-    0,
-    Math.min(1, 1 - Math.max(0, radialDist - (78.8 + clampedOuterWarp * 0.7)) / 8.5),
-  );
-  const outerLand = evaluatePeaks(x, z, OUTER_ISLAND_PEAKS) * outerInnerMask * outerEdgeFalloff;
+  const outerChannelMask = smoothstep(61.5 + clampedOuterWarp * 0.45, 66.5 + clampedOuterWarp * 0.45, radialDist);
+  const shelfH = evaluatePeaks(x, z, OUTER_CONTINENT_SHELVES);
+  const peakH = evaluatePeaks(x, z, OUTER_ISLAND_PEAKS);
+  const outerLand = (shelfH * 0.42 + Math.max(shelfH, peakH) * 0.82) * outerChannelMask;
 
   const rawLand = Math.max(innerLand, outerLand);
   // Keep coastal noise active down to sea level for crinkled coves and tidal promontories
@@ -336,10 +416,10 @@ export function getTerrainColor(x: number, z: number, height: number): [number, 
 
     const sands = getShiftingSandsInfluence(x, z);
     if (sands.sandFactor > 0.04) {
-      const sf = Math.min(0.88, sands.sandFactor * 0.92);
-      const duneRipple = Math.sin(x * 0.75 + z * 0.65) * 0.03;
-      const sandR = 0.76 + duneRipple;
-      const sandG = 0.61 + duneRipple * 0.8;
+      const sf = Math.min(0.92, sands.sandFactor * 0.96);
+      const duneRipple = Math.sin(x * 0.65 + z * 0.55) * 0.036;
+      const sandR = 0.78 + duneRipple;
+      const sandG = 0.62 + duneRipple * 0.8;
       const sandB = 0.34 + duneRipple * 0.4;
       r = r * (1 - sf) + sandR * sf;
       g = g * (1 - sf) + sandG * sf;
@@ -347,11 +427,36 @@ export function getTerrainColor(x: number, z: number, height: number): [number, 
     }
   }
 
+  // Coastal wetland & reed-marsh mineral silt tint around coastal marshes
+  if (height >= -0.25 && height < 2.6) {
+    const marshZones: ReadonlyArray<readonly [number, number, number]> = [
+      [7.0, -39.2, 8.2], // Great Marsh coastal lagoon
+      [62.0, 34.0, 8.5], // Thunder Marsh wetland
+      [-9.5, 39.8, 7.2], // Ba Snake southern coastal marsh
+      [-38.0, -74.0, 8.0], // Xiangliu northern flood marsh
+    ];
+    let marshWeight = 0;
+    for (let i = 0; i < marshZones.length; i++) {
+      const [mx, mz, mr] = marshZones[i];
+      const d = Math.hypot(x - mx, z - mz);
+      if (d < mr) {
+        const w = (1 - smoothstep(mr * 0.28, mr, d)) * (1 - smoothstep(1.3, 2.55, height));
+        if (w > marshWeight) marshWeight = w;
+      }
+    }
+    if (marshWeight > 0.03) {
+      const mw = marshWeight * 0.55;
+      r = r * (1 - mw) + 0.16 * mw;
+      g = g * (1 - mw) + 0.36 * mw;
+      b = b * (1 - mw) + 0.28 * mw;
+    }
+  }
+
   return [clamp01(r), clamp01(g), clamp01(b)];
 }
 
 export const WORLD_OVERVIEW_CAMERA: CameraViewPreset = {
-  position: [4, 92, 132],
+  position: [3, 152, 224],
   target: [0, 1.5, 4],
 };
 
@@ -360,13 +465,13 @@ export function getRealmCameraPreset(realm: RealmId | 'all'): CameraViewPreset {
     case 'central':
       return { position: [10, 30, 32], target: [0, 2.8, 1] };
     case 'west':
-      return { position: [-18, 42, 38], target: [-42, 4.5, -4] };
+      return { position: [-16, 58, 54], target: [-60, 4.5, -4] };
     case 'south':
-      return { position: [4, 42, 86], target: [0, 3.2, 38] };
+      return { position: [4, 60, 128], target: [0, 3.2, 58] };
     case 'east':
-      return { position: [84, 42, 34], target: [44, 3.0, -2] };
+      return { position: [126, 60, 52], target: [60, 3.0, -2] };
     case 'north':
-      return { position: [6, 44, -10], target: [-4, 4.4, -44] };
+      return { position: [6, 60, -10], target: [-4, 4.4, -62] };
     case 'all':
     default:
       return WORLD_OVERVIEW_CAMERA;

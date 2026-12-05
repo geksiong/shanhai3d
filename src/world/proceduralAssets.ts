@@ -307,7 +307,7 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   crCtx.lineWidth = 2;
   crCtx.setLineDash([12, 8]);
   crCtx.beginPath();
-  crCtx.arc(cx, cy, 298, 0, Math.PI * 2);
+  crCtx.arc(cx, cy, 266, 0, Math.PI * 2);
   crCtx.stroke();
   crCtx.setLineDash([]);
 
@@ -491,6 +491,12 @@ export function buildEntityMonument(
     'yingzhao',
     'tianwu',
     'hua-she',
+    'zheng',
+    'tiangou',
+    'yayu',
+    'zhuru',
+    'qiongqiong',
+    'jiliang',
   ]);
   if (profileQuadrupeds.has(entity.id)) {
     sculpture.rotation.y = -0.68;
@@ -1032,8 +1038,8 @@ export function buildShiftingSandsRibbon(
   }
 
   const count = sampled.length;
-  const cols = 4;
-  const colU = [0.0, 0.26, 0.74, 1.0];
+  const cols = 6;
+  const colU = [0.0, 0.18, 0.38, 0.62, 0.82, 1.0];
   const positions = new Float32Array(count * cols * 3);
   const uvs = new Float32Array(count * cols * 2);
   const colors = new Float32Array(count * cols * 4);
@@ -1057,11 +1063,11 @@ export function buildShiftingSandsRibbon(
     tangent.normalize();
     side.crossVectors(up, tangent).normalize();
 
-    const duneSwell = 1 + 0.18 * Math.sin(arcLength * 0.36 + p.t * 4.2);
-    const deltaFan = 1 + smoothstep(0.75, 0.96, p.t) * 0.65;
-    const taper = (0.48 + Math.pow(p.t, 0.68) * 0.62) * duneSwell * deltaFan;
+    const duneSwell = 1 + 0.16 * Math.sin(arcLength * 0.28 + p.t * 4.2);
+    const deltaFan = 1 + smoothstep(0.72, 0.96, p.t) * 0.68;
+    const taper = (0.55 + Math.pow(p.t, 0.58) * 0.68) * duneSwell * deltaFan;
     const halfW = SHIFTING_SANDS_SPEC.width * 0.5 * taper;
-    const vCoord = arcLength * 0.16;
+    const vCoord = arcLength * 0.12;
 
     for (let c = 0; c < cols; c++) {
       const u = colU[c];
@@ -1176,9 +1182,9 @@ export function buildInstancedLandscapeProps(
     return false;
   };
 
-  for (let i = 0; i < 2100; i++) {
+  for (let i = 0; i < 3600; i++) {
     const angle = rand() * Math.PI * 2;
-    const radius = 3 + rand() * 74;
+    const radius = 3 + rand() * 119;
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius;
     const h = getTerrainHeight(x, z);
@@ -1190,7 +1196,7 @@ export function buildInstancedLandscapeProps(
     if (river.carveDepth > 0.14 || inland.insideBasin) continue;
 
     if (sands.sandFactor > 0.24) {
-      if (h > 0.45 && !isNearEntity(x, z, 3.2) && rockPositions.length < 220 && rand() < 0.22) {
+      if (h > 0.45 && !isNearEntity(x, z, 3.2) && rockPositions.length < 260 && rand() < 0.22) {
         rockPositions.push({
           x,
           y: h,
@@ -1204,7 +1210,7 @@ export function buildInstancedLandscapeProps(
       continue;
     }
 
-    if (h > 0.48 && h <= 2.15 && !isNearEntity(x, z, 3.5) && lowlandPositions.length < 210) {
+    if (h > 0.48 && h <= 2.15 && !isNearEntity(x, z, 3.5) && lowlandPositions.length < 250) {
       lowlandPositions.push({
         x,
         y: h,
@@ -1213,7 +1219,7 @@ export function buildInstancedLandscapeProps(
         rot: rand() * Math.PI * 2,
         tint: rand(),
       });
-    } else if (h > 2.15 && h <= 4.65 && !isNearEntity(x, z, 3.5) && midPositions.length < 220) {
+    } else if (h > 2.15 && h <= 4.65 && !isNearEntity(x, z, 3.5) && midPositions.length < 260) {
       midPositions.push({
         x,
         y: h,
@@ -1222,7 +1228,7 @@ export function buildInstancedLandscapeProps(
         rot: rand() * Math.PI * 2,
         tint: rand(),
       });
-    } else if (h > 4.65 && h <= 10.6 && !isNearEntity(x, z, 2.85) && alpinePositions.length < 150) {
+    } else if (h > 4.65 && h <= 10.6 && !isNearEntity(x, z, 2.85) && alpinePositions.length < 180) {
       alpinePositions.push({
         x,
         y: h,
@@ -1232,7 +1238,7 @@ export function buildInstancedLandscapeProps(
         tint: rand(),
         frost: Math.max(0, Math.min(1, (h - 6.8) / 2.8)),
       });
-    } else if (h > 0.4 && h < 11.4 && !isNearEntity(x, z, 3.1) && rockPositions.length < 220) {
+    } else if (h > 0.4 && h < 11.4 && !isNearEntity(x, z, 3.1) && rockPositions.length < 260) {
       rockPositions.push({
         x,
         y: h,

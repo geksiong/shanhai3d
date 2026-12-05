@@ -41,7 +41,7 @@ test('explorer spawns on dry land with all nearby entities starting as floating 
   );
 });
 
-test('all 108 Shan Hai Jing entities sit strictly inside WORLD_EDGE_RADIUS', () => {
+test('all 148 Shan Hai Jing entities sit strictly inside WORLD_EDGE_RADIUS', () => {
   for (const entity of SHAN_HAI_ENTITIES) {
     const r = Math.hypot(entity.coordinates.x, entity.coordinates.z);
     assert.ok(
@@ -161,6 +161,7 @@ test('clampToWorldEdge and stepExplorerState strictly prevent crossing the world
 
 test('traveler automatically switches to boat in the Four Seas and back to foot on dry land', () => {
   assert.equal(isWaterAt(50, 0), true);
+  assert.equal(isWaterAt(58, 0), true);
   assert.equal(isWaterAt(0, 0), false);
 
   assert.equal(resolveTravelerVehicle(-0.5, 'foot'), 'boat');

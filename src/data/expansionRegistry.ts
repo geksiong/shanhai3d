@@ -11,6 +11,10 @@ import {
   BESTIARY_HOMELANDS_HUBS,
   BESTIARY_HOMELANDS_RAW_CREATURES,
 } from './packs/bestiaryHomelandsPack';
+import {
+  EIGHTEEN_SCROLLS_RAW_NESTED,
+  EIGHTEEN_SCROLLS_WORLD_AND_SEA,
+} from './packs/eighteenScrollsPack';
 
 /**
  * Declarative Expansion Pack Registry.
@@ -55,6 +59,15 @@ export const EXPANSION_PACKS: readonly ExpansionPackMetadata[] = [
       'Twenty prominent mythic creatures paired directly with the twenty mountains, marshes, and overseas kingdoms they inhabit across the Five Cardinal Realms.',
     order: 4,
   },
+  {
+    id: 'eighteen-scrolls',
+    nameEn: 'Eighteen Scrolls & Great Seas',
+    nameZh: '十八卷群灵四海志',
+    shortLabel: '18 Scrolls & Seas',
+    description:
+      'Forty celebrated spirits, sovereigns, peoples, and oceanic prodigies spanning every single one of the eighteen canonical scrolls across the enlarged Four Seas and outer islands.',
+    order: 5,
+  },
 ];
 
 export const PACK_LOOKUP: Readonly<Record<ExpansionPackId, ExpansionPackMetadata>> =
@@ -68,12 +81,14 @@ const baseEntities: ShanHaiEntity[] = [
   ...CORE_ATLAS_ENTITIES,
   ...SACRED_WATERS_ENTITIES,
   ...BESTIARY_HOMELANDS_HUBS,
+  ...EIGHTEEN_SCROLLS_WORLD_AND_SEA,
 ];
 const baseById = new Map<string, ShanHaiEntity>(baseEntities.map((e) => [e.id, e]));
 
 const allRawNestedEntities: ShanHaiEntity[] = [
   ...WILDERNESS_LEGENDS_RAW_ENTITIES,
   ...BESTIARY_HOMELANDS_RAW_CREATURES,
+  ...EIGHTEEN_SCROLLS_RAW_NESTED,
 ];
 
 const rawGroupedByHub = new Map<string, ShanHaiEntity[]>();
@@ -86,7 +101,9 @@ for (const raw of allRawNestedEntities) {
 
 const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
   'mount-kunlun': 0.3491,
-  'mount-taishi': 0,
+  'mount-taishi': 0.35,
+  'mount-gumi': 0.9,
+  'mount-zhong': 1.9,
   'denglin-grove': 4.5379,
   'mount-niuyang': 3.927,
   'mount-xiaoci': 2.0944,

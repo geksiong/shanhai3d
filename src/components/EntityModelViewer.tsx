@@ -185,6 +185,12 @@ function buildShowcaseSubject(
     'yingzhao',
     'tianwu',
     'hua-she',
+    'zheng',
+    'tiangou',
+    'yayu',
+    'zhuru',
+    'qiongqiong',
+    'jiliang',
   ]);
   if (profileQuadrupeds.has(entity.id)) {
     built.sculpture.rotation.y = -0.42;

@@ -3,6 +3,7 @@ import type { ShanHaiEntity } from '../../types/atlas';
 import type { MonumentMaterialLibrary } from '../sculptureMaterials';
 import {
   addPart,
+  createDragonSerpentHead,
   createHumanDeityHead,
   createMountainCrag,
   createPagodaRoofGeometry,
@@ -815,9 +816,27 @@ export const LANDMARK_SCULPTURE_BUILDERS: Record<string, SculptureBuilder> = {
   },
 };
 
+/** Helper: swirling sea-crest wave base ring for oceanic creature sculptures */
+function addSeaWaveRing(
+  g: THREE.Group,
+  mats: MonumentMaterialLibrary,
+  castShadow: boolean,
+  radius = 1.42,
+) {
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.2;
+    const wavePts = [
+      new THREE.Vector3(Math.cos(a) * radius, 0.06, Math.sin(a) * radius),
+      new THREE.Vector3(Math.cos(a + 0.18) * (radius * 0.72), 0.46, Math.sin(a + 0.18) * (radius * 0.72)),
+      new THREE.Vector3(Math.cos(a + 0.3) * (radius * 0.48), 0.28, Math.sin(a + 0.3) * (radius * 0.48)),
+    ];
+    addPart(g, createTaperedTubeGeometry(wavePts, (t) => 0.18 * (1 - t * 0.55), 8, 6), mats.waterCrystal, 0, 0, 0, castShadow);
+  }
+}
+
 /**
- * Builds rich sculptural sea-realm / inland-sea / cosmic-horizon 3D markers
- * tailored to each of the 9 Sacred Waters sea entities.
+ * Builds rich sculptural sea-realm / inland-sea / oceanic-creature 3D markers
+ * tailored to all 18 sea entities across Sacred Waters and Eighteen Scrolls.
  */
 export function buildSeaSculpture(
   entity: ShanHaiEntity,
@@ -868,6 +887,189 @@ export function buildSeaSculpture(
       const a = (i / 5) * Math.PI * 2;
       const bubble = addPart(g, new THREE.SphereGeometry(0.18 + (i % 2) * 0.08, 8, 8), mats.waterCrystal, Math.cos(a) * 0.52, 0.28 + (i % 3) * 0.14, Math.sin(a) * 0.52, false);
       bubble.userData.animRole = 'bob';
+    }
+    return g;
+  }
+
+  // 1. Hujiao (虎蛟): Tiger-striped fish torso & coiling serpent tail ("鱼身而蛇尾")
+  if (entity.id === 'hujiao') {
+    addSeaWaveRing(g, mats, castShadow, 1.32);
+    const body = addPart(g, new THREE.SphereGeometry(0.42, 10, 8), mats.tigerFur, 0, 0.72, 0.22, castShadow);
+    body.scale.set(0.75, 0.85, 1.65);
+    for (const side of [-1, 1]) {
+      const fin = addPart(g, new THREE.ConeGeometry(0.14, 0.42, 5), mats.gold, side * 0.38, 0.68, 0.34, castShadow);
+      fin.rotation.z = -side * 1.1;
+      fin.scale.set(0.5, 1, 1.2);
+    }
+    const tailPts = [
+      new THREE.Vector3(0, 0.68, -0.36),
+      new THREE.Vector3(-0.34, 0.92, -0.82),
+      new THREE.Vector3(0.24, 1.24, -1.16),
+      new THREE.Vector3(0, 1.48, -1.36),
+    ];
+    addPart(g, createTaperedTubeGeometry(tailPts, (t) => 0.16 * (1 - t * 0.75), 14, 7), mats.crimsonScale, 0, 0, 0, castShadow);
+    addPart(g, new THREE.SphereGeometry(0.05, 6, 6), mats.eyeGold, 0.16, 0.84, 0.72, false);
+    addPart(g, new THREE.SphereGeometry(0.05, 6, 6), mats.eyeGold, -0.16, 0.84, 0.72, false);
+    return g;
+  }
+
+  // 2. Chiru (赤鱬): Crimson fish bearing a calm human face ("状如鱼而人面")
+  if (entity.id === 'chiru') {
+    addSeaWaveRing(g, mats, castShadow, 1.28);
+    const bodyPts = [
+      new THREE.Vector3(0, 1.18, 0.42),
+      new THREE.Vector3(0, 0.86, 0.02),
+      new THREE.Vector3(0.16, 0.56, -0.52),
+      new THREE.Vector3(0.32, 0.42, -0.96),
+    ];
+    addPart(g, createTaperedTubeGeometry(bodyPts, (t) => 0.3 * Math.sin(t * Math.PI * 0.85 + 0.25), 14, 8), mats.crimsonScale, 0, 0, 0, castShadow);
+    addPart(g, new THREE.ConeGeometry(0.22, 0.44, 5), mats.gold, 0.32, 0.44, -1.08, castShadow).rotation.x = Math.PI / 2;
+    const head = createHumanDeityHead(mats, castShadow, { scale: 0.78, crownStyle: 'topknot' });
+    head.position.set(0, 1.28, 0.54);
+    g.add(head);
+    return g;
+  }
+
+  // 3. Zhubieyu (珠蟞鱼): Domed jade turtle-disc with eyes, 6 bronze flippers & pearls ("六足有珠")
+  if (entity.id === 'zhubieyu') {
+    addSeaWaveRing(g, mats, castShadow, 1.36);
+    const disc = addPart(g, new THREE.SphereGeometry(0.68, 12, 8), mats.jade, 0, 0.58, 0, castShadow);
+    disc.scale.set(1.05, 0.42, 1.22);
+    for (let i = 0; i < 6; i++) {
+      const side = i < 3 ? -1 : 1;
+      const zOff = (1 - (i % 3)) * 0.44;
+      const foot = addPart(g, new THREE.CylinderGeometry(0.06, 0.08, 0.42, 6), mats.bronze, side * 0.64, 0.42, zOff, castShadow);
+      foot.rotation.z = side * 0.85;
+      foot.userData.trait = 'zhubieFoot';
+    }
+    for (const side of [-1, 1]) {
+      addPart(g, new THREE.SphereGeometry(0.055, 7, 6), mats.eyeGold, side * 0.22, 0.74, 0.64, false);
+    }
+    const pearl = addPart(g, new THREE.SphereGeometry(0.18, 10, 10), mats.snowWhite, 0, 1.04, 0.05, false);
+    pearl.userData.animRole = 'bob';
+    return g;
+  }
+
+  // 4. Longyu (龙鱼): Dragon-scaled carp surging through western waves with celestial saddle ("龙鱼陵居...如鲤")
+  if (entity.id === 'longyu') {
+    addSeaWaveRing(g, mats, castShadow, 1.38);
+    const fishPts = [
+      new THREE.Vector3(0, 0.42, -0.92),
+      new THREE.Vector3(0, 0.82, -0.22),
+      new THREE.Vector3(0, 1.06, 0.45),
+    ];
+    addPart(g, createTaperedTubeGeometry(fishPts, (t) => 0.34 * Math.sin(t * Math.PI * 0.8 + 0.25), 14, 8, { ridgeAmp: 0.25 }), mats.emeraldScale, 0, 0, 0, castShadow);
+    addPart(g, new THREE.BoxGeometry(0.38, 0.14, 0.42), mats.gold, 0, 1.08, 0.02, castShadow);
+    const dHead = createDragonSerpentHead(mats, mats.emeraldScale, castShadow, { scale: 0.74, horned: true, whiskers: true });
+    dHead.position.set(0, 1.12, 0.62);
+    g.add(dHead);
+    return g;
+  }
+
+  // 5. Diguo Merfolk (氐人国): Human torso & arms with footless fish tail rising above waves ("人面而鱼身，无足")
+  if (entity.id === 'diguo-merfolk') {
+    addSeaWaveRing(g, mats, castShadow, 1.32);
+    const tailPts = [
+      new THREE.Vector3(0, 0.22, -0.68),
+      new THREE.Vector3(0.14, 0.54, -0.18),
+      new THREE.Vector3(0, 1.04, 0.04),
+    ];
+    addPart(g, createTaperedTubeGeometry(tailPts, (t) => 0.14 + t * 0.14, 12, 7), mats.emeraldScale, 0, 0, 0, castShadow);
+    addPart(g, new THREE.CylinderGeometry(0.19, 0.22, 0.56, 8), mats.skin, 0, 1.32, 0.04, castShadow);
+    for (const side of [-1, 1]) {
+      addPart(g, createTaperedTubeGeometry([new THREE.Vector3(side * 0.2, 1.5, 0.04), new THREE.Vector3(side * 0.42, 1.92, 0.14)], () => 0.065, 6, 6), mats.skin, 0, 0, 0, castShadow);
+    }
+    const head = createHumanDeityHead(mats, castShadow, { scale: 0.74, crownStyle: 'topknot' });
+    head.position.set(0, 1.78, 0.06);
+    g.add(head);
+    return g;
+  }
+
+  // 6. Bingyi (冰夷): Human-faced River God standing astride twin coiling dragons ("冰夷人面，乘两龙")
+  if (entity.id === 'bingyi') {
+    addSeaWaveRing(g, mats, castShadow, 1.48);
+    for (const side of [-1, 1]) {
+      const pts = [
+        new THREE.Vector3(side * 0.42, 0.28, -0.78),
+        new THREE.Vector3(side * 0.62, 0.68, 0),
+        new THREE.Vector3(side * 0.52, 1.06, 0.76),
+      ];
+      addPart(g, createTaperedTubeGeometry(pts, (t) => 0.12 * (0.7 + Math.sin(t * Math.PI) * 0.4), 12, 7), mats.waterCrystal, 0, 0, 0, castShadow);
+      const dHead = createDragonSerpentHead(mats, mats.waterCrystal, castShadow, { scale: 0.52, horned: true, whiskers: true });
+      dHead.position.set(side * 0.52, 1.12, 0.84);
+      g.add(dHead);
+    }
+    addPart(g, new THREE.CylinderGeometry(0.22, 0.34, 0.86, 8), mats.jade, 0, 1.06, 0, castShadow);
+    const head = createHumanDeityHead(mats, castShadow, { scale: 0.82, crownStyle: 'topknot', beard: true });
+    head.position.set(0, 1.72, 0.04);
+    g.add(head);
+    return g;
+  }
+
+  // 7. Lingyu Merfolk (陵鱼): Human-faced, four-limbed fish spirit arching over surf ("人面，手足，鱼身")
+  if (entity.id === 'lingyu-merfolk') {
+    addSeaWaveRing(g, mats, castShadow, 1.36);
+    const bodyPts = [
+      new THREE.Vector3(0, 0.44, -0.68),
+      new THREE.Vector3(0, 0.88, 0),
+      new THREE.Vector3(0, 1.24, 0.38),
+    ];
+    addPart(g, createTaperedTubeGeometry(bodyPts, (t) => 0.26 * Math.sin(t * Math.PI * 0.85 + 0.22), 12, 8), mats.waterCrystal, 0, 0, 0, castShadow);
+    // Four articulated hands and feet ("手足")
+    for (const side of [-1, 1]) {
+      addPart(g, createTaperedTubeGeometry([new THREE.Vector3(side * 0.22, 1.06, 0.24), new THREE.Vector3(side * 0.44, 0.96, 0.44)], () => 0.055, 6, 5), mats.skin, 0, 0, 0, castShadow);
+      addPart(g, createTaperedTubeGeometry([new THREE.Vector3(side * 0.22, 0.68, -0.32), new THREE.Vector3(side * 0.38, 0.44, -0.44)], () => 0.055, 6, 5), mats.skin, 0, 0, 0, castShadow);
+    }
+    const head = createHumanDeityHead(mats, castShadow, { scale: 0.74, crownStyle: 'topknot' });
+    head.position.set(0, 1.42, 0.44);
+    g.add(head);
+    return g;
+  }
+
+  // 8. Giant Sea Bream (大鯾): Leviathan bream breaching ringed white-foam swells
+  if (entity.id === 'giant-sea-bream') {
+    addSeaWaveRing(g, mats, castShadow, 1.48);
+    const body = addPart(g, new THREE.SphereGeometry(0.62, 12, 10), mats.indigoScale, 0, 0.68, 0, castShadow);
+    body.scale.set(0.62, 0.96, 1.85);
+    // Gilded dorsal spines
+    for (let i = 0; i < 5; i++) {
+      const spine = addPart(g, new THREE.ConeGeometry(0.06, 0.36 - i * 0.03, 5), mats.gold, 0, 1.26 - i * 0.04, 0.42 - i * 0.26, castShadow);
+      spine.rotation.x = -0.32;
+    }
+    const fluke = addPart(g, new THREE.ConeGeometry(0.32, 0.62, 5), mats.indigoScale, 0, 0.68, -1.24, castShadow);
+    fluke.rotation.x = Math.PI / 2;
+    fluke.scale.set(0.35, 1, 1.3);
+    return g;
+  }
+
+  // 9. Giant Sea Crab (大蟹): Cinnabar-bronze crustacean titan with 2 pincers & 8 armored legs ("大蟹在海中")
+  if (entity.id === 'giant-sea-crab') {
+    addSeaWaveRing(g, mats, castShadow, 1.56);
+    const shell = addPart(g, new THREE.SphereGeometry(0.74, 12, 8), mats.crimson, 0, 0.56, 0, castShadow);
+    shell.scale.set(1.36, 0.46, 1.02);
+    // Eight armored crab legs ("八足")
+    for (let i = 0; i < 4; i++) {
+      for (const side of [-1, 1]) {
+        const z = -0.32 + i * 0.22;
+        const pts = [
+          new THREE.Vector3(side * 0.72, 0.52, z),
+          new THREE.Vector3(side * 1.18, 0.68, z * 1.15),
+          new THREE.Vector3(side * 1.36, 0.24, z * 1.25),
+        ];
+        const leg = addPart(g, createTaperedTubeGeometry(pts, (t) => 0.065 * (1 - t * 0.45), 8, 6), mats.bronze, 0, 0, 0, castShadow);
+        leg.userData.trait = 'crabLeg';
+      }
+    }
+    // Twin massive articulated pincers ("二螯")
+    for (const side of [-1, 1]) {
+      const armPts = [
+        new THREE.Vector3(side * 0.58, 0.6, 0.52),
+        new THREE.Vector3(side * 0.92, 0.94, 0.88),
+      ];
+      addPart(g, createTaperedTubeGeometry(armPts, () => 0.1, 7, 6), mats.crimson, 0, 0, 0, castShadow);
+      const claw = addPart(g, new THREE.DodecahedronGeometry(0.24, 0), mats.gold, side * 0.96, 1.04, 0.96, castShadow);
+      claw.scale.set(0.85, 0.85, 1.45);
+      claw.userData.trait = 'crabClaw';
     }
     return g;
   }

@@ -132,6 +132,19 @@ export const DEITY_SPIRIT_IDS: ReadonlySet<string> = new Set([
   'jiufeng',
   'leishen',
   'wuluo',
+  // Eighteen Scrolls Compendium (12 deities & sovereign spirits)
+  'jimeng',
+  'yushiqie',
+  'shaman-peng',
+  'bingyi',
+  'wang-hai',
+  'shebishi',
+  'changxi',
+  'xiahou-kai',
+  'prince-changqin',
+  'nuba',
+  'chi-you',
+  'gun-xirang',
 ]);
 
 const SCROLL_MATCHERS: ReadonlyArray<{ id: ScrollId; regex: RegExp }> = [

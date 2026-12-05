@@ -192,8 +192,10 @@ export function ShanHaiScene({
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
+        alpha: false,
         antialias: !isSoftwareGl,
         powerPreference: 'high-performance',
+        preserveDrawingBuffer: true,
       });
     } catch {
       setWebglFailed(true);
@@ -218,7 +220,7 @@ export function ShanHaiScene({
     const scene = new THREE.Scene();
     const horizonHex = 0xdbe8e6;
     scene.background = new THREE.Color(horizonHex);
-    scene.fog = new THREE.FogExp2(horizonHex, 0.0031);
+    scene.fog = new THREE.FogExp2(horizonHex, 0.0019);
 
     // Studio environment reflection for bronze, gold, and jade PBR fidelity
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -227,7 +229,7 @@ export function ShanHaiScene({
     scene.environmentIntensity = 0.45;
     pmremGenerator.dispose();
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.5, 560);
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.5, 720);
     camera.position.set(...WORLD_OVERVIEW_CAMERA.position);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -235,7 +237,7 @@ export function ShanHaiScene({
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.065;
     controls.minDistance = 5.2;
-    controls.maxDistance = 185;
+    controls.maxDistance = 300;
     controls.maxPolarAngle = Math.PI * 0.455;
     controls.minPolarAngle = 0.24;
     controls.screenSpacePanning = false;
@@ -249,12 +251,12 @@ export function ShanHaiScene({
     sunKey.position.set(58, 76, 46);
     sunKey.castShadow = !isSoftwareGl;
     sunKey.shadow.mapSize.set(1024, 1024);
-    sunKey.shadow.camera.left = -86;
-    sunKey.shadow.camera.right = 86;
-    sunKey.shadow.camera.top = 86;
-    sunKey.shadow.camera.bottom = -86;
+    sunKey.shadow.camera.left = -136;
+    sunKey.shadow.camera.right = 136;
+    sunKey.shadow.camera.top = 136;
+    sunKey.shadow.camera.bottom = -136;
     sunKey.shadow.camera.near = 10;
-    sunKey.shadow.camera.far = 230;
+    sunKey.shadow.camera.far = 310;
     sunKey.shadow.bias = -0.0005;
     sunKey.shadow.normalBias = 0.025;
     scene.add(sunKey);
@@ -268,8 +270,8 @@ export function ShanHaiScene({
     const monumentMaterials = createMonumentMaterials(textures.contactShadow, maxAnisotropy);
 
     // 1. Sculpted 3D Blue-and-Green Relief Terrain Mesh (Inner Continent + Inland Seas + Beyond-Sea Islands)
-    const terrainSize = 184;
-    const terrainSegs = 160;
+    const terrainSize = 280;
+    const terrainSegs = 192;
     const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, terrainSegs, terrainSegs);
     terrainGeo.rotateX(-Math.PI / 2);
 
@@ -301,7 +303,7 @@ export function ShanHaiScene({
     scene.add(terrainMesh);
 
     // 2. Flowing Four Seas & Inland Seas (Si Hai + Neihai) Mineral Turquoise-Azurite Water Plane
-    const seaGeo = new THREE.PlaneGeometry(580, 580, 1, 1);
+    const seaGeo = new THREE.PlaneGeometry(820, 820, 1, 1);
     seaGeo.rotateX(-Math.PI / 2);
     const seaMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -318,7 +320,7 @@ export function ShanHaiScene({
     scene.add(seaMesh);
 
     // 3. Concentric Four Seas & Outer Wilderness Cartographic Compass Rose Decal
-    const compassGeo = new THREE.PlaneGeometry(178, 178, 1, 1);
+    const compassGeo = new THREE.PlaneGeometry(268, 268, 1, 1);
     compassGeo.rotateX(-Math.PI / 2);
     const compassMat = new THREE.MeshBasicMaterial({
       map: textures.compassRing,
@@ -342,7 +344,7 @@ export function ShanHaiScene({
     const meridianTargets: Array<[number, number]> = [
       [-30, -3],
       [0, 26],
-      [66, 10],
+      [92, -3],
       [-2, -28],
     ];
     const meridianGeos: THREE.BufferGeometry[] = [];
@@ -376,14 +378,15 @@ export function ShanHaiScene({
     const cloudSpecs: Array<[number, number, number, number]> = [
       [-34, 10.6, -10, 1.4],
       [-24, 8.6, 8, 1.1],
-      [-65, 10.2, -22, 1.35],
+      [-86, 10.6, -32, 1.4],
       [-8, 10.4, -34, 1.4],
       [16, 8.4, -28, 1.1],
-      [62, 7.6, -16, 1.25],
-      [68, 6.8, 14, 1.2],
+      [86, 7.6, -10, 1.35],
+      [102, 6.8, 32, 1.25],
       [6, 7.6, 32, 1.25],
-      [4, 6.8, 67, 1.15],
-      [-2, 9.6, -68, 1.35],
+      [16, 7.0, 94, 1.3],
+      [-4, 9.8, -90, 1.4],
+      [119, 8.0, 7, 1.15],
     ];
     for (const [cx, cy, cz, cs] of cloudSpecs) {
       const m = new THREE.Mesh(cloudGeo, cloudMat);
@@ -573,7 +576,7 @@ export function ShanHaiScene({
 
     // On-demand render scheduler with afterDraw() pacing on software WebGL
     // and smooth 30 FPS idle / vsync-capped active cadence on hardware GPUs
-    const EXPLORER_VIEW_DISTANCE = 112;
+    const EXPLORER_VIEW_DISTANCE = 136;
     const EXPLORER_VIEW_DIST_SQ = EXPLORER_VIEW_DISTANCE * EXPLORER_VIEW_DISTANCE;
     let frameId = 0;
     let idleTimerId = 0;
@@ -607,7 +610,7 @@ export function ShanHaiScene({
       );
       if (scene.fog instanceof THREE.FogExp2) {
         scene.fog.color.setRGB(atmo.fogColor.r, atmo.fogColor.g, atmo.fogColor.b);
-        scene.fog.density = showHighClouds ? 0.0112 : 0.0031;
+        scene.fog.density = showHighClouds ? 0.0112 : 0.0019;
       }
 
       // Position key directional light along sun by day and moon by night
@@ -822,8 +825,16 @@ export function ShanHaiScene({
 
       candidates.sort((a, b) => b.priority - a.priority);
 
-      const padX = effectiveHubId ? 58 : camDist > 72 ? 112 : camDist > 42 ? 82 : 54;
-      const padY = effectiveHubId ? 22 : camDist > 72 ? 30 : camDist > 42 ? 25 : 20;
+      const padX = effectiveHubId
+        ? 58
+        : camDist > 130
+          ? 168
+          : camDist > 72
+            ? 116
+            : camDist > 42
+              ? 82
+              : 54;
+      const padY = effectiveHubId ? 22 : camDist > 130 ? 34 : camDist > 72 ? 30 : camDist > 42 ? 25 : 20;
       const placed: Array<{ sx: number; sy: number }> = [];
 
       for (const c of candidates) {
@@ -1363,8 +1374,8 @@ export function ShanHaiScene({
             }
 
             if (dx !== 0 || dz !== 0) {
-              const nextTx = THREE.MathUtils.clamp(controls.target.x + dx, -78, 78);
-              const nextTz = THREE.MathUtils.clamp(controls.target.z + dz, -78, 78);
+              const nextTx = THREE.MathUtils.clamp(controls.target.x + dx, -122, 122);
+              const nextTz = THREE.MathUtils.clamp(controls.target.z + dz, -122, 122);
               const appliedDx = nextTx - controls.target.x;
               const appliedDz = nextTz - controls.target.z;
               controls.target.x = nextTx;
@@ -1428,8 +1439,8 @@ export function ShanHaiScene({
           }
 
           // Keep controls clamped within the Outer Wilderness & Four Seas basin
-          controls.target.x = THREE.MathUtils.clamp(controls.target.x, -78, 78);
-          controls.target.z = THREE.MathUtils.clamp(controls.target.z, -78, 78);
+          controls.target.x = THREE.MathUtils.clamp(controls.target.x, -122, 122);
+          controls.target.z = THREE.MathUtils.clamp(controls.target.z, -122, 122);
           controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0, 15);
 
           const dampingActive = controls.update();
@@ -1563,7 +1574,7 @@ export function ShanHaiScene({
             requestRender();
           } else if (keepWaterFlowing) {
             if (isSoftwareGl) {
-              requestRender();
+              scheduleIdleRender(140);
             } else {
               // Smooth 30 FPS idle ambient flow (eliminates 20 FPS jerkiness while cutting GPU vs 60+ FPS)
               scheduleIdleRender(32);
@@ -1594,7 +1605,7 @@ export function ShanHaiScene({
       if (nextMode === 'explorer') {
         activeFlight = null;
         controls.enabled = false;
-        camera.far = 380;
+        camera.far = 440;
         camera.updateProjectionMatrix();
         explorerCamInitialized = false;
         lastDiscreteKey = '';
@@ -1628,7 +1639,7 @@ export function ShanHaiScene({
         footprintTrail.clear();
         footprintTracker = createFootprintStepTracker();
         controls.enabled = true;
-        camera.far = 560;
+        camera.far = 720;
         camera.updateProjectionMatrix();
         if (!hasTimeOverride) {
           dayNightPhase = resolveInitialDayNightPhase(dayNightSearch);
@@ -1856,6 +1867,8 @@ export function ShanHaiScene({
       camera.updateProjectionMatrix();
       renderer.setSize(nextW, nextH);
       labelsDirty = true;
+      renderer.render(scene, camera);
+      updateProjectedLabels();
       requestRender();
     };
     window.addEventListener('resize', onResize);
@@ -1899,7 +1912,11 @@ export function ShanHaiScene({
     }
 
     sceneApiRef.current = { syncEntityVisuals, flyTo, setViewMode, requestRender };
+    const initAtmo = evaluateDayNightLighting(dayNightPhase);
+    applyAtmosphereToScene(initAtmo, 0, animTime, false);
     syncEntityVisuals();
+    renderer.render(scene, camera);
+    updateProjectedLabels();
     setSceneReady(true);
 
     return () => {

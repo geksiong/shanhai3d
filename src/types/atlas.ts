@@ -6,7 +6,8 @@ export type ExpansionPackId =
   | 'core-atlas'
   | 'sacred-waters'
   | 'wilderness-legends'
-  | 'bestiary-homelands';
+  | 'bestiary-homelands'
+  | 'eighteen-scrolls';
 
 export type PlacementMode = 'world' | 'waterway' | 'sea' | 'nested';
 

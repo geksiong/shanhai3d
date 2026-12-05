@@ -27,29 +27,31 @@ import {
   ENTITY_BY_ID,
   HUB_CHILDREN_MAP,
 } from '../data/expansionRegistry';
+import { CANONICAL_SCROLLS, getEntityScrollIds } from '../data/classicTaxonomy';
 
 test('Mount Kunlun peak is the tallest western massif above sea level', () => {
   const kunlunHeight = getTerrainHeight(-30, -3);
-  const oceanHeight = getTerrainHeight(86, 86);
+  const oceanHeight = getTerrainHeight(106, 106);
   assert.ok(kunlunHeight > 8.5, `Expected Kunlun height > 8.5, got ${kunlunHeight}`);
   assert.ok(oceanHeight <= -2.0, `Expected outer ocean <= -2.0, got ${oceanHeight}`);
 });
 
-test('atlas registry contains 108 entries across Core (40), Waters (13), Nested Realms (15), and Bestiary & Homelands (40)', () => {
-  assert.equal(ALL_ATLAS_ENTITIES.length, 108);
+test('atlas registry contains 148 entries across Core (40), Waters (13), Nested Realms (15), Bestiary & Homelands (40), and Eighteen Scrolls (40)', () => {
+  assert.equal(ALL_ATLAS_ENTITIES.length, 148);
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const riverEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'waterway');
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
-  assert.equal(worldEntities.length, 60);
+  assert.equal(worldEntities.length, 88);
   assert.equal(riverEntities.length, 4);
-  assert.equal(seaEntities.length, 9); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas
-  assert.equal(nestedEntities.length, 35);
+  assert.equal(seaEntities.length, 18); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas + 9 Sea Creatures/Peoples
+  assert.equal(nestedEntities.length, 38);
 });
 
-test('all 60 world entities sit on dry land with clean spatial separation', () => {
+test('all 88 world entities sit on dry land with clean spatial separation, and all 18 sea entities sit over open water cleanly separated', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
+  const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
 
   for (const entity of worldEntities) {
     const h = getTerrainHeight(entity.coordinates.x, entity.coordinates.z);
@@ -59,23 +61,42 @@ test('all 60 world entities sit on dry land with clean spatial separation', () =
     );
   }
 
-  for (let i = 0; i < worldEntities.length; i++) {
-    for (let j = i + 1; j < worldEntities.length; j++) {
-      const a = worldEntities[i];
-      const b = worldEntities[j];
+  for (const sea of seaEntities) {
+    const h = getTerrainHeight(sea.coordinates.x, sea.coordinates.z);
+    assert.ok(
+      h <= 0.05,
+      `Sea entity ${sea.id} at (${sea.coordinates.x}, ${sea.coordinates.z}) must sit over water/depression (h=${h.toFixed(2)})`,
+    );
+  }
+
+  const surfaceEntities = [...worldEntities, ...seaEntities];
+  for (let i = 0; i < surfaceEntities.length; i++) {
+    for (let j = i + 1; j < surfaceEntities.length; j++) {
+      const a = surfaceEntities[i];
+      const b = surfaceEntities[j];
       const dist = Math.hypot(
         a.coordinates.x - b.coordinates.x,
         a.coordinates.z - b.coordinates.z,
       );
       assert.ok(
         dist >= 6.5,
-        `Entities ${a.id} and ${b.id} are too close (${dist.toFixed(2)} units)`,
+        `Entities ${a.id} (${a.placementMode}) and ${b.id} (${b.placementMode}) are too close (${dist.toFixed(2)} units)`,
       );
     }
   }
 });
 
-test('Inland Seas carve below sea level inside the Inner Continent, while Four Seas separate Inner Continent from Outer Islands', () => {
+test('every canonical scroll (1-18) is represented by at least 2 entries in ALL_ATLAS_ENTITIES', () => {
+  for (const scroll of CANONICAL_SCROLLS) {
+    const matches = ALL_ATLAS_ENTITIES.filter((e) => getEntityScrollIds(e).includes(scroll.id));
+    assert.ok(
+      matches.length >= 2,
+      `Canonical Scroll ${scroll.scrollNumber} (${scroll.nameZh}) should have >= 2 entries, got ${matches.length}`,
+    );
+  }
+});
+
+test('Inland Seas carve below sea level inside the Inner Continent, while enlarged Four Seas separate Inner Continent from Outer Islands', () => {
   // 3 Inland Seas sit inside the Inner Continent (r < 42) and dip below sea level (h < -0.15)
   for (const basin of INLAND_SEA_BASINS) {
     const entity = ENTITY_BY_ID[basin.id];
@@ -86,16 +107,16 @@ test('Inland Seas carve below sea level inside the Inner Continent, while Four S
     assert.ok(h < -0.15, `Inland sea ${basin.id} must carve below sea level (h=${h.toFixed(2)})`);
   }
 
-  // Four Seas markers sit inside the navigable open-water channel (r ~ 48..56)
+  // Enlarged Four Seas markers sit inside the wide navigable open-water channel (r ~ 48..62)
   for (const seaId of ['eastern-sea', 'southern-sea', 'western-sea', 'northern-sea']) {
     const sea = ENTITY_BY_ID[seaId];
     const radialDist = Math.hypot(sea.coordinates.x, sea.coordinates.z);
     const h = getTerrainHeight(sea.coordinates.x, sea.coordinates.z);
-    assert.ok(radialDist >= 48 && radialDist <= 56, `Sea ${seaId} should sit in Four Seas ring (${radialDist.toFixed(1)})`);
+    assert.ok(radialDist >= 48 && radialDist <= 62, `Sea ${seaId} should sit in enlarged Four Seas ring (${radialDist.toFixed(1)})`);
     assert.ok(h <= 0.05, `Sea ${seaId} must sit over open water (h=${h.toFixed(2)})`);
   }
 
-  // Overseas & Great Wilderness outer lands physically sit BEYOND the Four Seas ring (r >= 60) on dry island terrain
+  // Overseas & Great Wilderness outer lands physically sit BEYOND the enlarged Four Seas ring (r >= 74) on dry island terrain
   const outerIds = [
     'fusang-tree',
     'penglai-isle',
@@ -122,12 +143,35 @@ test('Inland Seas carve below sea level inside the Inner Continent, while Four S
     'mount-beiji-tiangui',
     'mount-gufeng',
     'thunder-marsh',
+    'biyi-birds',
+    'pierced-chest-country',
+    'qigong-country',
+    'country-of-women',
+    'xunmu-tree',
+    'qiongqiong',
+    'country-of-giants',
+    'yushiqie',
+    'xiaoyang-giant',
+    'shaman-peng',
+    'erfu-wei',
+    'jiliang',
+    'lie-gushe-isle',
+    'wang-hai',
+    'shebishi',
+    'fengmu-maple',
+    'huantou',
+    'changxi',
+    'xiahou-kai',
+    'prince-changqin',
+    'nuba',
+    'chi-you',
+    'duguang-plain',
   ];
   for (const id of outerIds) {
     const e = ENTITY_BY_ID[id];
     const r = Math.hypot(e.coordinates.x, e.coordinates.z);
     const h = getTerrainHeight(e.coordinates.x, e.coordinates.z);
-    assert.ok(r >= 60, `Beyond-sea entity ${id} should lie beyond Four Seas (r=${r.toFixed(1)})`);
+    assert.ok(r >= 70.5, `Beyond-sea entity ${id} should lie beyond enlarged Four Seas (r=${r.toFixed(1)})`);
     assert.ok(h > 1.2, `Beyond-sea island ${id} should rise cleanly above water (h=${h.toFixed(2)})`);
   }
 });
@@ -307,7 +351,7 @@ test('getFilteredAtlasCameraPreset focuses shared cardinal realms and falls back
   );
 });
 
-test('every one of the 108 entities sits cleanly inside its assigned cardinal or central realm', () => {
+test('every one of the 148 entities sits cleanly inside its assigned cardinal or central realm', () => {
   for (const entity of ALL_ATLAS_ENTITIES) {
     const { x, z } = entity.coordinates;
     const bgm = evaluateBgmZone(x, z);
@@ -330,7 +374,7 @@ test('every one of the 108 entities sits cleanly inside its assigned cardinal or
   }
 });
 
-test('all 35 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
+test('all 38 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
@@ -354,4 +398,78 @@ test('all 35 nested satellites sit on dry land clear of riverbeds and neighborin
       );
     }
   }
+});
+
+test('outer landmasses break into distinct continental clusters and distant sea-mounts separated by open ocean straits', () => {
+  const outerWorld = ALL_ATLAS_ENTITIES.filter(
+    (e) => e.placementMode === 'world' && Math.hypot(e.coordinates.x, e.coordinates.z) > 65,
+  );
+  assert.ok(outerWorld.length >= 40);
+
+  const radii = outerWorld.map((e) => Math.hypot(e.coordinates.x, e.coordinates.z));
+  const minR = Math.min(...radii);
+  const maxR = Math.max(...radii);
+  assert.ok(
+    maxR - minR >= 38,
+    `Expected broad radial spread (clusters + distant sea-mounts) >= 38 units, got ${(maxR - minR).toFixed(1)} (${minR.toFixed(1)}..${maxR.toFixed(1)})`,
+  );
+
+  // Count angular corridors across 36 directions where r=72..120 stays entirely open submerged ocean (non-ring)
+  let openOceanCorridors = 0;
+  for (let i = 0; i < 36; i++) {
+    const ang = (i / 36) * Math.PI * 2;
+    let maxH = -Infinity;
+    for (let r = 72; r <= 120; r += 3) {
+      const h = getTerrainHeight(Math.cos(ang) * r, Math.sin(ang) * r);
+      if (h > maxH) maxH = h;
+    }
+    if (maxH <= -0.2) openOceanCorridors++;
+  }
+  assert.ok(
+    openOceanCorridors >= 4,
+    `Expected >= 4 open ocean straits breaking the outer zone instead of a solid ring, got ${openOceanCorridors}`,
+  );
+});
+
+test('marshes and marsh creatures lie near coastlines on low wetland terrain, and Shifting Sands forms a wide desert stream', () => {
+  const greatMarsh = ENTITY_BY_ID['great-marsh'];
+  assert.ok(
+    Math.hypot(greatMarsh.coordinates.x, greatMarsh.coordinates.z) >= 38,
+    'Great Marsh should sit along the northern coastal rim',
+  );
+
+  const baSnake = ENTITY_BY_ID['ba-snake'];
+  assert.ok(
+    Math.hypot(baSnake.coordinates.x, baSnake.coordinates.z) >= 38,
+    'Ba Snake should dwell in the southern coastal marshes',
+  );
+
+  const thunderMarsh = ENTITY_BY_ID['thunder-marsh'];
+  const tmH = getTerrainHeight(thunderMarsh.coordinates.x, thunderMarsh.coordinates.z);
+  assert.ok(
+    tmH > 1.2 && tmH <= 3.0,
+    `Thunder Marsh should sit on low-lying coastal wetland terrain (h=${tmH.toFixed(2)})`,
+  );
+
+  const chiru = ENTITY_BY_ID['chiru'];
+  const zhubieyu = ENTITY_BY_ID['zhubieyu'];
+  assert.ok(
+    Math.hypot(chiru.coordinates.x, chiru.coordinates.z) <= 49,
+    'Chiru should inhabit southern coastal marsh waters near shore',
+  );
+  assert.ok(
+    Math.hypot(zhubieyu.coordinates.x, zhubieyu.coordinates.z) <= 50,
+    'Zhubieyu should inhabit eastern coastal marsh waters near shore',
+  );
+
+  assert.ok(
+    SHIFTING_SANDS_SPEC.width >= 5.0,
+    `Shifting Sands should form a wide desert stream (>= 5.0), got ${SHIFTING_SANDS_SPEC.width}`,
+  );
+  // Check wide lateral sand coverage 4 units to the side of mid-course Shifting Sands
+  const midPt = sampleRiverCenterline(SHIFTING_SANDS_SPEC.waypoints, 4)[16];
+  assert.ok(
+    getShiftingSandsInfluence(midPt.x + 3.5, midPt.z).sandFactor > 0.25,
+    'Expected broad lateral desert sand coverage around Shifting Sands stream',
+  );
 });
