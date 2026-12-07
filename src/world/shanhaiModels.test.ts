@@ -41,11 +41,11 @@ function inspectMeshes(root: THREE.Object3D): { meshCount: number; nanVertices: 
   return { meshCount, nanVertices };
 }
 
-test('Every world and nested Shan Hai Jing entity has a bespoke 3D sculpture builder (206/206)', () => {
+test('Every world and nested Shan Hai Jing entity has a bespoke 3D sculpture builder (226/226)', () => {
   const sculpturalEntities = ALL_ATLAS_ENTITIES.filter(
     (e) => e.placementMode === 'world' || e.placementMode === 'nested',
   );
-  assert.equal(sculpturalEntities.length, 206, 'Expected 151 world + 55 nested entities');
+  assert.equal(sculpturalEntities.length, 226, 'Expected 167 world + 59 nested entities');
 
   const missingIds = sculpturalEntities
     .filter((e) => !BESPOKE_SCULPTURE_BUILDERS[e.id])
@@ -53,7 +53,7 @@ test('Every world and nested Shan Hai Jing entity has a bespoke 3D sculpture bui
   assert.deepEqual(missingIds, [], `Missing bespoke builders for: ${missingIds.join(', ')}`);
 });
 
-test('All 206 bespoke entity sculptures build cleanly with finite geometry and bounded height', () => {
+test('All 226 bespoke entity sculptures build cleanly with finite geometry and bounded height', () => {
   const mats = createMonumentMaterials(null);
   try {
     const sculpturalEntities = ALL_ATLAS_ENTITIES.filter(
@@ -205,6 +205,31 @@ test('Iconic Shan Hai Jing sculptures faithfully match canonical text anatomy co
       ['qizhong-bird', 'qizhongTail', 1],
       ['qiji', 'qijiWing', 2],
       ['yingshao', 'yingshaoTail', 1],
+      // Heroic Myths canonical anatomy traits
+      ['houtu', 'houtuMonth', 12],
+      ['changcheng', 'changchengVirtue', 9],
+      ['gengfu', 'gengfuBell', 9],
+      ['qitong', 'qitongChime', 1],
+      ['qitong', 'qitongSnake', 2],
+      ['shujun', 'shujunOx', 1],
+      ['shujun', 'shujunPlow', 1],
+      ['sunu', 'sunuZither', 1],
+      ['busi-tree', 'busiBlossom', 6],
+      ['jiexiong-country', 'jiexiongChest', 1],
+      ['fanshe-country', 'fansheTongue', 1],
+      ['sushen-country', 'sushenBow', 1],
+      ['wuqi-country', 'wuqiHeart', 1],
+      ['siyou-country', 'siyouBeast', 2],
+      ['diaoti-country', 'diaotiBrow', 2],
+      ['zhu-bird', 'zhuHand', 2],
+      ['xiqu', 'xiquHorn', 2],
+      ['haozhi', 'haozhiQuill', 10],
+      ['yonghe', 'yongheEye', 2],
+      ['lu-bullfish', 'luHorn', 2],
+      ['lu-bullfish', 'luWing', 2],
+      ['shengyu', 'shengyuFish', 1],
+      ['shengyu', 'shengyuTail', 5],
+      ['menghuai', 'menghuaiQuill', 6],
     ];
 
     for (const [id, trait, expectedCount] of expectedTraits) {
@@ -284,16 +309,40 @@ test('Iconic Shan Hai Jing sculptures faithfully match canonical text anatomy co
     const xiupi = entityById.get('xiupi-fish');
     assert.ok(xiupi);
     assert.equal(countTrait(buildSeaSculpture(xiupi, mats, false), 'xiupiBeak'), 1);
+
+    const yuguo = entityById.get('yuguo');
+    assert.ok(yuguo);
+    const yuguoGroup = buildSeaSculpture(yuguo, mats, false);
+    assert.equal(countTrait(yuguoGroup, 'yuguoWing'), 2);
+    assert.equal(countTrait(yuguoGroup, 'yuguoEarSnake'), 2);
+    assert.equal(countTrait(yuguoGroup, 'yuguoFootSnake'), 2);
+
+    const bulinghuyu = entityById.get('bulinghuyu');
+    assert.ok(bulinghuyu);
+    const bulingGroup = buildSeaSculpture(bulinghuyu, mats, false);
+    assert.equal(countTrait(bulingGroup, 'bulingEarSnake'), 2);
+    assert.equal(countTrait(bulingGroup, 'bulingFootSnake'), 2);
+
+    const yanzi = entityById.get('yanzi');
+    assert.ok(yanzi);
+    const yanziGroup = buildSeaSculpture(yanzi, mats, false);
+    assert.equal(countTrait(yanziGroup, 'yanziWing'), 2);
+    assert.equal(countTrait(yanziGroup, 'yanziEarSnake'), 2);
+    assert.equal(countTrait(yanziGroup, 'yanziFootSnake'), 2);
+
+    const jiyu = entityById.get('jiyu');
+    assert.ok(jiyu);
+    assert.equal(countTrait(buildSeaSculpture(jiyu, mats, false), 'jiyuEar'), 2);
   } finally {
     mats.dispose();
   }
 });
 
-test('All 34 sea markers and the river waystone build valid finite 3D sculptures', () => {
+test('All 38 sea markers and the river waystone build valid finite 3D sculptures', () => {
   const mats = createMonumentMaterials(null);
   try {
     const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
-    assert.equal(seaEntities.length, 34, 'Expected 34 sea/inland-sea entities');
+    assert.equal(seaEntities.length, 38, 'Expected 38 sea/inland-sea entities');
 
     for (const entity of seaEntities) {
       const seaGroup = buildSeaSculpture(entity, mats, false);
@@ -376,7 +425,7 @@ function checkClosedOutwardMesh(mesh: THREE.Mesh): {
   return { signedVolume: signedVol6 / 6, openBoundaryEdges };
 }
 
-test('All 244 entity sculptures have outward-facing watertight solid meshes (zero inside-out or half-open parts)', () => {
+test('All 268 entity sculptures have outward-facing watertight solid meshes (zero inside-out or half-open parts)', () => {
   const mats = createMonumentMaterials(null);
   try {
     for (const entity of ALL_ATLAS_ENTITIES) {

@@ -11,7 +11,8 @@ export type ExpansionPackId =
   | 'mythic-pantheon'
   | 'celestial-realms'
   | 'primordial-wonders'
-  | 'ancient-sagas';
+  | 'ancient-sagas'
+  | 'heroic-myths';
 
 export type PlacementMode = 'world' | 'waterway' | 'sea' | 'nested';
 

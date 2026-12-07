@@ -172,6 +172,16 @@ export const DEITY_SPIRIT_IDS: ReadonlySet<string> = new Set([
   'xiaoming-zhuguang',
   'jiaochong',
   'xunchi',
+  // Heroic Myths Pack (9 sea gods, earth sovereign, culture heroes & spirits)
+  'yuguo',
+  'bulinghuyu',
+  'yanzi',
+  'houtu',
+  'changcheng',
+  'gengfu',
+  'qitong',
+  'shujun',
+  'sunu',
 ]);
 
 const SCROLL_MATCHERS: ReadonlyArray<{ id: ScrollId; regex: RegExp }> = [

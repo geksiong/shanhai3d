@@ -1457,6 +1457,136 @@ export function buildSeaSculpture(
     return g;
   }
 
+  // 26. Yuguo (禺䝞): Bird-bodied East Sea Deity wearing & treading twin yellow serpents
+  if (entity.id === 'yuguo') {
+    addSeaWaveRing(g, mats, castShadow, 1.48);
+    // Twin underfoot yellow serpents ("践两黄蛇")
+    for (const side of [-1, 1]) {
+      const fSnakePts = [
+        new THREE.Vector3(side * 0.34, 0.26, -0.68),
+        new THREE.Vector3(side * 0.26, 0.42, 0.02),
+        new THREE.Vector3(side * 0.34, 0.56, 0.66),
+      ];
+      const fs = addPart(g, createTaperedTubeGeometry(fSnakePts, (t) => 0.1 * (1 - t * 0.35), 10, 6), mats.gold, 0, 0, 0, castShadow);
+      fs.userData.trait = 'yuguoFootSnake';
+    }
+    // Avian-winged deity torso & human head ("人面鸟身")
+    addPart(g, new THREE.CylinderGeometry(0.24, 0.32, 0.92, 8), mats.goldPlumage, 0, 0.96, 0, castShadow);
+    const head = addPart(g, new THREE.SphereGeometry(0.22, 8, 7), mats.skin, 0, 1.62, 0.04, castShadow);
+    head.scale.set(0.95, 1.08, 0.95);
+    addPart(g, new THREE.CylinderGeometry(0.1, 0.14, 0.14, 6), mats.gold, 0, 1.84, 0.02, castShadow);
+    for (const side of [-1, 1]) {
+      const wing = createSculptedWing(mats, mats.goldPlumage, mats.azurePlumage, 0.94, 0.38, castShadow, 5);
+      wing.position.set(side * 0.22, 1.12, -0.06);
+      wing.rotation.z = side * 0.22;
+      if (side < 0) wing.scale.x = -1;
+      wing.userData.trait = 'yuguoWing';
+      wing.userData.animRole = side > 0 ? 'wingRight' : 'wingLeft';
+      g.add(wing);
+
+      const earPts = [
+        new THREE.Vector3(side * 0.22, 1.62, 0.04),
+        new THREE.Vector3(side * 0.44, 1.48, 0.1),
+        new THREE.Vector3(side * 0.38, 1.24, 0.2),
+      ];
+      const es = addPart(g, createTaperedTubeGeometry(earPts, (t) => 0.055 * (1 - t * 0.4), 8, 6), mats.gold, 0, 0, 0, castShadow);
+      es.userData.trait = 'yuguoEarSnake';
+    }
+    return g;
+  }
+
+  // 27. Bulinghuyu (不廷胡余): South Sea Deity wearing twin azure ear-serpents & treading twin crimson serpents
+  if (entity.id === 'bulinghuyu') {
+    addSeaWaveRing(g, mats, castShadow, 1.48);
+    for (const side of [-1, 1]) {
+      const fSnakePts = [
+        new THREE.Vector3(side * 0.32, 0.26, -0.66),
+        new THREE.Vector3(side * 0.24, 0.42, 0.0),
+        new THREE.Vector3(side * 0.32, 0.56, 0.66),
+      ];
+      const fs = addPart(g, createTaperedTubeGeometry(fSnakePts, (t) => 0.1 * (1 - t * 0.35), 10, 6), mats.crimson, 0, 0, 0, castShadow);
+      fs.userData.trait = 'bulingFootSnake';
+    }
+    addPart(g, new THREE.CylinderGeometry(0.24, 0.34, 0.96, 8), mats.vermilion, 0, 0.98, 0, castShadow);
+    const head = addPart(g, new THREE.SphereGeometry(0.22, 8, 7), mats.skin, 0, 1.66, 0.04, castShadow);
+    head.scale.set(0.95, 1.08, 0.95);
+    addPart(g, new THREE.CylinderGeometry(0.11, 0.15, 0.14, 6), mats.jade, 0, 1.88, 0.02, castShadow);
+    for (const side of [-1, 1]) {
+      const earPts = [
+        new THREE.Vector3(side * 0.22, 1.66, 0.04),
+        new THREE.Vector3(side * 0.44, 1.5, 0.1),
+        new THREE.Vector3(side * 0.36, 1.24, 0.2),
+      ];
+      const es = addPart(g, createTaperedTubeGeometry(earPts, (t) => 0.055 * (1 - t * 0.4), 8, 6), mats.jadeLight, 0, 0, 0, castShadow);
+      es.userData.trait = 'bulingEarSnake';
+    }
+    return g;
+  }
+
+  // 28. Yanzi (弇兹): Bird-bodied West Sea Goddess wearing twin azure ear-serpents & treading twin red serpents
+  if (entity.id === 'yanzi') {
+    addSeaWaveRing(g, mats, castShadow, 1.48);
+    for (const side of [-1, 1]) {
+      const fSnakePts = [
+        new THREE.Vector3(side * 0.32, 0.26, -0.66),
+        new THREE.Vector3(side * 0.24, 0.42, 0.02),
+        new THREE.Vector3(side * 0.32, 0.56, 0.66),
+      ];
+      const fs = addPart(g, createTaperedTubeGeometry(fSnakePts, (t) => 0.1 * (1 - t * 0.35), 10, 6), mats.crimson, 0, 0, 0, castShadow);
+      fs.userData.trait = 'yanziFootSnake';
+    }
+    addPart(g, new THREE.CylinderGeometry(0.22, 0.32, 0.92, 8), mats.azurePlumage, 0, 0.96, 0, castShadow);
+    const head = addPart(g, new THREE.SphereGeometry(0.22, 8, 7), mats.skin, 0, 1.62, 0.04, castShadow);
+    head.scale.set(0.95, 1.08, 0.95);
+    addPart(g, new THREE.ConeGeometry(0.14, 0.24, 5), mats.silver, 0, 1.9, 0.02, castShadow);
+    for (const side of [-1, 1]) {
+      const wing = createSculptedWing(mats, mats.azurePlumage, mats.silver, 0.92, 0.36, castShadow, 5);
+      wing.position.set(side * 0.22, 1.1, -0.06);
+      wing.rotation.z = side * 0.22;
+      if (side < 0) wing.scale.x = -1;
+      wing.userData.trait = 'yanziWing';
+      wing.userData.animRole = side > 0 ? 'wingRight' : 'wingLeft';
+      g.add(wing);
+
+      const earPts = [
+        new THREE.Vector3(side * 0.22, 1.62, 0.04),
+        new THREE.Vector3(side * 0.44, 1.48, 0.1),
+        new THREE.Vector3(side * 0.38, 1.24, 0.2),
+      ];
+      const es = addPart(g, createTaperedTubeGeometry(earPts, (t) => 0.055 * (1 - t * 0.4), 8, 6), mats.jadeLight, 0, 0, 0, castShadow);
+      es.userData.trait = 'yanziEarSnake';
+    }
+    return g;
+  }
+
+  // 29. Jiyu (鮨鱼): Hound-headed chimera fish rising from northern waves ("鱼身而犬首")
+  if (entity.id === 'jiyu') {
+    addSeaWaveRing(g, mats, castShadow, 1.38);
+    const surgePts = [
+      new THREE.Vector3(0, 0.08, -0.26),
+      new THREE.Vector3(0, 0.46, -0.06),
+      new THREE.Vector3(0, 0.72, 0.06),
+    ];
+    addPart(g, createTaperedTubeGeometry(surgePts, (t) => 0.24 * (1 - t * 0.4), 10, 7), mats.waterCrystal, 0, 0, 0, castShadow);
+    const bodyPts = [
+      new THREE.Vector3(0, 0.64, -0.82),
+      new THREE.Vector3(0, 0.9, -0.18),
+      new THREE.Vector3(0, 0.96, 0.48),
+    ];
+    addPart(g, createTaperedTubeGeometry(bodyPts, (t) => 0.26 * Math.sin(t * Math.PI * 0.8 + 0.28), 14, 8), mats.indigoScale, 0, 0, 0, castShadow);
+    addPart(g, new THREE.ConeGeometry(0.2, 0.44, 5), mats.azurePlumage, 0, 0.62, -0.96, castShadow).rotation.x = Math.PI / 2;
+    // Alert hound head & snout ("犬首")
+    addPart(g, new THREE.SphereGeometry(0.24, 8, 7), mats.silver, 0, 1.06, 0.66, castShadow);
+    addPart(g, new THREE.CylinderGeometry(0.09, 0.14, 0.28, 7), mats.silver, 0, 1.02, 0.92, castShadow).rotation.x = Math.PI / 2;
+    for (const side of [-1, 1]) {
+      const ear = addPart(g, new THREE.ConeGeometry(0.065, 0.22, 5), mats.darkSlate, side * 0.14, 1.28, 0.62, castShadow);
+      ear.rotation.z = side * -0.22;
+      ear.userData.trait = 'jiyuEar';
+      addPart(g, new THREE.SphereGeometry(0.04, 6, 6), mats.eyeGold, side * 0.12, 1.12, 0.82, false);
+    }
+    return g;
+  }
+
   // Four Seas & Bohai / Great Marsh: sculpted curling classical sea waves with white-foam tips + sea-deity jade pillar
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;

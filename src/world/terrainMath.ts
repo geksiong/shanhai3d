@@ -291,6 +291,24 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: 54.0, z: -84.0, height: 8.8, radius: 9.4, sharpness: 1.95 }, // Dingling Country (钉灵国)
   { x: 102.0, z: -52.0, height: 8.6, radius: 7.4, sharpness: 1.95 }, // Laomin Country (劳民国)
   { x: 74.0, z: 20.0, height: 8.4, radius: 9.2, sharpness: 1.92 }, // Qiji Crow (带山 · 鵸䳜)
+
+  // ================= HEROIC MYTHS: 16 OUTER PEAKS =================
+  { x: 104.0, z: 2.0, height: 8.8, radius: 9.4, sharpness: 1.95 }, // Kingdom of Quietude (司幽之国)
+  { x: 86.0, z: 26.0, height: 8.6, radius: 9.2, sharpness: 1.95 }, // Lu — Ox-Fish of Mount Di (柢山 · 鯥)
+  { x: 82.0, z: 38.0, height: 9.0, radius: 9.2, sharpness: 1.98 }, // Gengfu — Mount Feng (丰山 · 耕父)
+  { x: 58.0, z: 106.0, height: 8.8, radius: 9.4, sharpness: 1.95 }, // Reverse-Tongued Country (反舌国)
+  { x: 32.0, z: 108.0, height: 8.8, radius: 9.4, sharpness: 1.95 }, // Carved-Forehead Country (雕题国)
+  { x: -34.0, z: 112.0, height: 8.8, radius: 9.6, sharpness: 1.95 }, // Protruding-Chest Country (结匈国)
+  { x: 8.0, z: 118.0, height: 8.8, radius: 9.6, sharpness: 1.95 }, // Yonghe — Ape of Mount Feng (丰山 · 雍和)
+  { x: -10.0, z: 98.0, height: 8.6, radius: 9.2, sharpness: 1.95 }, // Zhu Bird (柜山 · 鴸)
+  { x: -116.0, z: 14.0, height: 9.0, radius: 9.6, sharpness: 1.95 }, // Sushen Country (肃慎之国)
+  { x: -124.0, z: -10.0, height: 9.4, radius: 9.8, sharpness: 1.98 }, // Changcheng (蠃母之山 · 长乘)
+  { x: -106.0, z: 32.0, height: 9.2, radius: 9.6, sharpness: 1.98 }, // Qitong (騩山 · 耆童)
+  { x: -120.0, z: 26.0, height: 8.8, radius: 9.4, sharpness: 1.95 }, // Haozhi Porcupine (竹山 · 豪彘)
+  { x: -104.0, z: -56.0, height: 9.2, radius: 9.4, sharpness: 1.95 }, // Tree of Immortality (不死树)
+  { x: 2.0, z: -118.0, height: 9.8, radius: 9.8, sharpness: 2.0 }, // Houtu — Earth Sovereign (后土)
+  { x: 26.0, z: -108.0, height: 9.0, radius: 9.2, sharpness: 1.95 }, // Wuqi Country (无启之国)
+  { x: -64.0, z: -84.0, height: 9.0, radius: 9.2, sharpness: 1.95 }, // Xiqu Bull (釐山 · 犀渠)
 ];
 
 export const MASSIF_PEAKS: readonly MountainPeakSpec[] = [
