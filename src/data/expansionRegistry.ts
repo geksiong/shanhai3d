@@ -18,6 +18,7 @@ import {
 import { MYTHIC_PANTHEON_ENTITIES } from './packs/mythicPantheonPack';
 import { CELESTIAL_REALMS_ENTITIES } from './packs/celestialRealmsPack';
 import { PRIMORDIAL_WONDERS_ENTITIES } from './packs/primordialWondersPack';
+import { ANCIENT_SAGAS_ENTITIES } from './packs/ancientSagasPack';
 
 /**
  * Declarative Expansion Pack Registry.
@@ -98,6 +99,15 @@ export const EXPANSION_PACKS: readonly ExpansionPackMetadata[] = [
       'Twenty-four renowned classics uniting Mount Taihua, Mount Dongting, Mount Kuaiji, Emperor Yao, Shuhai, the Xiang Goddesses, Tianma, Migu, Three-Footed Tortoise, and overseas peoples.',
     order: 8,
   },
+  {
+    id: 'ancient-sagas',
+    nameEn: 'Ancient Sagas & Spirit Bestiary',
+    nameZh: '山海古史百兽志',
+    shortLabel: 'Ancient Sagas',
+    description:
+      'Twenty-four classic sovereigns, cosmic titans, famous peaks, overseas nations, and spirit beasts uniting Emperor Ku, Emperor Shun, Chong & Li, Mount Taishan, Mount Min, Ghost Country, Jufu, Qiji, and Flying Piglet-Fish.',
+    order: 9,
+  },
 ];
 
 export const PACK_LOOKUP: Readonly<Record<ExpansionPackId, ExpansionPackMetadata>> =
@@ -115,6 +125,7 @@ const baseEntities: ShanHaiEntity[] = [
   ...MYTHIC_PANTHEON_ENTITIES.filter((e) => e.placementMode !== 'nested'),
   ...CELESTIAL_REALMS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
   ...PRIMORDIAL_WONDERS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
+  ...ANCIENT_SAGAS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
 ];
 const baseById = new Map<string, ShanHaiEntity>(baseEntities.map((e) => [e.id, e]));
 
@@ -125,6 +136,7 @@ const allRawNestedEntities: ShanHaiEntity[] = [
   ...MYTHIC_PANTHEON_ENTITIES.filter((e) => e.placementMode === 'nested'),
   ...CELESTIAL_REALMS_ENTITIES.filter((e) => e.placementMode === 'nested'),
   ...PRIMORDIAL_WONDERS_ENTITIES.filter((e) => e.placementMode === 'nested'),
+  ...ANCIENT_SAGAS_ENTITIES.filter((e) => e.placementMode === 'nested'),
 ];
 
 const rawGroupedByHub = new Map<string, ShanHaiEntity[]>();
@@ -137,7 +149,7 @@ for (const raw of allRawNestedEntities) {
 
 const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
   'mount-kunlun': 0.3491,
-  'mount-taishi': 0.35,
+  'mount-taishi': 0.0,
   'mount-gumi': 0.9,
   'mount-zhong': 1.5,
   'denglin-grove': 4.5379,
@@ -149,15 +161,16 @@ const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
   'mount-manqu': 4.7997,
   'mount-jinli': 1.7453,
   'mount-qingqiu': 0.3,
-  'mount-cangwu': 5.2,
+  'mount-cangwu': 0.0,
   'duguang-plain': 1.6,
   dijun: 5.2,
-  xiwangmu: 3.5,
+  xiwangmu: 2.0944,
   'mount-qiaoming': 1.85,
   'mount-dongting': 0.0,
   'mount-zhaoyao': 2.0944,
   'mount-beiji-tiangui': 0.0,
   'mount-youdu': 0.0,
+  'mount-danxue': 0.0,
 };
 
 const resolvedNestedEntities: ShanHaiEntity[] = allRawNestedEntities.map((raw) => {

@@ -106,6 +106,12 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: -34.0, z: -26.0, height: 7.2, radius: 6.0, sharpness: 1.95 }, // Toulou (昆仑之丘 · 土蝼)
   { x: -16.0, z: -20.0, height: 6.8, radius: 6.0, sharpness: 1.95 }, // Tianma (马成之山 · 天马)
   { x: 30.0, z: 24.0, height: 7.6, radius: 6.6, sharpness: 2.0 }, // Mount Kuaiji (会稽之山)
+
+  // Ancient Sagas Pack — 4 Inner Continent Peaks
+  { x: 38.0, z: 12.0, height: 8.6, radius: 6.4, sharpness: 2.05 }, // Mount Taishan (东山经 · 泰山)
+  { x: 22.0, z: 26.0, height: 6.8, radius: 5.8, sharpness: 1.95 }, // Qizhong Owl (复州之山 · 跂踵)
+  { x: -8.0, z: -32.0, height: 7.2, radius: 6.0, sharpness: 1.95 }, // Baiye Pheasant (单张之山 · 白鵺)
+  { x: -20.0, z: 38.0, height: 6.8, radius: 5.8, sharpness: 1.95 }, // Jiaochong (平逢之山 · 骄虫)
 ];
 
 /**
@@ -272,6 +278,19 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: 26.0, z: -94.0, height: 10.0, radius: 10.2, sharpness: 2.0 }, // Emperor Yao — Four-Sided Terraces (帝尧)
   { x: 108.0, z: 50.0, height: 9.0, radius: 9.8, sharpness: 1.98 }, // Shuhai — Great Cosmic Pacer (竖亥)
   { x: 116.0, z: -8.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Country of Qingqiu (青丘国)
+
+  // ================= ANCIENT SAGAS: 11 OUTER PEAKS =================
+  { x: -114.0, z: -44.0, height: 9.6, radius: 10.0, sharpness: 1.95 }, // Chongli — Heaven & Earth Separators (重黎)
+  { x: -54.0, z: 106.0, height: 9.0, radius: 9.8, sharpness: 1.95 }, // Three-Bodied Country (三身国)
+  { x: -22.0, z: 118.0, height: 9.6, radius: 10.0, sharpness: 1.98 }, // Mount Min (岷山)
+  { x: 40.0, z: -90.0, height: 9.8, radius: 10.0, sharpness: 2.0 }, // Emperor Ku — High Sovereign Terrace (帝喾)
+  { x: -10.0, z: -118.0, height: 9.2, radius: 9.8, sharpness: 1.95 }, // Xiaoming & Zhuguang (宵明·烛光)
+  { x: -42.0, z: -112.0, height: 9.0, radius: 9.6, sharpness: 1.95 }, // Ghost Country (鬼国)
+  { x: -56.0, z: -98.0, height: 8.8, radius: 9.6, sharpness: 1.95 }, // Rouli Country (柔利国)
+  { x: 16.0, z: -116.0, height: 9.0, radius: 9.8, sharpness: 1.95 }, // Dog-Seal Country (犬封国)
+  { x: 54.0, z: -84.0, height: 8.8, radius: 9.4, sharpness: 1.95 }, // Dingling Country (钉灵国)
+  { x: 102.0, z: -52.0, height: 8.6, radius: 7.4, sharpness: 1.95 }, // Laomin Country (劳民国)
+  { x: 74.0, z: 20.0, height: 8.4, radius: 9.2, sharpness: 1.92 }, // Qiji Crow (带山 · 鵸䳜)
 ];
 
 export const MASSIF_PEAKS: readonly MountainPeakSpec[] = [

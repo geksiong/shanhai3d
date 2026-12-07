@@ -122,6 +122,11 @@ const GRAND_LANDMARK_OR_TITAN_IDS: ReadonlySet<string> = new Set([
   'zuochi',
   'shuhai',
   'qiangliang',
+  'mount-taishan',
+  'mount-min',
+  'emperor-ku',
+  'emperor-shun',
+  'chongli',
 ]);
 
 /**

@@ -15,6 +15,7 @@ import { EIGHTEEN_SCROLLS_SCULPTURE_BUILDERS } from './models/eighteenScrollsMod
 import { MYTHIC_PANTHEON_SCULPTURE_BUILDERS } from './models/mythicPantheonModels';
 import { CELESTIAL_REALMS_SCULPTURE_BUILDERS } from './models/celestialRealmsModels';
 import { PRIMORDIAL_WONDERS_SCULPTURE_BUILDERS } from './models/primordialWondersModels';
+import { ANCIENT_SAGAS_SCULPTURE_BUILDERS } from './models/ancientSagasModels';
 
 export { buildRiverWaystone, buildSeaSculpture };
 export type { SculptureBuilder };
@@ -35,6 +36,7 @@ export const BESPOKE_SCULPTURE_BUILDERS: Readonly<Record<string, SculptureBuilde
   ...MYTHIC_PANTHEON_SCULPTURE_BUILDERS,
   ...CELESTIAL_REALMS_SCULPTURE_BUILDERS,
   ...PRIMORDIAL_WONDERS_SCULPTURE_BUILDERS,
+  ...ANCIENT_SAGAS_SCULPTURE_BUILDERS,
 };
 
 /**

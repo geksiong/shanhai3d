@@ -831,6 +831,7 @@ function addSeaWaveRing(
       new THREE.Vector3(Math.cos(a + 0.3) * (radius * 0.48), 0.28, Math.sin(a + 0.3) * (radius * 0.48)),
     ];
     addPart(g, createTaperedTubeGeometry(wavePts, (t) => 0.18 * (1 - t * 0.55), 8, 6), mats.waterCrystal, 0, 0, 0, castShadow);
+    addPart(g, new THREE.SphereGeometry(0.085, 6, 5), mats.snowWhite, Math.cos(a + 0.3) * (radius * 0.48), 0.3, Math.sin(a + 0.3) * (radius * 0.48), false);
   }
 }
 
@@ -1364,6 +1365,95 @@ export function buildSeaSculpture(
     ];
     const tail = addPart(g, createTaperedTubeGeometry(oxTailPts, (t) => 0.065 * (1 - t * 0.45), 10, 6), mats.bronze, 0, 0, 0, castShadow);
     tail.userData.trait = 'shuimaTail';
+    return g;
+  }
+
+  // 22. Feiyu (飞鱼): Crimson-striped piglet-fish gliding from breaking surf ("状如豚而赤文")
+  if (entity.id === 'feiyu') {
+    addSeaWaveRing(g, mats, castShadow, 1.38);
+    // Breaking sea-spray surge supporting the vaulting piglet-fish
+    const surgePts = [
+      new THREE.Vector3(0, 0.08, -0.34),
+      new THREE.Vector3(0, 0.44, -0.14),
+      new THREE.Vector3(0, 0.72, 0.02),
+    ];
+    addPart(g, createTaperedTubeGeometry(surgePts, (t) => 0.28 * (1 - t * 0.45), 10, 7), mats.waterCrystal, 0, 0, 0, castShadow);
+    addPart(g, new THREE.CylinderGeometry(0.32, 0.44, 0.12, 10), mats.snowWhite, 0, 0.12, 0, false);
+    const body = addPart(g, new THREE.SphereGeometry(0.4, 10, 8), mats.woolCream, 0, 0.92, 0.08, castShadow);
+    body.scale.set(0.76, 0.84, 1.56);
+    // Crimson dorsal calligraphy bands ("赤文")
+    for (const bz of [-0.22, 0.06, 0.32]) {
+      const band = addPart(g, new THREE.TorusGeometry(0.29, 0.038, 6, 14), mats.crimson, 0, 0.94, bz, castShadow);
+      band.scale.set(1.02, 1.08, 1.0);
+    }
+    addPart(g, new THREE.CylinderGeometry(0.11, 0.14, 0.18, 8), mats.cinnabarTip, 0, 0.88, 0.72, castShadow).rotation.x = Math.PI / 2;
+    for (const side of [-1, 1]) {
+      addPart(g, new THREE.SphereGeometry(0.042, 6, 6), mats.eyeGold, side * 0.16, 1.0, 0.56, false);
+      const wing = createSculptedWing(mats, mats.azurePlumage, mats.gold, 0.94, 0.36, castShadow, 5);
+      wing.position.set(side * 0.24, 1.0, 0.12);
+      wing.rotation.z = side * 0.22;
+      if (side < 0) wing.scale.x = -1;
+      wing.userData.trait = 'feiyuWing';
+      wing.userData.animRole = side > 0 ? 'wingRight' : 'wingLeft';
+      g.add(wing);
+    }
+    addPart(g, new THREE.ConeGeometry(0.2, 0.44, 5), mats.crimsonScale, 0, 0.88, -0.78, castShadow).rotation.x = Math.PI / 2;
+    return g;
+  }
+
+  // 23. Zhenyu (箴鱼): Needle-beaked minnow darting over surf ("状如儵，其喙如箴")
+  if (entity.id === 'zhenyu') {
+    addSeaWaveRing(g, mats, castShadow, 1.36);
+    const bodyPts = [
+      new THREE.Vector3(0, 0.52, -0.84),
+      new THREE.Vector3(0, 0.82, -0.14),
+      new THREE.Vector3(0, 0.94, 0.52),
+    ];
+    addPart(g, createTaperedTubeGeometry(bodyPts, (t) => 0.24 * Math.sin(t * Math.PI * 0.82 + 0.24), 14, 8), mats.waterCrystal, 0, 0, 0, castShadow);
+    const needle = addPart(g, new THREE.ConeGeometry(0.055, 0.68, 6), mats.gold, 0, 0.94, 0.98, castShadow);
+    needle.rotation.x = Math.PI / 2;
+    needle.userData.trait = 'zhenyuNeedle';
+    addPart(g, new THREE.SphereGeometry(0.044, 6, 6), mats.eyeGold, 0.12, 0.98, 0.58, false);
+    addPart(g, new THREE.SphereGeometry(0.044, 6, 6), mats.eyeGold, -0.12, 0.98, 0.58, false);
+    return g;
+  }
+
+  // 24. Huayu (滑鱼): Crimson-backed eel arching in S-curves ("其状如鳝，赤背")
+  if (entity.id === 'huayu-fish') {
+    addSeaWaveRing(g, mats, castShadow, 1.4);
+    const eelPts = [
+      new THREE.Vector3(-0.34, 0.42, -0.86),
+      new THREE.Vector3(0.32, 0.82, -0.32),
+      new THREE.Vector3(-0.24, 1.06, 0.26),
+      new THREE.Vector3(0.08, 0.96, 0.78),
+    ];
+    addPart(g, createTaperedTubeGeometry(eelPts, (t) => 0.2 * (1 - Math.abs(t - 0.5) * 0.5), 18, 8), mats.jade, 0, 0, 0, castShadow);
+    // Crimson dorsal spine ridge ("赤背")
+    const backPts = eelPts.map((p) => new THREE.Vector3(p.x, p.y + 0.14, p.z));
+    const redBack = addPart(g, createTaperedTubeGeometry(backPts, (t) => 0.085 * (1 - Math.abs(t - 0.5) * 0.4), 18, 6), mats.crimson, 0, 0, 0, castShadow);
+    redBack.userData.trait = 'huayuBack';
+    addPart(g, new THREE.SphereGeometry(0.045, 6, 6), mats.eyeGold, 0.2, 0.98, 0.82, false);
+    return g;
+  }
+
+  // 25. Xiupi Fish (脩辟之鱼): Broad toad-fish with white beak ("状如黾而白喙")
+  if (entity.id === 'xiupi-fish') {
+    addSeaWaveRing(g, mats, castShadow, 1.38);
+    const body = addPart(g, new THREE.SphereGeometry(0.56, 10, 8), mats.emeraldPlumage, 0, 0.68, 0, castShadow);
+    body.scale.set(1.12, 0.62, 1.24);
+    for (const [sx, sz] of [
+      [-1, 0.36],
+      [1, 0.36],
+      [-1, -0.36],
+      [1, -0.36],
+    ]) {
+      addPart(g, new THREE.CylinderGeometry(0.06, 0.08, 0.38, 6), mats.jadeLight, sx * 0.48, 0.46, sz, castShadow).rotation.z = sx * 0.55;
+    }
+    const beak = addPart(g, new THREE.ConeGeometry(0.14, 0.42, 5), mats.snowWhite, 0, 0.72, 0.78, castShadow);
+    beak.rotation.x = Math.PI / 2;
+    beak.userData.trait = 'xiupiBeak';
+    addPart(g, new THREE.SphereGeometry(0.048, 6, 6), mats.eyeGold, 0.24, 0.88, 0.46, false);
+    addPart(g, new THREE.SphereGeometry(0.048, 6, 6), mats.eyeGold, -0.24, 0.88, 0.46, false);
     return g;
   }
 

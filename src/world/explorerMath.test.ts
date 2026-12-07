@@ -51,7 +51,7 @@ test('explorer spawns on dry land with all nearby entities starting as floating 
   );
 });
 
-test('all 220 Shan Hai Jing entities sit strictly inside WORLD_EDGE_RADIUS', () => {
+test('all 244 Shan Hai Jing entities sit strictly inside WORLD_EDGE_RADIUS', () => {
   for (const entity of SHAN_HAI_ENTITIES) {
     const r = Math.hypot(entity.coordinates.x, entity.coordinates.z);
     assert.ok(
@@ -268,7 +268,7 @@ test('computePedestalGroundingSpec anchors mountaintop and hillside plinths belo
     ['mount-kunlun', -30, -3, false, true],
     ['mount-taiqi', -38.5, -12.5, false, true],
     ['kaiming', -35, -19, false, false],
-    ['jiao', -29.31, -15.11, true, false],
+    ['jiao', -27.3, -9.52, true, false],
   ] as const) {
     const spec = getMonumentScaleSpec(id, 'location', isNested ? 'nested' : 'world');
     const g = computePedestalGroundingSpec(x, z, spec.pedestalScale, isNested, isHub);

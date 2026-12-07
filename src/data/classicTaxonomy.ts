@@ -165,6 +165,13 @@ export const DEITY_SPIRIT_IDS: ReadonlySet<string> = new Set([
   'shuhai',
   'xiang-goddesses',
   'qiangliang',
+  // Ancient Sagas Pack (6 sovereigns, cosmic & mountain spirits)
+  'emperor-ku',
+  'emperor-shun',
+  'chongli',
+  'xiaoming-zhuguang',
+  'jiaochong',
+  'xunchi',
 ]);
 
 const SCROLL_MATCHERS: ReadonlyArray<{ id: ScrollId; regex: RegExp }> = [

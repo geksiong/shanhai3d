@@ -10,7 +10,8 @@ export type ExpansionPackId =
   | 'eighteen-scrolls'
   | 'mythic-pantheon'
   | 'celestial-realms'
-  | 'primordial-wonders';
+  | 'primordial-wonders'
+  | 'ancient-sagas';
 
 export type PlacementMode = 'world' | 'waterway' | 'sea' | 'nested';
 
