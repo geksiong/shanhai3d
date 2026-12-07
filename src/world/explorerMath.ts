@@ -115,6 +115,13 @@ const GRAND_LANDMARK_OR_TITAN_IDS: ReadonlySet<string> = new Set([
   'peng-kun',
   'giant-sea-bream',
   'giant-sea-crab',
+  'mount-taihua',
+  'mount-dongting',
+  'mount-kuaiji',
+  'emperor-yao',
+  'zuochi',
+  'shuhai',
+  'qiangliang',
 ]);
 
 /**

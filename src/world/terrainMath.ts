@@ -100,6 +100,12 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: 4.0, z: -24.0, height: 7.4, radius: 6.0, sharpness: 1.95 }, // Huanshu (带山 · 䑏疏)
   { x: 20.0, z: -14.0, height: 7.0, radius: 5.8, sharpness: 2.0 }, // Lingling (空桑之山 · 軨軨)
   { x: 30.0, z: 8.0, height: 7.4, radius: 6.2, sharpness: 1.95 }, // Dongdong (泰山 · 狪狪)
+
+  // Primordial Wonders Pack — 4 Inner Continent Peaks
+  { x: 0.0, z: -18.0, height: 6.8, radius: 5.8, sharpness: 1.9 }, // Shangao (苦山 · 山膏)
+  { x: -34.0, z: -26.0, height: 7.2, radius: 6.0, sharpness: 1.95 }, // Toulou (昆仑之丘 · 土蝼)
+  { x: -16.0, z: -20.0, height: 6.8, radius: 6.0, sharpness: 1.95 }, // Tianma (马成之山 · 天马)
+  { x: 30.0, z: 24.0, height: 7.6, radius: 6.6, sharpness: 2.0 }, // Mount Kuaiji (会稽之山)
 ];
 
 /**
@@ -253,6 +259,19 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: -40.0, z: -96.0, height: 9.6, radius: 10.0, sharpness: 2.0 }, // Yanwei — Twin-Headed Serpent
   { x: 92.0, z: 46.0, height: 8.6, radius: 9.6, sharpness: 1.95 }, // Black-Teeth Country
   { x: 102.0, z: -24.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Black-Legged Country
+
+  // ================= PRIMORDIAL WONDERS: 11 OUTER PEAKS =================
+  { x: -20.0, z: 68.0, height: 9.0, radius: 10.4, sharpness: 1.88 }, // Mount Dongting (hub, 洞庭之山)
+  { x: -118.0, z: -22.0, height: 9.0, radius: 9.8, sharpness: 1.95 }, // Manman — One-Winged Duck (崇吾之山 · 蛮蛮)
+  { x: 18.0, z: 90.0, height: 8.8, radius: 9.8, sharpness: 1.98 }, // Zuochi — Chisel-Tooth Giant (凿齿)
+  { x: 52.0, z: 94.0, height: 8.6, radius: 9.6, sharpness: 1.92 }, // Zhou-Rao Country (east of Three-Headed Country)
+  { x: -70.0, z: 14.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Bingfeng — Twin-Headed Black Swine (并封)
+  { x: -90.0, z: 42.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Country of Husbands (丈夫国)
+  { x: -112.0, z: 2.0, height: 9.0, radius: 10.0, sharpness: 1.95 }, // Long-Legged Country (长股国)
+  { x: -26.0, z: -112.0, height: 9.2, radius: 10.0, sharpness: 1.98 }, // Deep-Eyed Country (深目国)
+  { x: 26.0, z: -94.0, height: 10.0, radius: 10.2, sharpness: 2.0 }, // Emperor Yao — Four-Sided Terraces (帝尧)
+  { x: 108.0, z: 50.0, height: 9.0, radius: 9.8, sharpness: 1.98 }, // Shuhai — Great Cosmic Pacer (竖亥)
+  { x: 116.0, z: -8.0, height: 8.8, radius: 9.8, sharpness: 1.95 }, // Country of Qingqiu (青丘国)
 ];
 
 export const MASSIF_PEAKS: readonly MountainPeakSpec[] = [

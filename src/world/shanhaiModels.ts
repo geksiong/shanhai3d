@@ -14,6 +14,7 @@ import { BESTIARY_PACK_SCULPTURE_BUILDERS } from './models/bestiaryPackModels';
 import { EIGHTEEN_SCROLLS_SCULPTURE_BUILDERS } from './models/eighteenScrollsModels';
 import { MYTHIC_PANTHEON_SCULPTURE_BUILDERS } from './models/mythicPantheonModels';
 import { CELESTIAL_REALMS_SCULPTURE_BUILDERS } from './models/celestialRealmsModels';
+import { PRIMORDIAL_WONDERS_SCULPTURE_BUILDERS } from './models/primordialWondersModels';
 
 export { buildRiverWaystone, buildSeaSculpture };
 export type { SculptureBuilder };
@@ -33,6 +34,7 @@ export const BESPOKE_SCULPTURE_BUILDERS: Readonly<Record<string, SculptureBuilde
   ...EIGHTEEN_SCROLLS_SCULPTURE_BUILDERS,
   ...MYTHIC_PANTHEON_SCULPTURE_BUILDERS,
   ...CELESTIAL_REALMS_SCULPTURE_BUILDERS,
+  ...PRIMORDIAL_WONDERS_SCULPTURE_BUILDERS,
 };
 
 /**

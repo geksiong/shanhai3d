@@ -9,7 +9,8 @@ export type ExpansionPackId =
   | 'bestiary-homelands'
   | 'eighteen-scrolls'
   | 'mythic-pantheon'
-  | 'celestial-realms';
+  | 'celestial-realms'
+  | 'primordial-wonders';
 
 export type PlacementMode = 'world' | 'waterway' | 'sea' | 'nested';
 

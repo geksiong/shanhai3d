@@ -17,6 +17,7 @@ import {
 } from './packs/eighteenScrollsPack';
 import { MYTHIC_PANTHEON_ENTITIES } from './packs/mythicPantheonPack';
 import { CELESTIAL_REALMS_ENTITIES } from './packs/celestialRealmsPack';
+import { PRIMORDIAL_WONDERS_ENTITIES } from './packs/primordialWondersPack';
 
 /**
  * Declarative Expansion Pack Registry.
@@ -88,6 +89,15 @@ export const EXPANSION_PACKS: readonly ExpansionPackMetadata[] = [
       'Twenty-four classic wonders including White Sovereign Shaohao, Houji, Shamaness Nüchou, Yanwei, Eight Cassias of Guilin, winged sea prodigies, and far overseas nations.',
     order: 7,
   },
+  {
+    id: 'primordial-wonders',
+    nameEn: 'Primordial Wonders & Overseas Marvels',
+    nameZh: '山海奇灵异域志',
+    shortLabel: 'Primordial Wonders',
+    description:
+      'Twenty-four renowned classics uniting Mount Taihua, Mount Dongting, Mount Kuaiji, Emperor Yao, Shuhai, the Xiang Goddesses, Tianma, Migu, Three-Footed Tortoise, and overseas peoples.',
+    order: 8,
+  },
 ];
 
 export const PACK_LOOKUP: Readonly<Record<ExpansionPackId, ExpansionPackMetadata>> =
@@ -104,6 +114,7 @@ const baseEntities: ShanHaiEntity[] = [
   ...EIGHTEEN_SCROLLS_WORLD_AND_SEA,
   ...MYTHIC_PANTHEON_ENTITIES.filter((e) => e.placementMode !== 'nested'),
   ...CELESTIAL_REALMS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
+  ...PRIMORDIAL_WONDERS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
 ];
 const baseById = new Map<string, ShanHaiEntity>(baseEntities.map((e) => [e.id, e]));
 
@@ -113,6 +124,7 @@ const allRawNestedEntities: ShanHaiEntity[] = [
   ...EIGHTEEN_SCROLLS_RAW_NESTED,
   ...MYTHIC_PANTHEON_ENTITIES.filter((e) => e.placementMode === 'nested'),
   ...CELESTIAL_REALMS_ENTITIES.filter((e) => e.placementMode === 'nested'),
+  ...PRIMORDIAL_WONDERS_ENTITIES.filter((e) => e.placementMode === 'nested'),
 ];
 
 const rawGroupedByHub = new Map<string, ShanHaiEntity[]>();
@@ -142,6 +154,10 @@ const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
   dijun: 5.2,
   xiwangmu: 3.5,
   'mount-qiaoming': 1.85,
+  'mount-dongting': 0.0,
+  'mount-zhaoyao': 2.0944,
+  'mount-beiji-tiangui': 0.0,
+  'mount-youdu': 0.0,
 };
 
 const resolvedNestedEntities: ShanHaiEntity[] = allRawNestedEntities.map((raw) => {

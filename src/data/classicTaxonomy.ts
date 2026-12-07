@@ -159,6 +159,12 @@ export const DEITY_SPIRIT_IDS: ReadonlySet<string> = new Set([
   'nuchou',
   'yanwei',
   'yanlong',
+  // Primordial Wonders Pack (5 sovereigns, deities & mythic heroes)
+  'emperor-yao',
+  'zuochi',
+  'shuhai',
+  'xiang-goddesses',
+  'qiangliang',
 ]);
 
 const SCROLL_MATCHERS: ReadonlyArray<{ id: ScrollId; regex: RegExp }> = [

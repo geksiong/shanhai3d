@@ -1269,6 +1269,104 @@ export function buildSeaSculpture(
     return g;
   }
 
+  // 18. Three-Footed Tortoise (三足龟): Sacred hexagonal jade carapace standing on three clawed legs
+  if (entity.id === 'sanzu-gui') {
+    addSeaWaveRing(g, mats, castShadow, 1.38);
+    const shell = addPart(g, new THREE.SphereGeometry(0.66, 6, 6), mats.tortoiseShell, 0, 0.72, 0, castShadow);
+    shell.scale.set(1.06, 0.56, 1.24);
+    addPart(g, new THREE.CylinderGeometry(0.68, 0.72, 0.14, 6), mats.jade, 0, 0.56, 0, castShadow);
+    addPart(g, new THREE.SphereGeometry(0.22, 8, 7), mats.jadeLight, 0, 0.72, 0.86, castShadow);
+    for (const [lx, lz] of [
+      [-0.56, 0.36],
+      [0.56, 0.36],
+      [0.0, -0.78],
+    ]) {
+      const leg = addPart(g, new THREE.CylinderGeometry(0.085, 0.11, 0.54, 6), mats.bronze, lx, 0.42, lz, castShadow);
+      leg.userData.trait = 'sanzuGuiFoot';
+    }
+    return g;
+  }
+
+  // 19. Shuyu (儵鱼): Four-headed, six-footed, three-tailed crimson rooster-fish ("赤毛，三尾六足四首")
+  if (entity.id === 'shuyu') {
+    addSeaWaveRing(g, mats, castShadow, 1.42);
+    const body = addPart(g, new THREE.SphereGeometry(0.42, 10, 8), mats.crimson, 0, 0.82, 0.04, castShadow);
+    body.scale.set(0.84, 0.82, 1.48);
+    // 4 crested heads
+    for (let i = 0; i < 4; i++) {
+      const a = ((i - 1.5) / 1.5) * 0.55;
+      const head = addPart(g, new THREE.SphereGeometry(0.14, 7, 7), mats.crimson, Math.sin(a) * 0.44, 1.06 + (i % 2) * 0.1, 0.58, castShadow);
+      head.userData.trait = 'shuyuHead';
+      addPart(g, new THREE.ConeGeometry(0.04, 0.14, 5), mats.gold, Math.sin(a) * 0.44, 1.06 + (i % 2) * 0.1, 0.74, castShadow).rotation.x = Math.PI / 2;
+    }
+    // 6 paddling feet
+    for (let i = 0; i < 6; i++) {
+      const side = i < 3 ? -1 : 1;
+      const zOff = (1 - (i % 3)) * 0.38;
+      const foot = addPart(g, new THREE.CylinderGeometry(0.045, 0.06, 0.38, 6), mats.gold, side * 0.42, 0.54, zOff, castShadow);
+      foot.rotation.z = side * 0.55;
+      foot.userData.trait = 'shuyuFoot';
+    }
+    // 3 fanning crimson-gold tails
+    for (let i = -1; i <= 1; i++) {
+      const tail = addPart(g, new THREE.ConeGeometry(0.12, 0.62, 5), mats.goldPlumage, i * 0.28, 0.94, -0.78, castShadow);
+      tail.rotation.x = -Math.PI * 0.42;
+      tail.rotation.z = -i * 0.32;
+      tail.userData.trait = 'shuyuTail';
+    }
+    return g;
+  }
+
+  // 20. Gege Fish (鮯鮯之鱼): Six-footed bird-tailed carp ("状如鲤，而六足鸟尾")
+  if (entity.id === 'gege-fish') {
+    addSeaWaveRing(g, mats, castShadow, 1.38);
+    const bodyPts = [
+      new THREE.Vector3(0, 0.54, -0.76),
+      new THREE.Vector3(0, 0.86, 0.0),
+      new THREE.Vector3(0, 0.98, 0.62),
+    ];
+    addPart(g, createTaperedTubeGeometry(bodyPts, (t) => 0.34 * Math.sin(t * Math.PI * 0.82 + 0.22), 14, 8), mats.crimsonScale, 0, 0, 0, castShadow);
+    addPart(g, new THREE.SphereGeometry(0.048, 6, 6), mats.eyeGold, 0.14, 1.02, 0.68, false);
+    addPart(g, new THREE.SphereGeometry(0.048, 6, 6), mats.eyeGold, -0.14, 1.02, 0.68, false);
+    // 6 carp legs
+    for (let i = 0; i < 6; i++) {
+      const side = i < 3 ? -1 : 1;
+      const zOff = (1 - (i % 3)) * 0.38;
+      const foot = addPart(g, new THREE.CylinderGeometry(0.048, 0.06, 0.44, 6), mats.gold, side * 0.36, 0.48, zOff, castShadow);
+      foot.rotation.z = side * 0.45;
+      foot.userData.trait = 'gegeFoot';
+    }
+    // Bird-feather tail fan
+    const tail = addPart(g, new THREE.BoxGeometry(0.74, 0.05, 0.46), mats.goldPlumage, 0, 0.62, -0.96, castShadow);
+    tail.rotation.x = 0.45;
+    tail.userData.trait = 'gegeTail';
+    return g;
+  }
+
+  // 21. Shuima (水马): Striped-arm, ox-tailed water stallion ("状如马，文臂牛尾")
+  if (entity.id === 'shuima') {
+    addSeaWaveRing(g, mats, castShadow, 1.42);
+    addPart(g, new THREE.CylinderGeometry(0.28, 0.34, 1.02, 9), mats.azureOxHide, 0, 0.82, 0, castShadow).rotation.x = Math.PI / 2;
+    addPart(g, new THREE.CylinderGeometry(0.14, 0.2, 0.52, 8), mats.azureOxHide, 0, 1.18, 0.48, castShadow).rotation.x = 0.28;
+    addPart(g, new THREE.SphereGeometry(0.18, 8, 7), mats.azureOxHide, 0, 1.44, 0.66, castShadow).scale.set(0.86, 0.9, 1.38);
+    // Striped tiger forelimbs
+    for (const side of [-1, 1]) {
+      addPart(g, new THREE.CylinderGeometry(0.068, 0.058, 0.56, 6), mats.gold, side * 0.2, 0.56, 0.38, castShadow);
+      const stripe = addPart(g, new THREE.TorusGeometry(0.072, 0.022, 5, 10), mats.obsidian, side * 0.2, 0.64, 0.38, false);
+      stripe.rotation.x = Math.PI / 2;
+      stripe.userData.trait = 'shuimaStripe';
+    }
+    // Flowing ox tail
+    const oxTailPts = [
+      new THREE.Vector3(0, 0.82, -0.52),
+      new THREE.Vector3(-0.14, 0.68, -0.92),
+      new THREE.Vector3(0.08, 0.48, -1.16),
+    ];
+    const tail = addPart(g, createTaperedTubeGeometry(oxTailPts, (t) => 0.065 * (1 - t * 0.45), 10, 6), mats.bronze, 0, 0, 0, castShadow);
+    tail.userData.trait = 'shuimaTail';
+    return g;
+  }
+
   // Four Seas & Bohai / Great Marsh: sculpted curling classical sea waves with white-foam tips + sea-deity jade pillar
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;

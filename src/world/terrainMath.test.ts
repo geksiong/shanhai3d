@@ -36,20 +36,20 @@ test('Mount Kunlun peak is the tallest western massif above sea level', () => {
   assert.ok(oceanHeight <= -2.0, `Expected outer ocean <= -2.0, got ${oceanHeight}`);
 });
 
-test('atlas registry contains 196 entries across Core (40), Waters (13), Nested Realms (15), Bestiary & Homelands (40), Eighteen Scrolls (40), Mythic Pantheon (24), and Celestial Realms (24)', () => {
-  assert.equal(ALL_ATLAS_ENTITIES.length, 196);
+test('atlas registry contains 220 entries across Core (40), Waters (13), Nested Realms (15), Bestiary & Homelands (40), Eighteen Scrolls (40), Mythic Pantheon (24), Celestial Realms (24), and Primordial Wonders (24)', () => {
+  assert.equal(ALL_ATLAS_ENTITIES.length, 220);
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const riverEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'waterway');
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
-  assert.equal(worldEntities.length, 119);
+  assert.equal(worldEntities.length, 135);
   assert.equal(riverEntities.length, 4);
-  assert.equal(seaEntities.length, 26); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas + 17 Sea Creatures/Peoples
-  assert.equal(nestedEntities.length, 47);
+  assert.equal(seaEntities.length, 30); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas + 21 Sea Creatures/Peoples
+  assert.equal(nestedEntities.length, 51);
 });
 
-test('all 119 world entities sit on dry land with clean spatial separation, and all 26 sea entities sit over open water cleanly separated', () => {
+test('all 135 world entities sit on dry land with clean spatial separation, and all 30 sea entities sit over open water cleanly separated', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
 
@@ -188,6 +188,17 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     'heichi-country',
     'xuangu-country',
     'tiangou',
+    'mount-dongting',
+    'manman',
+    'zuochi',
+    'zhou-rao',
+    'bingfeng',
+    'zhangfu-country',
+    'changgu-country',
+    'shenmu-country',
+    'emperor-yao',
+    'shuhai',
+    'qingqiu-country',
   ];
   for (const id of outerIds) {
     const e = ENTITY_BY_ID[id];
@@ -373,7 +384,7 @@ test('getFilteredAtlasCameraPreset focuses shared cardinal realms and falls back
   );
 });
 
-test('every one of the 196 entities sits cleanly inside its assigned cardinal or central realm', () => {
+test('every one of the 220 entities sits cleanly inside its assigned cardinal or central realm', () => {
   for (const entity of ALL_ATLAS_ENTITIES) {
     const { x, z } = entity.coordinates;
     const bgm = evaluateBgmZone(x, z);
@@ -396,7 +407,7 @@ test('every one of the 196 entities sits cleanly inside its assigned cardinal or
   }
 });
 
-test('all 47 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
+test('all 51 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
@@ -526,5 +537,22 @@ test('relative compass sequences, shared habitats, and mountain directions match
   // Shared Jade Mountain habitat: Jiao nested under Xiwangmu
   assert.equal(byId('jiao').placementMode, 'nested');
   assert.equal(byId('jiao').parentHubId, 'xiwangmu');
+
+  // Primordial Wonders canonical geography & compass links
+  assert.ok(byId('zuochi').coordinates.x < byId('three-headed-country').coordinates.x);
+  assert.ok(byId('zhou-rao').coordinates.x > byId('three-headed-country').coordinates.x);
+  assert.ok(byId('bingfeng').coordinates.x > byId('shaman-xian').coordinates.x);
+  assert.ok(byId('zhangfu-country').coordinates.z > byId('nuchou').coordinates.z);
+  assert.ok(byId('shenmu-country').coordinates.x < byId('wuchang-country').coordinates.x);
+  assert.ok(
+    byId('emperor-yao').coordinates.x > byId('mount-kunlun').coordinates.x &&
+      byId('emperor-yao').coordinates.z < byId('mount-kunlun').coordinates.z,
+  );
+  assert.ok(byId('heichi-country').coordinates.z < byId('shuhai').coordinates.z);
+  assert.ok(byId('qingqiu-country').coordinates.z < byId('shuhai').coordinates.z);
+  assert.equal(byId('xiang-goddesses').parentHubId, 'mount-dongting');
+  assert.equal(byId('migu').parentHubId, 'mount-zhaoyao');
+  assert.equal(byId('qiangliang').parentHubId, 'mount-beiji-tiangui');
+  assert.equal(byId('xuanniao').parentHubId, 'mount-youdu');
 });
 
