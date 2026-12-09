@@ -602,8 +602,8 @@ export function getTerrainHeight(x: number, z: number): number {
     const river = getRiverCarveAndBank(x, z);
     if (river.carveDepth > 0) {
       const radial = Math.sqrt(rSq);
-      const inlandFloor = !inland.insideBasin && uncarved > 0.35
-        ? 0.18 * (1 - smoothstep(26, 40, radial))
+      const inlandFloor = !inland.insideBasin && uncarved > 0.55
+        ? 0.22 * (1 - smoothstep(28, 45.5, radial))
         : -2.5;
       h = Math.max(inlandFloor, h - river.carveDepth);
     }
@@ -612,7 +612,7 @@ export function getTerrainHeight(x: number, z: number): number {
   // Apply Shifting Sands desert trough (inner continent stream) and subtle wind-blown dune ripples across western desert plains
   const sands = getShiftingSandsInfluence(x, z);
   if (rSq < 51 * 51 && sands.carveDepth > 0) {
-    const sandsFloor = uncarved > 0.35 ? 0.22 * (1 - smoothstep(32, 45, Math.sqrt(rSq))) : -2.5;
+    const sandsFloor = uncarved > 0.55 ? 0.26 * (1 - smoothstep(34, 47.2, Math.sqrt(rSq))) : -2.5;
     h = Math.max(sandsFloor, h - sands.carveDepth);
   }
   if (sands.sandFactor > 0.1 && uncarved > 0.45 && h > 0.4) {

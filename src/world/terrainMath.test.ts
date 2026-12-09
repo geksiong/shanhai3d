@@ -305,6 +305,28 @@ test('rivers carve natural valley depressions and terminate at coastlines or inl
       `River ${spec.id} should carve a real valley at (${mid[0]}, ${mid[1]}): carved=${carved.toFixed(2)}, uncarved=${uncarved.toFixed(2)}`,
     );
   }
+
+  // Black River stays across lowland valleys/steppes and never climbs up mountains
+  const blackPts = sampleRiverCenterline(RIVER_HYDROLOGY_SPECS.find((r) => r.id === 'black-river')!.waypoints, 10);
+  for (const pt of blackPts) {
+    const h = getTerrainHeight(pt.x, pt.z);
+    const u = getUncarvedTerrainHeight(pt.x, pt.z);
+    assert.ok(
+      h <= 0.9 && u <= 3.0,
+      `Black River at (${pt.x.toFixed(1)}, ${pt.z.toFixed(1)}) should never climb mountains (h=${h.toFixed(2)}, uncarved=${u.toFixed(2)})`,
+    );
+  }
+
+  // Yellow River empties through Bohai Gulf straight out into the Eastern Sea without a landlock dam
+  for (let x = 26; x <= 48; x += 2) {
+    const t = (x - 26) / 22;
+    const z = -7.6 * (1 - t) + -5.6 * t;
+    const h = getTerrainHeight(x, z);
+    assert.ok(
+      h < -0.15,
+      `Bohai Gulf -> Eastern Sea channel at (${x}, ${z.toFixed(1)}) must remain open water (h=${h.toFixed(2)})`,
+    );
+  }
 });
 
 test('nested satellite coordinates orbit their parent hubs deterministically without overlap', () => {

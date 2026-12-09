@@ -59,7 +59,7 @@ export const INLAND_SEA_BASINS: readonly InlandSeaSpec[] = [
  */
 export const RIVER_HYDROLOGY_SPECS: readonly RiverHydrologySpec[] = [
   {
-    // Yellow River (河水): Kunlun NE flank -> Youze Marsh -> meandering Central-North Valley -> Bohai Inland Sea
+    // Yellow River (河水): Kunlun NE flank -> Youze Marsh -> Central-North Valley -> Bohai Gulf -> Eastern Sea
     id: 'yellow-river',
     waypoints: [
       [-26.5, -5.5],
@@ -72,6 +72,7 @@ export const RIVER_HYDROLOGY_SPECS: readonly RiverHydrologySpec[] = [
       [12.4, -12.0],
       [18.2, -10.8],
       [23.8, -8.8],
+      [26.5, -7.8],
     ],
     width: 2.05,
     carveDepth: 2.25,
@@ -94,16 +95,21 @@ export const RIVER_HYDROLOGY_SPECS: readonly RiverHydrologySpec[] = [
     colorHex: '#9E5443',
   },
   {
-    // Black River (黑水): Northern crags -> meandering western gorge -> Southwestern coast
+    // Black River (黑水): Northern foothills -> wide western desert plain west of Kunlun/Xianyang -> Southwestern coast
     id: 'black-river',
     waypoints: [
       [-11.0, -33.8],
       [-18.8, -30.2],
       [-26.8, -22.2],
-      [-32.4, -13.2],
-      [-35.6, -2.8],
-      [-34.4, 7.6],
-      [-32.2, 16.4],
+      [-31.5, -23.2],
+      [-37.8, -23.0],
+      [-40.6, -18.0],
+      [-42.2, -11.5],
+      [-42.7, -2.2],
+      [-40.6, 3.6],
+      [-40.8, 10.6],
+      [-33.8, 12.2],
+      [-32.2, 16.8],
       [-33.0, 23.2],
     ],
     width: 1.85,
@@ -314,6 +320,29 @@ export function getInlandSeaInfluence(x: number, z: number): {
       if (depth > maxCarve) maxCarve = depth;
 
       const shore = 1 - smoothstep(0.82, 1.48, ellipDist);
+      if (shore > maxShore) maxShore = shore;
+    }
+  }
+
+  // Open Bohai Gulf's eastern mouth straight out into the Eastern Sea (x ~ 33..47, z ~ -6.4..-5.6)
+  // so the Yellow River drains cleanly from Bohai Bay out to the Eastern Sea without a landlock dam
+  if (x >= 30 && x <= 50 && z >= -12 && z <= 1) {
+    const ax = 33.0;
+    const az = -6.4;
+    const bx = 47.2;
+    const bz = -5.6;
+    const abx = bx - ax;
+    const abz = bz - az;
+    const proj = Math.max(0, Math.min(1, ((x - ax) * abx + (z - az) * abz) / (abx * abx + abz * abz)));
+    const cx = ax + abx * proj;
+    const cz = az + abz * proj;
+    const dist = Math.hypot(x - cx, z - cz);
+    const halfWidth = 3.0 + proj * 1.4;
+    if (dist < halfWidth * 1.55) {
+      if (dist < halfWidth) insideBasin = true;
+      const carve = 4.15 * (1 - smoothstep(halfWidth * 0.35, halfWidth * 1.42, dist));
+      if (carve > maxCarve) maxCarve = carve;
+      const shore = 1 - smoothstep(halfWidth * 0.78, halfWidth * 1.55, dist);
       if (shore > maxShore) maxShore = shore;
     }
   }

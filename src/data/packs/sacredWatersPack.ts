@@ -32,17 +32,17 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     accentHex: '#C8A352',
     omenOrNature: 'Northeastern Sacred Current Issuing from Mount Kunlun',
     summary:
-      'The primordial He River rising from Mount Kunlun’s northeastern flank, passing through Youze Jade Marsh and winding eastward across the central valley into the Bohai Inland Sea.',
+      'The primordial He River rising from Mount Kunlun’s northeastern flank, passing through Youze Jade Marsh and winding eastward across the central plain through Bohai Gulf out into the Eastern Sea.',
     historicalDescription: [
       'In the cosmological hydrography of the Shan Hai Jing, the Yellow River (called simply He, "The River") originates from the northeastern corner of Mount Kunlun—the earthly capital of the Supreme Emperor—before collecting inside the inland salt marsh of Youze.',
-      'Re-emerging eastward across the Central Plains into the sheltered Bohai Inland Sea, the He River defined ancient Chinese imperial geography, flood-control legends of Yu the Great, and the boundary between wilderness and settled bronze-age states.',
+      'Re-emerging eastward across the Central Plains into the Bohai Gulf and onward to the Eastern Sea, the He River defined ancient Chinese imperial geography, flood-control legends of Yu the Great, and the boundary between wilderness and settled bronze-age states.',
     ],
     originalChinese:
       '河水出焉，而南流东注于无达……河水出东北隅，以行其北，西南又入渤海，又出海外，即西而北，入禹所导积石山。',
     englishTranslation:
       'The Yellow River issues forth here, flowing southward and eastward... Issuing from the northeastern corner of Kunlun, the River courses north and turns again to empty into the Bohai Sea, threading onward into the Jishi Mountain channeled by Yu the Great.',
     appearanceOrGeography:
-      'Ochre-gold flowing current carved through mountain valleys from Kunlun via Youze Marsh into Bohai Inland Sea.',
+      'Ochre-gold flowing current carved through valleys from Kunlun via Youze Marsh into Bohai Gulf and the Eastern Sea.',
     culturalSignificance:
       'Mother river of Chinese civilization and central arterial waterway of the Shan Hai Jing cosmos.',
   },
@@ -104,17 +104,17 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     accentHex: '#2F5568',
     omenOrNature: 'Deep Indigo-Ink River of the Western & Northern Frontier',
     summary:
-      'The somber ink-dark river descending from the northern crags past Kunlun’s western marches to empty at the southwestern coast.',
+      'The somber ink-dark river descending across the northern steppe and sweeping smoothly through the western Shifting Sands lowland plain past Kunlun to empty into the southwestern sea.',
     historicalDescription: [
-      'Mentioned across the Mountain, Sea, and Great Wilderness sections alike, the Black River (Heishui) flows through the high-altitude western gorges and shadowy northern wilderness where the plains of Guangdu—where all grains grow wild and phoenixes sing—lie nourished by its waters.',
-      'Classical commentators debated whether Heishui corresponded to the deep gorges of the Nujiang, Lancang, or Ruoshui, yet in myth it marks the solemn western boundary separating mortal realms from the outer wilderness.',
+      'Mentioned across the Mountain, Sea, and Great Wilderness sections alike, the Black River (Heishui) flows past the northern wilderness and Kunlun’s western marches toward the plains of Guangdu—where all grains grow wild and phoenixes sing.',
+      'Classical commentators debated whether Heishui corresponded to the Nujiang, Lancang, or Ruoshui, yet in myth it marks the solemn western riverine threshold separating mortal realms from the outer wilderness.',
     ],
     originalChinese:
       '西南黑水之间，有都广之野，后稷葬焉。爰有膏菽、膏稻、膏黍、膏稷，百谷自生，冬夏播琴。',
     englishTranslation:
       'Between the courses of the southwestern Black River lies the Plain of Duguang, where Hou Ji is buried. There grow rich beans, rice, millet, and panic-grass; the hundred grains spring up of themselves, and sowing and music continue through winter and summer.',
     appearanceOrGeography:
-      'Deep slate-indigo river sweeping south from the northern peaks through carved western valleys to the southwestern shoreline.',
+      'Deep slate-indigo river sweeping across the northern steppe and western lowland plains to the southwestern shoreline.',
     culturalSignificance:
       'Waterway of the northern-western threshold and guardian boundary of the paradisiacal Duguang Plain.',
   },
