@@ -1587,6 +1587,85 @@ export function buildSeaSculpture(
     return g;
   }
 
+  // 30. Yuhao (禺号): Sea Patriarch & forefather of boatbuilders standing on archaic vessel ("禺号……是始为舟")
+  if (entity.id === 'yuhao') {
+    addSeaWaveRing(g, mats, castShadow, 1.5);
+    const hull = addPart(g, new THREE.CylinderGeometry(0.42, 0.24, 1.62, 7), mats.redBark, 0, 0.42, 0, castShadow);
+    hull.rotation.x = Math.PI / 2;
+    hull.scale.set(1.05, 1, 0.56);
+    hull.userData.trait = 'yuhaoBoat';
+    addPart(g, new THREE.CylinderGeometry(0.22, 0.34, 0.94, 8), mats.jade, 0, 1.08, -0.06, castShadow);
+    const staff = addPart(g, new THREE.CylinderGeometry(0.045, 0.05, 1.68, 6), mats.gold, 0.4, 1.12, 0.18, castShadow);
+    staff.userData.trait = 'yuhaoStaff';
+    const head = createHumanDeityHead(mats, castShadow, { scale: 0.72, crownStyle: 'sheng' });
+    head.position.set(0, 1.72, -0.04);
+    g.add(head);
+    return g;
+  }
+
+  // 31. Tuo Alligator (鼍): Armored dragon-alligator of Min Waters lunging over surf ("其中多良龟，多鼍")
+  if (entity.id === 'tuo-alligator') {
+    addSeaWaveRing(g, mats, castShadow, 1.46);
+    const body = addPart(g, new THREE.SphereGeometry(0.42, 10, 8), mats.emeraldScale, 0, 0.72, 0, castShadow);
+    body.scale.set(0.92, 0.64, 1.68);
+    addPart(g, new THREE.ConeGeometry(0.2, 0.62, 6), mats.emeraldScale, 0, 0.78, 0.84, castShadow).rotation.x = Math.PI / 2;
+    addPart(g, new THREE.ConeGeometry(0.18, 0.72, 6), mats.emeraldScale, 0, 0.68, -0.92, castShadow).rotation.x = -Math.PI / 2;
+    for (let i = 0; i < 6; i++) {
+      const scute = addPart(g, new THREE.OctahedronGeometry(0.11, 0), mats.bronze, 0, 0.98 + (i % 2) * 0.04, 0.44 - i * 0.22, castShadow);
+      scute.userData.trait = 'tuoScute';
+    }
+    for (const side of [-1, 1]) {
+      addPart(g, new THREE.SphereGeometry(0.045, 6, 6), mats.eyeGold, side * 0.15, 0.9, 0.72, false);
+    }
+    return g;
+  }
+
+  // 32. Yufu (鱼妇): Asymmetric resurrection fish ("有鱼偏枯……蛇乃化为鱼")
+  if (entity.id === 'yufu') {
+    addSeaWaveRing(g, mats, castShadow, 1.44);
+    const fishHalf = addPart(g, new THREE.SphereGeometry(0.38, 10, 8), mats.waterCrystal, 0.12, 0.84, 0.14, castShadow);
+    fishHalf.scale.set(0.84, 0.92, 1.48);
+    for (const fy of [0.64, 1.04]) {
+      const fin = addPart(g, new THREE.ConeGeometry(0.14, 0.44, 5), mats.azurePlumage, 0.38, fy, 0.12, castShadow);
+      fin.rotation.z = -0.82;
+      fin.userData.trait = 'yufuLiveFin';
+    }
+    for (let i = 0; i < 3; i++) {
+      const wPts = [
+        new THREE.Vector3(-0.22, 0.96 - i * 0.16, 0.2 - i * 0.28),
+        new THREE.Vector3(-0.46, 0.78 - i * 0.12, -0.08 - i * 0.24),
+      ];
+      const coil = addPart(g, createTaperedTubeGeometry(wPts, () => 0.11, 8, 6), mats.silver, 0, 0, 0, castShadow);
+      coil.userData.trait = 'yufuWitheredCoil';
+    }
+    addPart(g, new THREE.SphereGeometry(0.045, 6, 6), mats.eyeGold, 0.24, 0.96, 0.56, false);
+    return g;
+  }
+
+  // 33. Longgui (龙龟): Dragon-headed hexagonal-shelled sea tortoise ("其中多龙龟")
+  if (entity.id === 'longgui') {
+    addSeaWaveRing(g, mats, castShadow, 1.48);
+    const shell = addPart(g, new THREE.CylinderGeometry(0.68, 0.84, 0.52, 6), mats.tortoiseShell, 0, 0.66, -0.06, castShadow);
+    shell.userData.trait = 'longguiShell';
+    addPart(g, new THREE.SphereGeometry(0.66, 8, 7), mats.jade, 0, 0.78, -0.06, castShadow).scale.set(1.02, 0.52, 1.12);
+    const neckPts = [
+      new THREE.Vector3(0, 0.72, 0.42),
+      new THREE.Vector3(0, 1.16, 0.68),
+      new THREE.Vector3(0, 1.44, 0.78),
+    ];
+    addPart(g, createTaperedTubeGeometry(neckPts, (t) => 0.18 - t * 0.04, 10, 7), mats.goldPlumage, 0, 0, 0, castShadow);
+    const dHead = createDragonSerpentHead(mats, mats.goldPlumage, castShadow, { scale: 0.74, whiskers: true, openJaw: true });
+    dHead.position.set(0, 1.46, 0.84);
+    g.add(dHead);
+    for (const side of [-1, 1]) {
+      const horn = addPart(g, new THREE.ConeGeometry(0.045, 0.34, 5), mats.ivoryHorn, side * 0.14, 1.72, 0.74, castShadow);
+      horn.rotation.z = side * -0.26;
+      horn.rotation.x = -0.35;
+      horn.userData.trait = 'longguiHorn';
+    }
+    return g;
+  }
+
   // Four Seas & Bohai / Great Marsh: sculpted curling classical sea waves with white-foam tips + sea-deity jade pillar
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;

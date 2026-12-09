@@ -36,8 +36,8 @@ test('Mount Kunlun peak is the tallest western massif above sea level', () => {
   assert.ok(oceanHeight <= -2.0, `Expected outer ocean <= -2.0, got ${oceanHeight}`);
 });
 
-test('atlas registry contains 268 entries across Core (40), Waters (13), Nested Realms (15), Bestiary & Homelands (40), Eighteen Scrolls (40), Mythic Pantheon (24), Celestial Realms (24), Primordial Wonders (24), Ancient Sagas (24), and Heroic Myths (24)', () => {
-  assert.equal(ALL_ATLAS_ENTITIES.length, 268);
+test('atlas registry contains 308 entries across Core (40), Waters (13), Nested Realms (15), Bestiary & Homelands (40), Eighteen Scrolls (40), Mythic Pantheon (24), Celestial Realms (24), Primordial Wonders (24), Ancient Sagas (24), Heroic Myths (24), and Immortal Chronicles (40)', () => {
+  assert.equal(ALL_ATLAS_ENTITIES.length, 308);
   assert.equal(
     new Set(ALL_ATLAS_ENTITIES.map((e) => e.id)).size,
     ALL_ATLAS_ENTITIES.length,
@@ -48,13 +48,13 @@ test('atlas registry contains 268 entries across Core (40), Waters (13), Nested 
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
-  assert.equal(worldEntities.length, 167);
+  assert.equal(worldEntities.length, 195);
   assert.equal(riverEntities.length, 4);
-  assert.equal(seaEntities.length, 38); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas + 29 Sea Creatures/Deities/Peoples
-  assert.equal(nestedEntities.length, 59);
+  assert.equal(seaEntities.length, 42); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas + 33 Sea Creatures/Deities/Peoples
+  assert.equal(nestedEntities.length, 67);
 });
 
-test('all 167 world entities sit on dry land with clean spatial separation, and all 38 sea entities sit over open water cleanly separated', () => {
+test('all 195 world entities sit on dry land with clean spatial separation, and all 42 sea entities sit over open water cleanly separated', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
 
@@ -231,6 +231,33 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     'houtu',
     'wuqi-country',
     'xiqu',
+    'mount-yanzhi',
+    'mount-sanwei',
+    'weishi',
+    'xiageng',
+    'tianquan',
+    'pingpeng',
+    'fuxi-bird',
+    'kuangniao',
+    'mengtu',
+    'ehuang',
+    'huahuai',
+    'lei-civet',
+    'shuangshuang',
+    'sanzhu-tree',
+    'sanmiao-country',
+    'yuer',
+    'fengbo',
+    'shanhui',
+    'changshe',
+    'mount-wangwu',
+    'mount-jieshi',
+    'ousi-plain',
+    'heyu',
+    'xiaoren-country',
+    'ditai',
+    'zhen-bird',
+    'feishe',
   ];
   for (const id of outerIds) {
     const e = ENTITY_BY_ID[id];
@@ -416,7 +443,7 @@ test('getFilteredAtlasCameraPreset focuses shared cardinal realms and falls back
   );
 });
 
-test('every one of the 268 entities sits cleanly inside its assigned cardinal or central realm', () => {
+test('every one of the 308 entities sits cleanly inside its assigned cardinal or central realm', () => {
   for (const entity of ALL_ATLAS_ENTITIES) {
     const { x, z } = entity.coordinates;
     const bgm = evaluateBgmZone(x, z);
@@ -439,7 +466,7 @@ test('every one of the 268 entities sits cleanly inside its assigned cardinal or
   }
 });
 
-test('all 59 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
+test('all 67 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
@@ -608,5 +635,18 @@ test('relative compass sequences, shared habitats, and mountain directions match
   assert.equal(byId('sunu').parentHubId, 'duguang-plain');
   assert.equal(byId('shengyu').parentHubId, 'xiwangmu');
   assert.equal(byId('menghuai').parentHubId, 'mount-qiaoming');
+
+  // Immortal Chronicles canonical geography & compass links
+  assert.ok(byId('sanzhu-tree').coordinates.z < byId('yanhuo-country').coordinates.z);
+  assert.ok(byId('sanmiao-country').coordinates.x > byId('sanzhu-tree').coordinates.x);
+  assert.ok(byId('ousi-plain').coordinates.x > byId('rouli-country').coordinates.x);
+  assert.equal(byId('chishui-nuzi-xian').parentHubId, 'zhulong');
+  assert.equal(byId('shuhu').parentHubId, 'mount-yanzhi');
+  assert.equal(byId('aoyin').parentHubId, 'mount-sanwei');
+  assert.equal(byId('si-rhino').parentHubId, 'mount-cangwu');
+  assert.equal(byId('lizhu-bird').parentHubId, 'emperor-yao');
+  assert.equal(byId('hanliu').parentHubId, 'zhuanxu');
+  assert.equal(byId('taolin-forest').parentHubId, 'denglin-grove');
+  assert.equal(byId('zhuyu-herb').parentHubId, 'mount-zhaoyao');
 });
 

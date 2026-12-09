@@ -112,6 +112,9 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: 22.0, z: 26.0, height: 6.8, radius: 5.8, sharpness: 1.95 }, // Qizhong Owl (复州之山 · 跂踵)
   { x: -8.0, z: -32.0, height: 7.2, radius: 6.0, sharpness: 1.95 }, // Baiye Pheasant (单张之山 · 白鵺)
   { x: -20.0, z: 38.0, height: 6.8, radius: 5.8, sharpness: 1.95 }, // Jiaochong (平逢之山 · 骄虫)
+
+  // Immortal Chronicles Pack — 1 Inner Continent Peak
+  { x: -40.0, z: -2.0, height: 7.4, radius: 6.2, sharpness: 1.95 }, // Mount Qianlai / Xianyang (钱来之山 · 羬羊)
 ];
 
 /**
@@ -309,6 +312,35 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: 2.0, z: -118.0, height: 9.8, radius: 9.8, sharpness: 2.0 }, // Houtu — Earth Sovereign (后土)
   { x: 26.0, z: -108.0, height: 9.0, radius: 9.2, sharpness: 1.95 }, // Wuqi Country (无启之国)
   { x: -64.0, z: -84.0, height: 9.0, radius: 9.2, sharpness: 1.95 }, // Xiqu Bull (釐山 · 犀渠)
+
+  // ================= IMMORTAL CHRONICLES: 27 OUTER PEAKS =================
+  { x: -109.0, z: 51.0, height: 10.0, radius: 10.4, sharpness: 1.98 }, // Mount Yanzhi (崦嵫之山, hub)
+  { x: -84.0, z: -3.0, height: 9.8, radius: 10.2, sharpness: 2.0 }, // Mount Sanwei (三危之山, hub)
+  { x: -94.0, z: 22.0, height: 9.2, radius: 9.6, sharpness: 1.98 }, // Weishi — Mount Changliu (长留之山 · 员神磈氏)
+  { x: -93.0, z: -34.0, height: 9.2, radius: 9.6, sharpness: 1.98 }, // Xia Geng (夏耕之尸)
+  { x: -115.0, z: -35.0, height: 9.0, radius: 9.4, sharpness: 1.95 }, // Tianquan — Crimson Heavenly Hound (天犬)
+  { x: -105.0, z: -45.0, height: 8.8, radius: 9.4, sharpness: 1.95 }, // Pingpeng — Double-Headed Swine (屏蓬)
+  { x: -67.0, z: 27.0, height: 8.8, radius: 9.2, sharpness: 1.95 }, // Fuxi — Mount Lutai (鹿台之山 · 凫徯)
+  { x: -78.0, z: 31.0, height: 8.6, radius: 9.2, sharpness: 1.95 }, // Kuangniao — Crowned Bird (狂鸟)
+  { x: -28.0, z: 87.0, height: 9.0, radius: 9.4, sharpness: 1.95 }, // Mengtu — Judicial Spirit of Ba (孟涂)
+  { x: -45.0, z: 111.0, height: 9.2, radius: 9.6, sharpness: 1.98 }, // Ehuang — Mount Buting (不庭之山 · 娥皇)
+  { x: -46.0, z: 98.0, height: 9.0, radius: 9.6, sharpness: 1.95 }, // Huahuai — Mount Yaoguang (尧光之山 · 猾褢)
+  { x: -40.0, z: 69.0, height: 8.8, radius: 9.2, sharpness: 1.95 }, // Lei Civet — Mount Danyuan (亶爰之山 · 类)
+  { x: 19.0, z: 78.0, height: 8.8, radius: 9.2, sharpness: 1.95 }, // Shuangshuang — Azure Beasts (双双)
+  { x: -3.0, z: 88.0, height: 9.0, radius: 9.4, sharpness: 1.95 }, // Sanzhu Tree — Pearl-Leaved Cypress (三株树)
+  { x: 43.0, z: 108.0, height: 8.8, radius: 9.4, sharpness: 1.95 }, // Three-Miao Country (三苗国)
+  { x: -4.0, z: 120.0, height: 9.2, radius: 9.6, sharpness: 1.98 }, // Yu'er — Mount Fu Abyss (夫夫之山 · 于儿)
+  { x: 54.0, z: -94.0, height: 9.4, radius: 9.6, sharpness: 1.98 }, // Fengbo — Wind Master (风伯)
+  { x: -34.0, z: -85.0, height: 9.0, radius: 9.4, sharpness: 1.95 }, // Shanhui — Mount Yufa (狱法之山 · 山𤟤)
+  { x: -50.0, z: -87.0, height: 9.0, radius: 9.4, sharpness: 1.95 }, // Changshe — Mount Daxian (大咸之山 · 长蛇)
+  { x: 10.0, z: -88.0, height: 9.4, radius: 9.8, sharpness: 1.98 }, // Mount Wangwu (王屋之山)
+  { x: 57.0, z: -72.0, height: 9.2, radius: 9.6, sharpness: 1.98 }, // Mount Jieshi (碣石之山)
+  { x: 37.0, z: -114.0, height: 8.8, radius: 9.4, sharpness: 1.95 }, // Ousi Plain — Silk-Spinning Maiden (欧丝之野)
+  { x: 73.0, z: 33.0, height: 8.8, radius: 9.2, sharpness: 1.95 }, // Heyu — Mount Shan (剡山 · 合窳)
+  { x: 99.0, z: -14.0, height: 8.8, radius: 9.2, sharpness: 1.95 }, // Country of Little Folk — Jingren (小人国 · 靖人)
+  { x: 68.0, z: 49.0, height: 9.4, radius: 9.6, sharpness: 1.98 }, // Ditai — Mount Gudeng (鼓镫之山 · 帝台)
+  { x: 81.0, z: 51.0, height: 8.8, radius: 9.2, sharpness: 1.95 }, // Zhen Bird — Mount Nüji (女几之山 · 鸩)
+  { x: 94.0, z: -34.0, height: 9.0, radius: 9.4, sharpness: 1.95 }, // Feishe — Mount Chaisang (柴桑之山 · 飞蛇)
 ];
 
 export const MASSIF_PEAKS: readonly MountainPeakSpec[] = [

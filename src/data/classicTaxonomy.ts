@@ -182,6 +182,17 @@ export const DEITY_SPIRIT_IDS: ReadonlySet<string> = new Set([
   'qitong',
   'shujun',
   'sunu',
+  // Immortal Chronicles Pack (10 deities, ancestral sovereigns & spirits)
+  'ditai',
+  'yuer',
+  'hanliu',
+  'mengtu',
+  'fengbo',
+  'xiageng',
+  'ehuang',
+  'weishi',
+  'yuhao',
+  'chishui-nuzi-xian',
 ]);
 
 const SCROLL_MATCHERS: ReadonlyArray<{ id: ScrollId; regex: RegExp }> = [

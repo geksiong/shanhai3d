@@ -12,7 +12,8 @@ export type ExpansionPackId =
   | 'celestial-realms'
   | 'primordial-wonders'
   | 'ancient-sagas'
-  | 'heroic-myths';
+  | 'heroic-myths'
+  | 'immortal-chronicles';
 
 export type PlacementMode = 'world' | 'waterway' | 'sea' | 'nested';
 
