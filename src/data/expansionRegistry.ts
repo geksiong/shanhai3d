@@ -21,6 +21,7 @@ import { PRIMORDIAL_WONDERS_ENTITIES } from './packs/primordialWondersPack';
 import { ANCIENT_SAGAS_ENTITIES } from './packs/ancientSagasPack';
 import { HEROIC_MYTHS_ENTITIES } from './packs/heroicMythsPack';
 import { IMMORTAL_CHRONICLES_ENTITIES } from './packs/immortalChroniclesPack';
+import { SHIFTING_SANDS_ENTITIES } from './packs/shiftingSandsPack';
 
 /**
  * Declarative Expansion Pack Registry.
@@ -128,6 +129,15 @@ export const EXPANSION_PACKS: readonly ExpansionPackMetadata[] = [
       'Forty celebrated classics spanning all Four Regions—sea patriarch Yuhao, Dragon-Turtle Longgui, Mount Yanzi, Mount Sanwei, Mount Wangwu, Mount Jieshi, Peach Forest, Zhuyu Herb, Earl of Winds Fengbo, Sovereign Ditai, Xianyang Ram, and Zhen Poison-Bird.',
     order: 11,
   },
+  {
+    id: 'shifting-sands-chronicles',
+    nameEn: 'Shifting Sands & Western Desert Chronicles',
+    nameZh: '流沙西荒志',
+    shortLabel: 'Shifting Sands',
+    description:
+      'Sixteen canonical realms, desert mountains, oases, and sand-sea fauna situated within or along the Shifting Sands (流沙)—from Heshi, Zhunduan, Chaoyun, Daxia, Yuezhi, White Jade Mountain, White Sand Mountain, and the Three Branchless Mulberries to Mount Guanti, Mount Yanhuo, Nafu, and Songsi.',
+    order: 12,
+  },
 ];
 
 export const PACK_LOOKUP: Readonly<Record<ExpansionPackId, ExpansionPackMetadata>> =
@@ -148,6 +158,7 @@ const baseEntities: ShanHaiEntity[] = [
   ...ANCIENT_SAGAS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
   ...HEROIC_MYTHS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
   ...IMMORTAL_CHRONICLES_ENTITIES.filter((e) => e.placementMode !== 'nested'),
+  ...SHIFTING_SANDS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
 ];
 const baseById = new Map<string, ShanHaiEntity>(baseEntities.map((e) => [e.id, e]));
 
@@ -161,6 +172,7 @@ const allRawNestedEntities: ShanHaiEntity[] = [
   ...ANCIENT_SAGAS_ENTITIES.filter((e) => e.placementMode === 'nested'),
   ...HEROIC_MYTHS_ENTITIES.filter((e) => e.placementMode === 'nested'),
   ...IMMORTAL_CHRONICLES_ENTITIES.filter((e) => e.placementMode === 'nested'),
+  ...SHIFTING_SANDS_ENTITIES.filter((e) => e.placementMode === 'nested'),
 ];
 
 const rawGroupedByHub = new Map<string, ShanHaiEntity[]>();
@@ -200,11 +212,13 @@ const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
   'mount-sanwei': 5.0,
   'emperor-yao': 2.4,
   zhuanxu: 5.8,
+  'mount-guanti': 1.2,
 };
 
 const HUB_SATELLITE_RADII: Readonly<Record<string, number>> = {
   xiwangmu: 4.2,
   'mount-zhaoyao': 2.9,
+  'mount-guanti': 4.1,
 };
 
 const resolvedNestedEntities: ShanHaiEntity[] = allRawNestedEntities.map((raw) => {

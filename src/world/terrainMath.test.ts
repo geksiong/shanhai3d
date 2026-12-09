@@ -36,8 +36,8 @@ test('Mount Kunlun peak is the tallest western massif above sea level', () => {
   assert.ok(oceanHeight <= -2.0, `Expected outer ocean <= -2.0, got ${oceanHeight}`);
 });
 
-test('atlas registry contains 308 entries across Core (40), Waters (13), Nested Realms (15), Bestiary & Homelands (40), Eighteen Scrolls (40), Mythic Pantheon (24), Celestial Realms (24), Primordial Wonders (24), Ancient Sagas (24), Heroic Myths (24), and Immortal Chronicles (40)', () => {
-  assert.equal(ALL_ATLAS_ENTITIES.length, 308);
+test('atlas registry contains 324 entries across Core (40), Waters (13), Nested Realms (15), Bestiary & Homelands (40), Eighteen Scrolls (40), Mythic Pantheon (24), Celestial Realms (24), Primordial Wonders (24), Ancient Sagas (24), Heroic Myths (24), Immortal Chronicles (40), and Shifting Sands Chronicles (16)', () => {
+  assert.equal(ALL_ATLAS_ENTITIES.length, 324);
   assert.equal(
     new Set(ALL_ATLAS_ENTITIES.map((e) => e.id)).size,
     ALL_ATLAS_ENTITIES.length,
@@ -48,13 +48,13 @@ test('atlas registry contains 308 entries across Core (40), Waters (13), Nested 
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
-  assert.equal(worldEntities.length, 195);
+  assert.equal(worldEntities.length, 209);
   assert.equal(riverEntities.length, 4);
   assert.equal(seaEntities.length, 42); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas + 33 Sea Creatures/Deities/Peoples
-  assert.equal(nestedEntities.length, 67);
+  assert.equal(nestedEntities.length, 69);
 });
 
-test('all 195 world entities sit on dry land with clean spatial separation, and all 42 sea entities sit over open water cleanly separated', () => {
+test('all 209 world entities sit on dry land with clean spatial separation, and all 42 sea entities sit over open water cleanly separated', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
 
@@ -258,6 +258,17 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     'ditai',
     'zhen-bird',
     'feishe',
+    'mount-guanti',
+    'mount-yanhuo',
+    'mount-niao',
+    'daxia',
+    'baiyushan',
+    'yuezhi',
+    'fanye',
+    'mount-baisha',
+    'sansang',
+    'mount-busi',
+    'zhongpian',
   ];
   for (const id of outerIds) {
     const e = ENTITY_BY_ID[id];
@@ -443,7 +454,7 @@ test('getFilteredAtlasCameraPreset focuses shared cardinal realms and falls back
   );
 });
 
-test('every one of the 308 entities sits cleanly inside its assigned cardinal or central realm', () => {
+test('every one of the 324 entities sits cleanly inside its assigned cardinal or central realm', () => {
   for (const entity of ALL_ATLAS_ENTITIES) {
     const { x, z } = entity.coordinates;
     const bgm = evaluateBgmZone(x, z);
@@ -466,7 +477,7 @@ test('every one of the 308 entities sits cleanly inside its assigned cardinal or
   }
 });
 
-test('all 67 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
+test('all 69 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
@@ -648,5 +659,98 @@ test('relative compass sequences, shared habitats, and mountain directions match
   assert.equal(byId('hanliu').parentHubId, 'zhuanxu');
   assert.equal(byId('taolin-forest').parentHubId, 'denglin-grove');
   assert.equal(byId('zhuyu-herb').parentHubId, 'mount-zhaoyao');
+
+  // Shifting Sands Chronicles canonical geography & shared habitats
+  assert.ok(byId('baiyushan').coordinates.x > byId('daxia').coordinates.x);
+  assert.equal(byId('nafu').parentHubId, 'mount-guanti');
+  assert.equal(byId('songsi').parentHubId, 'mount-guanti');
 });
+
+test('true plains and country plateaus stay flat and walkable while sacred mountains tower above, and Shifting Sands forms a wide western desert', () => {
+  const plains = [
+    ENTITY_BY_ID['duguang-plain'],
+    ENTITY_BY_ID['ousi-plain'],
+    ENTITY_BY_ID['xiahou-kai'],
+    ENTITY_BY_ID['country-of-gentlemen'],
+    ENTITY_BY_ID['denglin-grove'],
+  ];
+
+  for (const plain of plains) {
+    const { x, z } = plain.coordinates;
+    const h = getTerrainHeight(x, z);
+    assert.ok(
+      h > 1.2 && h <= 2.9,
+      `Plain/plateau ${plain.id} should remain calm lowland (h=${h.toFixed(2)})`,
+    );
+    const localSlope = Math.max(
+      Math.abs(h - getTerrainHeight(x + 2.5, z)),
+      Math.abs(h - getTerrainHeight(x, z + 2.5)),
+    );
+    assert.ok(
+      localSlope < 0.45,
+      `Plain/plateau ${plain.id} should have gentle local relief (slope=${localSlope.toFixed(2)})`,
+    );
+  }
+
+  // Towering sacred mountains stand dramatically above the surrounding lowlands
+  const sacredPeaks = [
+    ['mount-kunlun', 12.0],
+    ['mount-zhong', 10.5],
+    ['mount-buzhou', 9.5],
+    ['mount-youdu', 8.0],
+    ['mount-taishan', 7.0],
+  ] as const;
+  for (const [id, minElevation] of sacredPeaks) {
+    const e = ENTITY_BY_ID[id];
+    const h = getTerrainHeight(e.coordinates.x, e.coordinates.z);
+    assert.ok(
+      h >= minElevation,
+      `Sacred peak ${id} should rise prominently above plains (h=${h.toFixed(2)} >= ${minElevation})`,
+    );
+  }
+
+  // Shifting Sands forms a wide, mostly flat desert expanse across both inner western dunes and outer Great Western Wilderness
+  const desertLandmarks = [
+    ENTITY_BY_ID['pingpeng'],
+    ENTITY_BY_ID['tianquan'],
+    ENTITY_BY_ID['xiageng'],
+    ENTITY_BY_ID['busi-tree'],
+    ENTITY_BY_ID['country-of-women'],
+    ENTITY_BY_ID['heshi'],
+    ENTITY_BY_ID['chaoyun'],
+    ENTITY_BY_ID['daxia'],
+    ENTITY_BY_ID['baiyushan'],
+    ENTITY_BY_ID['yuezhi'],
+    ENTITY_BY_ID['fanye'],
+    ENTITY_BY_ID['mount-baisha'],
+    ENTITY_BY_ID['sansang'],
+  ];
+  for (const entry of desertLandmarks) {
+    const { x, z } = entry.coordinates;
+    const h = getTerrainHeight(x, z);
+    const sands = getShiftingSandsInfluence(x, z);
+    assert.ok(
+      sands.sandFactor > 0.45,
+      `Western desert landmark ${entry.id} should lie inside the Shifting Sands expanse (sandFactor=${sands.sandFactor.toFixed(2)})`,
+    );
+    assert.ok(
+      h > 1.2 && h <= 2.95,
+      `Flat desert landmark ${entry.id} should rest on broad walkable Shifting Sands floor (h=${h.toFixed(2)})`,
+    );
+    const [r, g, b] = getTerrainColor(x, z, h);
+    assert.ok(
+      r > g && g > b,
+      `Expected warm golden desert sand pigment at ${entry.id}, got [${r.toFixed(2)}, ${g.toFixed(2)}, ${b.toFixed(2)}]`,
+    );
+  }
+
+  // Open Western Four Seas strait between inner & outer desert stays deep blue-teal ocean
+  const straitX = -56;
+  const straitZ = -18;
+  const straitH = getTerrainHeight(straitX, straitZ);
+  assert.ok(straitH < -0.5, `Western ocean strait should stay submerged (h=${straitH.toFixed(2)})`);
+  const [sr, sg, sb] = getTerrainColor(straitX, straitZ, straitH);
+  assert.ok(sb >= sr && sg >= sr, `Submerged ocean strait should stay blue-teal, got [${sr.toFixed(2)}, ${sg.toFixed(2)}, ${sb.toFixed(2)}]`);
+});
+
 

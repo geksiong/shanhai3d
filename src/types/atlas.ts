@@ -13,7 +13,8 @@ export type ExpansionPackId =
   | 'primordial-wonders'
   | 'ancient-sagas'
   | 'heroic-myths'
-  | 'immortal-chronicles';
+  | 'immortal-chronicles'
+  | 'shifting-sands-chronicles';
 
 export type PlacementMode = 'world' | 'waterway' | 'sea' | 'nested';
 

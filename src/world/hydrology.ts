@@ -360,17 +360,43 @@ export function getRiverCarveAndBank(x: number, z: number): {
   return { carveDepth: maxCarve, bankFactor: maxBank, minDist };
 }
 
+export interface DesertBasinZone {
+  center: readonly [number, number];
+  rx: number;
+  rz: number;
+  rotation?: number;
+  intensity: number;
+}
+
 /**
- * Returns shallow dune-trough depth and golden desert sand coverage [0..1]
- * along the canonical Shifting Sands (流沙) path issuing from Mount Zhong past Kunlun into the sea.
+ * Broad wind-swept Shifting Sands (流沙) desert expanses covering the western flank
+ * of Kunlun / Mount Zhong inside the Four Seas and the Great Western Wilderness desert beyond.
+ */
+export const DESERT_BASIN_ZONES: readonly DesertBasinZone[] = [
+  // Inner Western Desert Basin: sweeping flat Shifting Sands plain flanking Kunlun & Mount Taiqi
+  { center: [-38.0, -3.5], rx: 16.0, rz: 29.5, rotation: 0.12, intensity: 0.92 },
+  // Northwestern Corridor connecting Mount Zhong's western flank into the Shifting Sands basin
+  { center: [-23.5, -29.0], rx: 15.0, rz: 9.2, rotation: -0.16, intensity: 0.86 },
+  // Outer Great Western Wilderness Liusha Desert (Buzhou to Huangdi, Mount Guanti, Daxia, Baiyushan, Baisha, Pingpeng, Tianquan, Busi Tree)
+  { center: [-100.5, -25.5], rx: 38.5, rz: 44.0, rotation: 0.06, intensity: 0.94 },
+  // Outer Southwestern Liusha Borderland Sands (Sanwei, Xing Tian, Yuezhi, Fanye, Sansang, Busi, Mount Niao toward Yanzhi dunes)
+  { center: [-101.0, 21.5], rx: 35.0, rz: 31.5, rotation: -0.06, intensity: 0.9 },
+];
+
+/**
+ * Returns shallow dune-trough depth, golden desert sand coverage [0..1],
+ * and stream corridor factor [0..1] across both the canonical Shifting Sands (流沙)
+ * stream issuing from Mount Zhong past Kunlun and the broader western desert basins.
  */
 export function getShiftingSandsInfluence(x: number, z: number): {
   carveDepth: number;
   sandFactor: number;
+  streamFactor: number;
   minDist: number;
 } {
   let maxCarve = 0;
-  let maxSand = 0;
+  let maxStreamSand = 0;
+  let maxBasinSand = 0;
   let minDist = Infinity;
 
   for (let i = 0; i < SHIFTING_SANDS_SEGMENTS.length; i++) {
@@ -392,14 +418,38 @@ export function getShiftingSandsInfluence(x: number, z: number): {
       if (depth > maxCarve) maxCarve = depth;
     }
 
-    const sandOuter = s.halfWidth * 2.55;
+    const sandOuter = s.halfWidth * 2.95;
     if (dist < sandOuter) {
-      const headwaterFade = smoothstep(0.0, 0.06, s.tMid);
-      const sand = (1 - smoothstep(s.halfWidth * 0.45, sandOuter, dist)) * (0.5 + 0.5 * headwaterFade);
-      if (sand > maxSand) maxSand = sand;
+      const headwaterFade = smoothstep(0.0, 0.05, s.tMid);
+      const sand = (1 - smoothstep(s.halfWidth * 0.55, sandOuter, dist)) * (0.55 + 0.45 * headwaterFade);
+      if (sand > maxStreamSand) maxStreamSand = sand;
     }
   }
 
-  return { carveDepth: maxCarve, sandFactor: maxSand, minDist };
+  for (let i = 0; i < DESERT_BASIN_ZONES.length; i++) {
+    const zone = DESERT_BASIN_ZONES[i];
+    const dx = x - zone.center[0];
+    const dz = z - zone.center[1];
+    const rot = zone.rotation ?? 0;
+    const cosR = Math.cos(rot);
+    const sinR = Math.sin(rot);
+    const lx = dx * cosR - dz * sinR;
+    const lz = dx * sinR + dz * cosR;
+
+    const ang = Math.atan2(lz, lx);
+    const edgeWobble = 1 + 0.08 * Math.sin(ang * 3 + i * 1.4) + 0.04 * Math.cos(ang * 5 - i * 0.8);
+    const ellipDist = Math.hypot(lx / (zone.rx * edgeWobble), lz / (zone.rz * edgeWobble));
+    if (ellipDist < 1.18) {
+      const basin = (1 - smoothstep(0.55, 1.18, ellipDist)) * zone.intensity;
+      if (basin > maxBasinSand) maxBasinSand = basin;
+    }
+  }
+
+  return {
+    carveDepth: maxCarve,
+    sandFactor: Math.max(maxStreamSand, maxBasinSand),
+    streamFactor: maxStreamSand,
+    minDist,
+  };
 }
 

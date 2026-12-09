@@ -1254,7 +1254,7 @@ export function buildInstancedLandscapeProps(
     return false;
   };
 
-  for (let i = 0; i < 3600; i++) {
+  for (let i = 0; i < 5400; i++) {
     const angle = rand() * Math.PI * 2;
     const radius = 3 + rand() * 119;
     const x = Math.cos(angle) * radius;
@@ -1268,13 +1268,13 @@ export function buildInstancedLandscapeProps(
     if (river.carveDepth > 0.14 || inland.insideBasin) continue;
 
     if (sands.sandFactor > 0.24) {
-      if (h > 0.45 && !isNearEntity(x, z, 3.2) && rockPositions.length < 260 && rand() < 0.22) {
+      if (h > 0.45 && !isNearEntity(x, z, 3.2) && rockPositions.length < 260 && rand() < 0.14) {
         rockPositions.push({
           x,
           y: h,
           z,
           sx: 0.42 + rand() * 0.65,
-          sy: 0.28 + rand() * 0.42,
+          sy: 0.28 + rand() * 0.4,
           sz: 0.42 + rand() * 0.65,
           rot: rand() * Math.PI * 2,
         });
@@ -1282,7 +1282,7 @@ export function buildInstancedLandscapeProps(
       continue;
     }
 
-    if (h > 0.48 && h <= 2.15 && !isNearEntity(x, z, 3.5) && lowlandPositions.length < 250) {
+    if (h > 0.45 && h <= 2.35 && !isNearEntity(x, z, 3.5) && lowlandPositions.length < 260) {
       lowlandPositions.push({
         x,
         y: h,
@@ -1291,7 +1291,7 @@ export function buildInstancedLandscapeProps(
         rot: rand() * Math.PI * 2,
         tint: rand(),
       });
-    } else if (h > 2.15 && h <= 4.65 && !isNearEntity(x, z, 3.5) && midPositions.length < 260) {
+    } else if (h > 2.35 && h <= 4.75 && !isNearEntity(x, z, 3.4) && midPositions.length < 260) {
       midPositions.push({
         x,
         y: h,
@@ -1300,7 +1300,7 @@ export function buildInstancedLandscapeProps(
         rot: rand() * Math.PI * 2,
         tint: rand(),
       });
-    } else if (h > 4.65 && h <= 10.6 && !isNearEntity(x, z, 2.85) && alpinePositions.length < 180) {
+    } else if (h > 4.75 && h <= 11.2 && !isNearEntity(x, z, 2.75) && alpinePositions.length < 180) {
       alpinePositions.push({
         x,
         y: h,
@@ -1308,7 +1308,7 @@ export function buildInstancedLandscapeProps(
         s: 0.72 + rand() * 0.44,
         rot: rand() * Math.PI * 2,
         tint: rand(),
-        frost: Math.max(0, Math.min(1, (h - 6.8) / 2.8)),
+        frost: Math.max(0, Math.min(1, (h - 7.0) / 3.0)),
       });
     } else if (h > 0.4 && h < 11.4 && !isNearEntity(x, z, 3.1) && rockPositions.length < 260) {
       rockPositions.push({

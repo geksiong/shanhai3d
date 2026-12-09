@@ -18,6 +18,7 @@ import { PRIMORDIAL_WONDERS_SCULPTURE_BUILDERS } from './models/primordialWonder
 import { ANCIENT_SAGAS_SCULPTURE_BUILDERS } from './models/ancientSagasModels';
 import { HEROIC_MYTHS_SCULPTURE_BUILDERS } from './models/heroicMythsModels';
 import { IMMORTAL_CHRONICLES_SCULPTURE_BUILDERS } from './models/immortalChroniclesModels';
+import { SHIFTING_SANDS_SCULPTURE_BUILDERS } from './models/shiftingSandsModels';
 
 export { buildRiverWaystone, buildSeaSculpture };
 export type { SculptureBuilder };
@@ -41,6 +42,7 @@ export const BESPOKE_SCULPTURE_BUILDERS: Readonly<Record<string, SculptureBuilde
   ...ANCIENT_SAGAS_SCULPTURE_BUILDERS,
   ...HEROIC_MYTHS_SCULPTURE_BUILDERS,
   ...IMMORTAL_CHRONICLES_SCULPTURE_BUILDERS,
+  ...SHIFTING_SANDS_SCULPTURE_BUILDERS,
 };
 
 /**
