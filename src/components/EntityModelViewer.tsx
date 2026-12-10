@@ -110,6 +110,97 @@ function buildShowcaseSubject(
   }
 
   if (entity.placementMode === 'waterway') {
+    if (entity.id === 'weak-river') {
+      // Celestial Kunlun crown wrapped in the Weak River Sea of Clouds
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.62, 0.22, 16), mats.darkSlate);
+      base.position.y = 0.11;
+      base.receiveShadow = true;
+      group.add(base);
+
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.055, 8, 36), mats.bronze);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = 0.22;
+      group.add(rim);
+
+      // Miniature Kunlun jagged massif rising above the Sea of Clouds
+      const mainPeak = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.55, 7), mats.stone);
+      mainPeak.position.set(0, 0.99, 0);
+      mainPeak.castShadow = castShadow;
+      group.add(mainPeak);
+
+      const jadeCap = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.72, 6), mats.jade);
+      jadeCap.position.set(0.06, 1.56, -0.04);
+      jadeCap.castShadow = castShadow;
+      group.add(jadeCap);
+
+      const sideCrags: Array<[number, number, number, number]> = [
+        [-0.48, 0.22, 0.42, 0.92],
+        [0.52, -0.18, 0.36, 0.84],
+        [0.14, 0.5, 0.34, 0.78],
+      ];
+      for (const [cx, cz, cr, ch] of sideCrags) {
+        const crag = new THREE.Mesh(new THREE.ConeGeometry(cr, ch, 6), mats.stone);
+        crag.position.set(cx, 0.22 + ch * 0.5, cz);
+        crag.castShadow = castShadow;
+        group.add(crag);
+      }
+
+      const cloudHaloMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color('#E3F2EF'),
+        emissive: new THREE.Color(entity.accentHex),
+        emissiveIntensity: 0.16,
+        roughness: 0.88,
+        metalness: 0.0,
+        transparent: true,
+        opacity: 0.88,
+      });
+      const puffMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color('#EFF8F6'),
+        emissive: new THREE.Color(entity.accentHex),
+        emissiveIntensity: 0.14,
+        roughness: 0.92,
+        metalness: 0.0,
+        transparent: true,
+        opacity: 0.82,
+      });
+      ownedMaterials.push(cloudHaloMat, puffMat);
+
+      const haloTorus = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.3, 12, 32), cloudHaloMat);
+      haloTorus.rotation.x = Math.PI / 2;
+      haloTorus.scale.set(1, 1, 0.48);
+      haloTorus.position.y = 1.04;
+      group.add(haloTorus);
+
+      const cloudPivot = new THREE.Group();
+      cloudPivot.position.set(0, 1.12, 0);
+      cloudPivot.rotation.x = Math.PI / 2;
+      group.add(cloudPivot);
+
+      const cloudSpin = new THREE.Group();
+      cloudSpin.userData.animRole = 'spinSlow';
+      cloudSpin.userData.phase = 0;
+      cloudPivot.add(cloudSpin);
+      animatedParts.push(cloudSpin);
+
+      const puffGeo = new THREE.SphereGeometry(0.28, 10, 8);
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2;
+        const isOuter = i % 2 === 1;
+        const rad = isOuter ? 1.06 : 0.76;
+        const puff = new THREE.Mesh(puffGeo, puffMat);
+        puff.position.set(Math.cos(ang) * rad, Math.sin(ang) * rad, isOuter ? -0.06 : 0.08);
+        puff.scale.set(isOuter ? 1.75 : 1.5, isOuter ? 1.25 : 1.1, isOuter ? 0.52 : 0.58);
+        puff.rotation.z = ang + Math.PI / 2;
+        cloudSpin.add(puff);
+      }
+
+      const waystone = buildRiverWaystone(mats, castShadow);
+      waystone.scale.setScalar(0.85);
+      waystone.position.set(-0.96, 0.23, 0.68);
+      group.add(waystone);
+      return { group, animatedParts, ownedMaterials };
+    }
+
     // Carved river-shrine vignette: terraced riverbanks + shimmering river channel + jade waystone
     const base = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.62, 0.22, 16), mats.darkSlate);
     base.position.y = 0.11;

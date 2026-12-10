@@ -74,12 +74,12 @@ export const RIVER_HYDROLOGY_SPECS: readonly RiverHydrologySpec[] = [
       [23.8, -8.8],
       [26.5, -7.8],
     ],
-    width: 2.05,
-    carveDepth: 2.25,
+    width: 2.35,
+    carveDepth: 2.38,
     colorHex: '#B99852',
   },
   {
-    // Red River (赤水): Kunlun SE flank -> meandering valley between Di Jiang, Luwu & Nine-Tailed Fox -> Southern Bay shore
+    // Red River (赤水): Kunlun SE flank -> meandering valley between Di Jiang, Luwu & Nine-Tailed Fox -> Southern Sea shore
     id: 'red-river',
     waypoints: [
       [-27.5, 0.2],
@@ -88,73 +88,91 @@ export const RIVER_HYDROLOGY_SPECS: readonly RiverHydrologySpec[] = [
       [-19.4, 16.8],
       [-20.2, 22.0],
       [-17.6, 26.2],
-      [-16.4, 29.5],
+      [-17.2, 30.2],
+      [-17.4, 34.4],
+      [-16.8, 38.2],
+      [-17.1, 40.6],
+      [-17.5, 42.6],
     ],
-    width: 1.75,
-    carveDepth: 2.1,
+    width: 2.05,
+    carveDepth: 2.22,
     colorHex: '#9E5443',
   },
   {
-    // Black River (黑水): Northern foothills -> wide western desert plain west of Kunlun/Xianyang -> Southwestern coast
+    // Black River (黑水): Northern steppe -> inland desert valley east of Chaoyun/Heshi & Shifting Sands -> SW Sea
     id: 'black-river',
     waypoints: [
-      [-11.0, -33.8],
-      [-18.8, -30.2],
-      [-26.8, -22.2],
-      [-31.5, -23.2],
-      [-37.8, -23.0],
-      [-40.6, -18.0],
-      [-42.2, -11.5],
-      [-42.7, -2.2],
-      [-40.6, 3.6],
-      [-40.8, 10.6],
-      [-33.8, 12.2],
-      [-32.2, 16.8],
-      [-33.0, 23.2],
+      [-18.8, -28.6],
+      [-21.5, -27.2],
+      [-27.5, -24.4],
+      [-33.5, -23.4],
+      [-39.6, -22.2],
+      [-43.4, -17.8],
+      [-44.6, -12.2],
+      [-42.8, -6.8],
+      [-43.4, -2.0],
+      [-42.1, 2.8],
+      [-42.2, 9.2],
+      [-42.5, 16.0],
+      [-43.0, 23.0],
+      [-43.6, 27.6],
+      [-44.0, 30.8],
     ],
-    width: 1.85,
-    carveDepth: 2.15,
+    width: 2.15,
+    carveDepth: 2.25,
     colorHex: '#2C5264',
-  },
-  {
-    // Weak River (弱水): Kunlun western shoulder -> meandering west descent -> Western Sea shoreline
-    id: 'weak-river',
-    waypoints: [
-      [-32.2, -5.8],
-      [-35.0, -7.6],
-      [-37.2, -5.4],
-      [-38.8, -3.8],
-    ],
-    width: 1.65,
-    carveDepth: 1.95,
-    colorHex: '#4E8F88',
   },
 ];
 
-export const RIVER_SPEC_BY_ID: Readonly<Record<string, RiverHydrologySpec>> = Object.fromEntries(
-  RIVER_HYDROLOGY_SPECS.map((r) => [r.id, r]),
-);
+/**
+ * Weak River (弱水): Unbuoyant celestial fog & sea of clouds encircling the upper slopes
+ * of Mount Kunlun (-30, -3) without carving terrain or crossing the Black River.
+ */
+export const WEAK_RIVER_SPEC: RiverHydrologySpec = {
+  id: 'weak-river',
+  waypoints: [
+    [-35.4, -3.0],
+    [-33.8, -7.2],
+    [-29.2, -8.8],
+    [-25.2, -6.4],
+    [-24.6, -1.6],
+    [-27.6, 2.2],
+    [-32.4, 2.0],
+    [-35.4, -3.0],
+  ],
+  width: 3.4,
+  carveDepth: 0,
+  colorHex: '#8CC4BC',
+};
+
+export const RIVER_SPEC_BY_ID: Readonly<Record<string, RiverHydrologySpec>> = {
+  ...Object.fromEntries(RIVER_HYDROLOGY_SPECS.map((r) => [r.id, r])),
+  [WEAK_RIVER_SPEC.id]: WEAK_RIVER_SPEC,
+};
 
 /**
  * Canonical Shifting Sands (流沙): "流沙出钟山，西行又南行昆仑之虚，西南入海，黑水之山。"
  * Issues from Mount Zhong's western flank (-2, -28), sweeps westward across the northern marches,
- * curves southward past Mount Kunlun's western rim (-30, -3), and pours southwest into the sea
- * near the mouth of the Black River (-46.8, 25.8).
+ * curves southward along the outer western desert plain west of Chaoyun, Heshi & Black River, and pours southwest into the sea.
  */
 export const SHIFTING_SANDS_SPEC: RiverHydrologySpec = {
   id: 'shifting-sands',
   waypoints: [
-    [-4.6, -28.6],
-    [-11.2, -34.8],
-    [-20.5, -33.8],
-    [-29.5, -28.2],
-    [-37.2, -21.8],
-    [-39.6, -13.2],
-    [-40.8, -2.5],
-    [-39.8, 8.5],
-    [-40.0, 18.2],
-    [-43.5, 22.8],
-    [-46.8, 25.8],
+    [-6.0, -30.0],
+    [-10.2, -33.0],
+    [-18.0, -33.6],
+    [-23.2, -30.4],
+    [-28.2, -30.6],
+    [-35.0, -28.6],
+    [-41.8, -24.6],
+    [-47.0, -18.8],
+    [-50.0, -11.5],
+    [-50.8, -3.5],
+    [-50.8, 4.5],
+    [-50.4, 12.5],
+    [-49.2, 19.5],
+    [-48.8, 25.0],
+    [-48.8, 30.2],
   ],
   width: 5.4,
   carveDepth: 0.42,
@@ -374,14 +392,15 @@ export function getRiverCarveAndBank(x: number, z: number): {
 
     if (dist < minDist) minDist = dist;
 
-    const outerRadius = s.halfWidth * 3.1;
+    const outerRadius = s.halfWidth * 2.25;
     if (dist < outerRadius) {
-      const headwaterFade = smoothstep(0.0, 0.09, s.tMid);
-      const channelProfile = 1 - smoothstep(s.halfWidth * 0.32, outerRadius, dist);
-      const depth = s.carveDepth * channelProfile * (0.35 + 0.65 * headwaterFade);
+      const headwaterFade = smoothstep(0.0, 0.08, s.tMid);
+      // Flat-bottomed U-shaped river channel with crisp, steep sculpted bank walls
+      const channelProfile = 1 - smoothstep(s.halfWidth * 0.72, outerRadius, dist);
+      const depth = s.carveDepth * channelProfile * (0.48 + 0.52 * headwaterFade);
       if (depth > maxCarve) maxCarve = depth;
 
-      const bank = (1 - smoothstep(s.halfWidth * 0.65, outerRadius * 1.15, dist)) * (0.4 + 0.6 * headwaterFade);
+      const bank = (1 - smoothstep(s.halfWidth * 0.75, outerRadius * 1.18, dist)) * (0.45 + 0.55 * headwaterFade);
       if (bank > maxBank) maxBank = bank;
     }
   }
@@ -398,18 +417,18 @@ export interface DesertBasinZone {
 }
 
 /**
- * Broad wind-swept Shifting Sands (流沙) desert expanses covering the western flank
+ * Broad wind-swept Shifting Sands (流沙) desert expanses covering the expanded western flank
  * of Kunlun / Mount Zhong inside the Four Seas and the Great Western Wilderness desert beyond.
  */
 export const DESERT_BASIN_ZONES: readonly DesertBasinZone[] = [
-  // Inner Western Desert Basin: sweeping flat Shifting Sands plain flanking Kunlun & Mount Taiqi
-  { center: [-38.0, -3.5], rx: 16.0, rz: 29.5, rotation: 0.12, intensity: 0.92 },
+  // Inner Western Desert Basin: sweeping flat Shifting Sands plain extending far west past Black River to the Western Sea
+  { center: [-46.5, -2.0], rx: 24.5, rz: 31.5, rotation: 0.08, intensity: 0.94 },
   // Northwestern Corridor connecting Mount Zhong's western flank into the Shifting Sands basin
-  { center: [-23.5, -29.0], rx: 15.0, rz: 9.2, rotation: -0.16, intensity: 0.86 },
-  // Outer Great Western Wilderness Liusha Desert (Buzhou to Huangdi, Mount Guanti, Daxia, Baiyushan, Baisha, Pingpeng, Tianquan, Busi Tree)
-  { center: [-100.5, -25.5], rx: 38.5, rz: 44.0, rotation: 0.06, intensity: 0.94 },
-  // Outer Southwestern Liusha Borderland Sands (Sanwei, Xing Tian, Yuezhi, Fanye, Sansang, Busi, Mount Niao toward Yanzhi dunes)
-  { center: [-101.0, 21.5], rx: 35.0, rz: 31.5, rotation: -0.06, intensity: 0.9 },
+  { center: [-25.0, -29.0], rx: 16.5, rz: 9.5, rotation: -0.15, intensity: 0.88 },
+  // Outer Great Western Wilderness Liusha Desert (pushed outward by +28 beyond the enlarged Western Sea)
+  { center: [-127.7, -32.4], rx: 47.0, rz: 53.7, rotation: 0.06, intensity: 0.94 },
+  // Outer Southwestern Liusha Borderland Sands (pushed outward by +28 beyond the enlarged Western Sea)
+  { center: [-128.4, 27.3], rx: 42.7, rz: 38.4, rotation: -0.06, intensity: 0.9 },
 ];
 
 /**

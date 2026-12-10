@@ -147,7 +147,7 @@ export const CELESTIAL_REALMS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'west',
     chapterZh: '西次四经 · 英鞮之山',
     chapterEn: 'Classic of the Western Mountains, IV',
-    coordinates: { x: -52.0, z: 8.0 },
+    coordinates: { x: -63.5, z: 11.0 },
     monumentStyle: 'serpent_deity',
     accentHex: '#3B8A7E',
     omenOrNature: 'Serpent-Headed Aquatic Chimera Banishing Nightmares',

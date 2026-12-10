@@ -676,10 +676,10 @@ export function createSkyAtmosphere(cloudPuffTexture: THREE.Texture): SkyAtmosph
 
   const clouds: SkyCloudCluster[] = [];
   const puffSpecs: PuffOffsetSpec[] = [];
-  const cloudCount = 38;
+  const cloudCount = 46;
   for (let i = 0; i < cloudCount; i++) {
-    const x = (cloudRand() - 0.5) * 240;
-    const z = (cloudRand() - 0.5) * 240;
+    const x = (cloudRand() - 0.5) * 320;
+    const z = (cloudRand() - 0.5) * 320;
     const y = 26 + cloudRand() * 18;
     const baseScale = 1.65 + cloudRand() * 1.75;
     const lobes = 4 + (i % 2);
@@ -853,8 +853,8 @@ export function createSkyAtmosphere(cloudPuffTexture: THREE.Texture): SkyAtmosph
         const c = clouds[i];
         c.x += c.speed * dtSec;
         c.z += c.speed * 0.18 * dtSec;
-        if (c.x > 135) c.x = -135;
-        if (c.z > 135) c.z = -135;
+        if (c.x > 172) c.x = -172;
+        if (c.z > 172) c.z = -172;
       }
       syncCloudMatrices(animTime);
     }

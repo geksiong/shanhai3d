@@ -87,7 +87,7 @@ export const HEROIC_MYTHS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'west',
     chapterZh: '大荒西经 · 西海陼中',
     chapterEn: 'Classic of the Great Wilderness, West',
-    coordinates: { x: -58.0, z: 16.0 },
+    coordinates: { x: -62.5, z: 20.5 },
     monumentStyle: 'serpent_deity',
     accentHex: '#4E828E',
     omenOrNature: 'Winged Western Sea Spirit of Sunset Waters & Twin Serpents',

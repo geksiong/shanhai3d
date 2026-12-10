@@ -223,7 +223,7 @@ export function ShanHaiScene({
     const scene = new THREE.Scene();
     const horizonHex = 0xdbe8e6;
     scene.background = new THREE.Color(horizonHex);
-    scene.fog = new THREE.FogExp2(horizonHex, 0.0019);
+    scene.fog = new THREE.FogExp2(horizonHex, 0.00145);
 
     // Studio environment reflection for bronze, gold, and jade PBR fidelity
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -232,7 +232,7 @@ export function ShanHaiScene({
     scene.environmentIntensity = 0.45;
     pmremGenerator.dispose();
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.5, 720);
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.5, 960);
     camera.position.set(...WORLD_OVERVIEW_CAMERA.position);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -240,7 +240,7 @@ export function ShanHaiScene({
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.065;
     controls.minDistance = 5.2;
-    controls.maxDistance = 300;
+    controls.maxDistance = 390;
     controls.maxPolarAngle = Math.PI * 0.455;
     controls.minPolarAngle = 0.24;
     controls.screenSpacePanning = false;
@@ -254,12 +254,12 @@ export function ShanHaiScene({
     sunKey.position.set(58, 76, 46);
     sunKey.castShadow = !isSoftwareGl;
     sunKey.shadow.mapSize.set(1024, 1024);
-    sunKey.shadow.camera.left = -136;
-    sunKey.shadow.camera.right = 136;
-    sunKey.shadow.camera.top = 136;
-    sunKey.shadow.camera.bottom = -136;
+    sunKey.shadow.camera.left = -170;
+    sunKey.shadow.camera.right = 170;
+    sunKey.shadow.camera.top = 170;
+    sunKey.shadow.camera.bottom = -170;
     sunKey.shadow.camera.near = 10;
-    sunKey.shadow.camera.far = 310;
+    sunKey.shadow.camera.far = 420;
     sunKey.shadow.bias = -0.0005;
     sunKey.shadow.normalBias = 0.025;
     scene.add(sunKey);
@@ -273,8 +273,8 @@ export function ShanHaiScene({
     const monumentMaterials = createMonumentMaterials(textures.contactShadow, maxAnisotropy);
 
     // 1. Sculpted 3D Blue-and-Green Relief Terrain Mesh (Inner Continent + Inland Seas + Beyond-Sea Islands)
-    const terrainSize = 280;
-    const terrainSegs = 224;
+    const terrainSize = 348;
+    const terrainSegs = 384;
     const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, terrainSegs, terrainSegs);
     terrainGeo.rotateX(-Math.PI / 2);
 
@@ -306,7 +306,7 @@ export function ShanHaiScene({
     scene.add(terrainMesh);
 
     // 2. Flowing Four Seas & Inland Seas (Si Hai + Neihai) Mineral Turquoise-Azurite Water Plane
-    const seaGeo = new THREE.PlaneGeometry(820, 820, 1, 1);
+    const seaGeo = new THREE.PlaneGeometry(1100, 1100, 1, 1);
     seaGeo.rotateX(-Math.PI / 2);
     const seaMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -323,7 +323,7 @@ export function ShanHaiScene({
     scene.add(seaMesh);
 
     // 3. Concentric Four Seas & Outer Wilderness Cartographic Compass Rose Decal
-    const compassGeo = new THREE.PlaneGeometry(268, 268, 1, 1);
+    const compassGeo = new THREE.PlaneGeometry(336, 336, 1, 1);
     compassGeo.rotateX(-Math.PI / 2);
     const compassMat = new THREE.MeshBasicMaterial({
       map: textures.compassRing,
@@ -347,7 +347,7 @@ export function ShanHaiScene({
     const meridianTargets: Array<[number, number]> = [
       [-30, -3],
       [0, 26],
-      [92, -3],
+      [120, -4],
       [-2, -28],
     ];
     const meridianGeos: THREE.BufferGeometry[] = [];
@@ -379,17 +379,16 @@ export function ShanHaiScene({
     });
     const cloudGeo = new THREE.PlaneGeometry(16, 8);
     const cloudSpecs: Array<[number, number, number, number]> = [
-      [-34, 10.6, -10, 1.4],
       [-24, 8.6, 8, 1.1],
-      [-86, 10.6, -32, 1.4],
+      [-112.2, 10.6, -41.7, 1.45],
       [-8, 10.4, -34, 1.4],
       [16, 8.4, -28, 1.1],
-      [86, 7.6, -10, 1.35],
-      [102, 6.8, 32, 1.25],
+      [113.8, 7.6, -13.2, 1.4],
+      [128.7, 6.8, 40.4, 1.3],
       [6, 7.6, 32, 1.25],
-      [16, 7.0, 94, 1.3],
-      [-4, 9.8, -90, 1.4],
-      [119, 8.0, 7, 1.15],
+      [20.7, 7.0, 121.6, 1.35],
+      [-5.2, 9.8, -118.0, 1.45],
+      [147.0, 8.0, 8.6, 1.25],
     ];
     for (const [cx, cy, cz, cs] of cloudSpecs) {
       const m = new THREE.Mesh(cloudGeo, cloudMat);
@@ -621,15 +620,15 @@ export function ShanHaiScene({
       );
       if (scene.fog instanceof THREE.FogExp2) {
         scene.fog.color.setRGB(atmo.fogColor.r, atmo.fogColor.g, atmo.fogColor.b);
-        scene.fog.density = showHighClouds ? 0.0112 : 0.0019;
+        scene.fog.density = showHighClouds ? 0.0112 : 0.00145;
       }
 
       // Position key directional light along sun by day and moon by night
       const useSun = atmo.dayFactor >= 0.35;
       const dir = useSun ? atmo.sunDir : atmo.moonDir;
-      const sx = dir[0] * 105;
-      const sy = Math.max(18, dir[1] * 105);
-      const sz = dir[2] * 105;
+      const sx = dir[0] * 125;
+      const sy = Math.max(22, dir[1] * 125);
+      const sz = dir[2] * 125;
       sunKey.position.set(sx, sy, sz);
       if (
         !Number.isFinite(lastShadowSunX) ||
@@ -1417,8 +1416,8 @@ export function ShanHaiScene({
             }
 
             if (dx !== 0 || dz !== 0) {
-              const nextTx = THREE.MathUtils.clamp(controls.target.x + dx, -122, 122);
-              const nextTz = THREE.MathUtils.clamp(controls.target.z + dz, -122, 122);
+              const nextTx = THREE.MathUtils.clamp(controls.target.x + dx, -158, 158);
+              const nextTz = THREE.MathUtils.clamp(controls.target.z + dz, -158, 158);
               const appliedDx = nextTx - controls.target.x;
               const appliedDz = nextTz - controls.target.z;
               controls.target.x = nextTx;
@@ -1482,8 +1481,8 @@ export function ShanHaiScene({
           }
 
           // Keep controls clamped within the Outer Wilderness & Four Seas basin
-          controls.target.x = THREE.MathUtils.clamp(controls.target.x, -122, 122);
-          controls.target.z = THREE.MathUtils.clamp(controls.target.z, -122, 122);
+          controls.target.x = THREE.MathUtils.clamp(controls.target.x, -158, 158);
+          controls.target.z = THREE.MathUtils.clamp(controls.target.z, -158, 158);
           controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0, 15);
 
           const dampingActive = controls.update();

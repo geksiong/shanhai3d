@@ -3,7 +3,7 @@ import type {
   ExpansionPackMetadata,
   ShanHaiEntity,
 } from '../types/atlas';
-import { computeNestedSatelliteCoords } from '../world/terrainMath';
+import { computeNestedSatelliteCoords, expandOuterCoord } from '../world/terrainMath';
 import { CORE_ATLAS_ENTITIES } from './shanhaijing';
 import { SACRED_WATERS_ENTITIES } from './packs/sacredWatersPack';
 import { WILDERNESS_LEGENDS_RAW_ENTITIES } from './packs/wildernessLegendsPack';
@@ -146,6 +146,46 @@ export const PACK_LOOKUP: Readonly<Record<ExpansionPackId, ExpansionPackMetadata
     ExpansionPackMetadata
   >;
 
+const FOUR_SEAS_FIXED_IDS = new Set([
+  'eastern-sea',
+  'southern-sea',
+  'western-sea',
+  'northern-sea',
+  'great-abyss',
+  'shifting-sands',
+]);
+
+function expandAtlasSurfaceCoords(entity: ShanHaiEntity): ShanHaiEntity {
+  const { x, z } = entity.coordinates;
+  if (entity.placementMode === 'world') {
+    const [nx, nz] = expandOuterCoord(x, z);
+    if (nx === x && nz === z) return entity;
+    return { ...entity, coordinates: { x: nx, z: nz } };
+  }
+  if (entity.placementMode === 'sea' && !FOUR_SEAS_FIXED_IDS.has(entity.id)) {
+    if (entity.id === 'longyu') {
+      return { ...entity, coordinates: { x: -66, z: 33 } };
+    }
+    const r = Math.hypot(x, z);
+    if (r <= 49.2) return entity;
+    if (r >= 76) {
+      const [nx, nz] = expandOuterCoord(x, z);
+      return { ...entity, coordinates: { x: nx, z: nz } };
+    }
+    const u = (r - 49.2) / (75 - 49.2);
+    let targetR = 53 + u * 33;
+    if (x < -30 && targetR < 64) {
+      targetR = 64 + u * 22;
+    }
+    const s = targetR / r;
+    return {
+      ...entity,
+      coordinates: { x: Number((x * s).toFixed(1)), z: Number((z * s).toFixed(1)) },
+    };
+  }
+  return entity;
+}
+
 // Resolve nested satellite coordinates deterministically around their parent hub
 const baseEntities: ShanHaiEntity[] = [
   ...CORE_ATLAS_ENTITIES,
@@ -159,7 +199,7 @@ const baseEntities: ShanHaiEntity[] = [
   ...HEROIC_MYTHS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
   ...IMMORTAL_CHRONICLES_ENTITIES.filter((e) => e.placementMode !== 'nested'),
   ...SHIFTING_SANDS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
-];
+].map(expandAtlasSurfaceCoords);
 const baseById = new Map<string, ShanHaiEntity>(baseEntities.map((e) => [e.id, e]));
 
 const allRawNestedEntities: ShanHaiEntity[] = [

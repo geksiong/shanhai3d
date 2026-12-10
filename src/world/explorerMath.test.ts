@@ -143,7 +143,7 @@ test('solid model collision prevents walking through monuments while allowing sm
 });
 
 test('clampToWorldEdge and stepExplorerState strictly prevent crossing the world edge', () => {
-  const clamped = clampToWorldEdge(120, 45, WORLD_EDGE_RADIUS);
+  const clamped = clampToWorldEdge(155, 60, WORLD_EDGE_RADIUS);
   assert.equal(clamped.hitEdge, true);
   assert.ok(Math.hypot(clamped.x, clamped.z) <= WORLD_EDGE_RADIUS + 1e-6);
 

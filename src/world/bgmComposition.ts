@@ -284,7 +284,7 @@ export function evaluateBgmZone(x: number, z: number): BgmZoneEvaluation {
   const radius = Math.hypot(safeX, safeZ);
 
   const centralMix = 1 - smoothstep(12, 24, radius);
-  const exoticness = smoothstep(38, 62, radius);
+  const exoticness = smoothstep(46, 86, radius);
 
   let directionWeights: Record<BgmCardinalDirection, number>;
   if (radius < 1e-4) {

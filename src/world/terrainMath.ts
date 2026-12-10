@@ -43,6 +43,10 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: -40.2, z: -11.5, height: 3.9, radius: 8.8, sharpness: 1.15 }, // Western Shifting Sands dune basin
   { x: -41.2, z: -1.5, height: 3.9, radius: 8.6, sharpness: 1.15 }, // Shifting Sands western dune corridor
   { x: -40.2, z: 10.5, height: 3.9, radius: 8.4, sharpness: 1.15 }, // Shifting Sands southwestern dune terrace
+  { x: -46.8, z: 8.0, height: 3.9, radius: 8.6, sharpness: 1.15 }, // Shifting Sands far-western desert plain along Black River
+  { x: -52.5, z: -6.0, height: 3.9, radius: 9.2, sharpness: 1.15 }, // Outer western Shifting Sands desert steppe
+  { x: -53.0, z: 6.5, height: 3.9, radius: 9.2, sharpness: 1.15 }, // Outer southwestern Shifting Sands desert shelf
+  { x: -49.5, z: 16.5, height: 3.9, radius: 8.8, sharpness: 1.15 }, // Southwestern desert plain west of Black River
 
   // Inner South Realm — Qingqiu & Danxue Peaks Above Southern Coastal Plains
   { x: 0, z: 26, height: 9.6, radius: 8.2, sharpness: 2.05 }, // Mount Qingqiu
@@ -124,11 +128,24 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
 ];
 
 /**
+ * Enlarges the Four Seas (四海) encircling the Inner Continent by radially shifting
+ * all outer continents, archipelagos, shelves, and overseas horizons outward.
+ */
+export const FOUR_SEAS_OUTER_PUSH = 28.0;
+
+export function expandOuterCoord(x: number, z: number, push = FOUR_SEAS_OUTER_PUSH): [number, number] {
+  const r = Math.hypot(x, z);
+  if (r <= 62) return [x, z];
+  const scale = (r + push) / r;
+  return [Number((x * scale).toFixed(1)), Number((z * scale).toFixed(1))];
+}
+
+/**
  * Broad undulating continental & island-chain shelves underlying clustered outer realms
  * in the Shan Hai Jing (海外经 & 大荒经), leaving wide open bays, deep straits, and
  * isolated oceanic space for solitary islands (e.g. Kui at 7,000 li, North Pole Pillar, Women's Isle).
  */
-export const OUTER_CONTINENT_SHELVES: readonly MountainPeakSpec[] = [
+const BASE_OUTER_CONTINENT_SHELVES: readonly MountainPeakSpec[] = [
   // East: Penglai–LieGushe–Gentlemen–Shebishi–Giants Immortal Subcontinent
   { x: 86.0, z: -5.0, height: 3.7, radius: 17.5, sharpness: 1.15 },
   { x: 96.0, z: 4.0, height: 3.65, radius: 16.0, sharpness: 1.15 },
@@ -179,12 +196,18 @@ export const OUTER_CONTINENT_SHELVES: readonly MountainPeakSpec[] = [
   { x: 98.0, z: -20.0, height: 3.65, radius: 11.5, sharpness: 1.18 }, // Xuangu eastern headland
 ];
 
+export const OUTER_CONTINENT_SHELVES: readonly MountainPeakSpec[] =
+  BASE_OUTER_CONTINENT_SHELVES.map((s) => {
+    const [x, z] = expandOuterCoord(s.x, s.z);
+    return { ...s, x, z, radius: Number((s.radius * 1.16).toFixed(2)) };
+  });
+
 /**
  * Outer Continents, Island Chains & Solitary Oceanic Peaks BEYOND the enlarged Four Seas
  * (海外经 & 大荒经). True sacred mountains keep dramatic relief while overseas countries,
  * groves, plains, and steppe dwellers rest across calm, broad coastal plains & deserts.
  */
-export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
+const BASE_OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   // ================= EAST: Immortal Subcontinent, Solar Isle, Wu Headland, NE Cape, Lone Kui =================
   { x: 76.0, z: -12.0, height: 9.2, radius: 8.6, sharpness: 2.05 }, // Penglai Isle
   { x: 89.0, z: -18.0, height: 8.6, radius: 8.2, sharpness: 2.0 }, // Mount Lie-Gushe
@@ -364,6 +387,11 @@ export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: -68.0, z: -30.5, height: 3.95, radius: 10.8, sharpness: 1.15 }, // Zhongpian Country (中䡢之国)
 ];
 
+export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = BASE_OUTER_ISLAND_PEAKS.map((p) => {
+  const [x, z] = expandOuterCoord(p.x, p.z);
+  return { ...p, x, z, radius: Number((p.radius * 1.12).toFixed(2)) };
+});
+
 export const MASSIF_PEAKS: readonly MountainPeakSpec[] = [
   ...INNER_CONTINENT_PEAKS,
   ...OUTER_ISLAND_PEAKS,
@@ -442,7 +470,7 @@ export interface PlainPlateauSpec {
  * overseas country plateaus, and desert dune basins that level the terrain into gentle,
  * walkable flatlands while letting true sacred mountain peaks stand out dramatically.
  */
-export const PLAIN_AND_PLATEAU_ZONES: readonly PlainPlateauSpec[] = [
+const BASE_PLAIN_AND_PLATEAU_ZONES: readonly PlainPlateauSpec[] = [
   // Inner Continent Broad Plains, Meadows & River Valleys (flattens valleys while tall peaks pierce cleanly)
   { x: 4.0, z: -1.0, rx: 41.0, rz: 41.0, targetHeight: 1.62, strength: 0.9 }, // Wide Central-South-East-North alluvial base plain
   { x: 10.0, z: -14.5, rx: 14.5, rz: 9.0, rotation: 0.12, targetHeight: 1.58, strength: 0.92 }, // Yellow River alluvial plain
@@ -450,9 +478,9 @@ export const PLAIN_AND_PLATEAU_ZONES: readonly PlainPlateauSpec[] = [
   { x: 24.5, z: -3.0, rx: 13.0, rz: 16.0, targetHeight: 1.58, strength: 0.88 }, // Bohai coastal lowland
   { x: -7.5, z: 34.5, rx: 14.0, rz: 9.0, targetHeight: 1.58, strength: 0.9 }, // Southern coastal marsh meadow
 
-  // Inner Western Shifting Sands (流沙) Dune Plain
-  { x: -38.5, z: -3.5, rx: 16.5, rz: 28.5, rotation: 0.12, targetHeight: 1.72, strength: 0.92 },
-  { x: -24.5, z: -29.5, rx: 15.0, rz: 9.0, rotation: -0.15, targetHeight: 1.75, strength: 0.9 },
+  // Inner Western Shifting Sands (流沙) Broad Expanded Desert Plain (extending miles west past Black River to Western Sea)
+  { x: -46.5, z: -2.0, rx: 24.5, rz: 31.5, rotation: 0.08, targetHeight: 1.72, strength: 0.94 },
+  { x: -26.0, z: -29.5, rx: 16.5, rz: 9.5, rotation: -0.15, targetHeight: 1.75, strength: 0.9 },
 
   // Outer Southwest: Plain of Duguang (都广之野) fertile basin
   { x: -42.0, z: 87.5, rx: 22.0, rz: 20.0, rotation: 0.1, targetHeight: 1.72, strength: 0.94 },
@@ -477,6 +505,19 @@ export const PLAIN_AND_PLATEAU_ZONES: readonly PlainPlateauSpec[] = [
   { x: -101.0, z: 21.5, rx: 35.5, rz: 32.0, rotation: -0.06, targetHeight: 1.72, strength: 0.94 },
   { x: -98.0, z: 56.0, rx: 16.0, rz: 14.0, targetHeight: 1.82, strength: 0.94 },
 ];
+
+export const PLAIN_AND_PLATEAU_ZONES: readonly PlainPlateauSpec[] =
+  BASE_PLAIN_AND_PLATEAU_ZONES.map((zone) => {
+    if (Math.hypot(zone.x, zone.z) <= 62) return zone;
+    const [x, z] = expandOuterCoord(zone.x, zone.z);
+    return {
+      ...zone,
+      x,
+      z,
+      rx: Number((zone.rx * 1.22).toFixed(1)),
+      rz: Number((zone.rz * 1.22).toFixed(1)),
+    };
+  });
 
 function evaluatePlainsAndPlateaus(
   x: number,
@@ -530,19 +571,19 @@ export function getUncarvedTerrainHeight(x: number, z: number): number {
   const radialDist = Math.hypot(x, z);
   const theta = Math.atan2(z, x);
 
-  // Organic multi-harmonic coastline distortion creating bays, coves, and rocky capes
-  const westShelfBoost = 4.2 * Math.exp(-Math.pow(Math.cos((theta - 0.05) * 0.5), 2) * 3.0);
-  const rawInnerWarp =
-    2.9 * Math.sin(theta * 3 + 0.72) +
-    2.1 * Math.cos(theta * 5 - 1.15) +
-    1.3 * Math.sin(theta * 7 + 1.9) +
-    0.9 * pseudoNoise2D(x * 0.28, z * 0.28) +
-    westShelfBoost;
-  const innerCoastWarp = Math.max(-5.2, Math.min(3.6, rawInnerWarp));
+  // Organic multi-harmonic coastline distortion with broad expanded western Shifting Sands desert plain
+  const westAngDiff = Math.atan2(Math.sin(theta - Math.PI), Math.cos(theta - Math.PI));
+  const westShelfBoost = 13.6 * Math.exp(-(westAngDiff * westAngDiff) / (0.62 * 0.62));
+  const rawCoastNoise =
+    2.4 * Math.sin(theta * 3 + 0.72) +
+    1.6 * Math.cos(theta * 5 - 1.15) +
+    1.0 * Math.sin(theta * 7 + 1.9) +
+    0.75 * pseudoNoise2D(x * 0.28, z * 0.28);
+  const innerCoastWarp = Math.max(-3.6, Math.min(3.4, rawCoastNoise));
 
   // Inner continent drops into the Four Seas channel across an irregular organic coastline
-  const innerStart = 41.6 + innerCoastWarp;
-  const innerEnd = 47.6 + innerCoastWarp * 0.78;
+  const innerStart = 42.6 + innerCoastWarp + westShelfBoost;
+  const innerEnd = 48.2 + innerCoastWarp * 0.78 + westShelfBoost;
   const innerFalloff = Math.max(0, Math.min(1, 1 - Math.max(0, radialDist - innerStart) / (innerEnd - innerStart)));
   const innerLand = Math.max(3.74, evaluatePeaks(x, z, INNER_CONTINENT_PEAKS)) * innerFalloff;
 
@@ -552,7 +593,12 @@ export function getUncarvedTerrainHeight(x: number, z: number): number {
     1.2 * Math.cos(theta * 7 + 1.4) +
     0.85 * pseudoNoise2D(x * 0.22, z * 0.22);
   const clampedOuterWarp = Math.max(-2.6, Math.min(2.8, outerWarp));
-  const outerChannelMask = smoothstep(61.5 + clampedOuterWarp * 0.45, 66.5 + clampedOuterWarp * 0.45, radialDist);
+  const westOuterPush = 7.4 * Math.exp(-(westAngDiff * westAngDiff) / (0.56 * 0.56));
+  const outerChannelMask = smoothstep(
+    89.5 + clampedOuterWarp * 0.45 + westOuterPush,
+    94.5 + clampedOuterWarp * 0.45 + westOuterPush,
+    radialDist,
+  );
   const shelfH = evaluatePeaks(x, z, OUTER_CONTINENT_SHELVES);
   const peakH = evaluatePeaks(x, z, OUTER_ISLAND_PEAKS);
   const outerLand = (shelfH * 0.28 + Math.max(shelfH, peakH) * 0.85) * outerChannelMask;
@@ -593,7 +639,7 @@ export function getTerrainHeight(x: number, z: number): number {
 
   // Carve inland seas and river valleys inside the Inner Continent
   const rSq = x * x + z * z;
-  if (rSq < 51 * 51) {
+  if (rSq < 60 * 60) {
     const inland = getInlandSeaInfluence(x, z);
     if (inland.carveDepth > 0) {
       h -= inland.carveDepth;
@@ -603,7 +649,7 @@ export function getTerrainHeight(x: number, z: number): number {
     if (river.carveDepth > 0) {
       const radial = Math.sqrt(rSq);
       const inlandFloor = !inland.insideBasin && uncarved > 0.55
-        ? 0.22 * (1 - smoothstep(28, 45.5, radial))
+        ? 0.14 * (1 - smoothstep(32, 56.0, radial))
         : -2.5;
       h = Math.max(inlandFloor, h - river.carveDepth);
     }
@@ -611,8 +657,8 @@ export function getTerrainHeight(x: number, z: number): number {
 
   // Apply Shifting Sands desert trough (inner continent stream) and subtle wind-blown dune ripples across western desert plains
   const sands = getShiftingSandsInfluence(x, z);
-  if (rSq < 51 * 51 && sands.carveDepth > 0) {
-    const sandsFloor = uncarved > 0.55 ? 0.26 * (1 - smoothstep(34, 47.2, Math.sqrt(rSq))) : -2.5;
+  if (rSq < 60 * 60 && sands.carveDepth > 0) {
+    const sandsFloor = uncarved > 0.55 ? 0.26 * (1 - smoothstep(38, 56.0, Math.sqrt(rSq))) : -2.5;
     h = Math.max(sandsFloor, h - sands.carveDepth);
   }
   if (sands.sandFactor > 0.1 && uncarved > 0.45 && h > 0.4) {
@@ -667,14 +713,15 @@ export function getTerrainColor(x: number, z: number, height: number): [number, 
     b = 0.33 * (1 - t) + 0.63 * t + ridgeShade * 0.5;
   }
 
-  // Blend natural sandy-silt banks & inland sea shores inside Inner Continent
-  if (height >= -0.2 && x * x + z * z < 50 * 50) {
+  // Blend crisp sculpted earth banks & wet riverbed silt inside Inner Continent
+  if (height >= -0.2 && x * x + z * z < 60 * 60) {
     const river = getRiverCarveAndBank(x, z);
     if (river.bankFactor > 0.04) {
-      const bf = river.bankFactor * 0.58;
-      const bankR = height < 2.2 ? 0.58 : 0.32;
-      const bankG = height < 2.2 ? 0.5 : 0.44;
-      const bankB = height < 2.2 ? 0.34 : 0.28;
+      const bf = Math.min(0.85, river.bankFactor * 0.78);
+      const isWetBed = height < 0.48;
+      const bankR = isWetBed ? 0.27 : height < 2.2 ? 0.56 : 0.34;
+      const bankG = isWetBed ? 0.24 : height < 2.2 ? 0.46 : 0.42;
+      const bankB = isWetBed ? 0.19 : height < 2.2 ? 0.30 : 0.27;
       r = r * (1 - bf) + bankR * bf;
       g = g * (1 - bf) + bankG * bf;
       b = b * (1 - bf) + bankB * bf;
@@ -711,11 +758,13 @@ export function getTerrainColor(x: number, z: number, height: number): [number, 
 
   // Coastal wetland & reed-marsh mineral silt tint around coastal marshes
   if (height >= -0.25 && height < 2.6) {
+    const [tmX, tmZ] = expandOuterCoord(62.0, 34.0);
+    const [xlX, xlZ] = expandOuterCoord(-38.0, -74.0);
     const marshZones: ReadonlyArray<readonly [number, number, number]> = [
       [7.0, -39.2, 8.2], // Great Marsh coastal lagoon
-      [62.0, 34.0, 8.5], // Thunder Marsh wetland
+      [tmX, tmZ, 9.8], // Thunder Marsh wetland
       [-9.5, 39.8, 7.2], // Ba Snake southern coastal marsh
-      [-38.0, -74.0, 8.0], // Xiangliu northern flood marsh
+      [xlX, xlZ, 9.2], // Xiangliu northern flood marsh
     ];
     let marshWeight = 0;
     for (let i = 0; i < marshZones.length; i++) {
@@ -738,7 +787,7 @@ export function getTerrainColor(x: number, z: number, height: number): [number, 
 }
 
 export const WORLD_OVERVIEW_CAMERA: CameraViewPreset = {
-  position: [3, 152, 224],
+  position: [3, 194, 286],
   target: [0, 1.5, 4],
 };
 
@@ -747,13 +796,13 @@ export function getRealmCameraPreset(realm: RealmId | 'all'): CameraViewPreset {
     case 'central':
       return { position: [10, 30, 32], target: [0, 2.8, 1] };
     case 'west':
-      return { position: [-16, 58, 54], target: [-60, 4.5, -4] };
+      return { position: [-20, 68, 66], target: [-82, 4.5, -4] };
     case 'south':
-      return { position: [4, 60, 128], target: [0, 3.2, 58] };
+      return { position: [4, 70, 162], target: [0, 3.2, 76] };
     case 'east':
-      return { position: [126, 60, 52], target: [60, 3.0, -2] };
+      return { position: [162, 70, 64], target: [80, 3.0, -2] };
     case 'north':
-      return { position: [6, 60, -10], target: [-4, 4.4, -62] };
+      return { position: [6, 70, -14], target: [-4, 4.4, -80] };
     case 'all':
     default:
       return WORLD_OVERVIEW_CAMERA;

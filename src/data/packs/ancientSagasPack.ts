@@ -717,7 +717,7 @@ export const ANCIENT_SAGAS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'west',
     chapterZh: '北山经 · 求如之山 · 滑水',
     chapterEn: 'Classic of the Northern Mountains, I',
-    coordinates: { x: -62.0, z: -12.0 },
+    coordinates: { x: -66.0, z: -6.5 },
     monumentStyle: 'serpent_deity',
     accentHex: '#B84435',
     omenOrNature: 'Sinuous Vermilion-Dorsal Eel Companion to the Water Horse',

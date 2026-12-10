@@ -38,18 +38,18 @@ test('evaluateBgmZone maps inner continent cardinal realms to regional Chinese f
 });
 
 test('evaluateBgmZone smoothly increases exoticness across Four Seas toward outer realms', () => {
-  const innerRim = evaluateBgmZone(36, 0);
-  const fourSeasMid = evaluateBgmZone(50, 0);
-  const outerRim = evaluateBgmZone(66, 0);
+  const innerRim = evaluateBgmZone(40, 0);
+  const fourSeasMid = evaluateBgmZone(66, 0);
+  const outerRim = evaluateBgmZone(92, 0);
 
   assert.equal(innerRim.exoticness, 0);
   assert.ok(fourSeasMid.exoticness > 0.4 && fourSeasMid.exoticness < 0.6);
   assert.equal(outerRim.exoticness, 1);
 
-  assert.equal(evaluateBgmZone(-64, -18).primaryRegion, 'outer_west'); // Mount Buzhou
-  assert.equal(evaluateBgmZone(3, 66).primaryRegion, 'outer_south'); // Feathered Folk
-  assert.equal(evaluateBgmZone(66, 10).primaryRegion, 'outer_east'); // Fusang
-  assert.equal(evaluateBgmZone(-2, -66).primaryRegion, 'outer_north'); // Mount Youdu
+  assert.equal(evaluateBgmZone(-92, -24).primaryRegion, 'outer_west'); // Mount Buzhou
+  assert.equal(evaluateBgmZone(3, 94).primaryRegion, 'outer_south'); // Feathered Folk
+  assert.equal(evaluateBgmZone(94, 12).primaryRegion, 'outer_east'); // Fusang
+  assert.equal(evaluateBgmZone(-2, -94).primaryRegion, 'outer_north'); // Mount Youdu
 });
 
 test('directionWeights always normalize cleanly to 1.0', () => {

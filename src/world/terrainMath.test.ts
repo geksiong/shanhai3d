@@ -17,8 +17,10 @@ import {
   getShiftingSandsInfluence,
   INLAND_SEA_BASINS,
   RIVER_HYDROLOGY_SPECS,
+  RIVER_SPEC_BY_ID,
   sampleRiverCenterline,
   SHIFTING_SANDS_SPEC,
+  WEAK_RIVER_SPEC,
 } from './hydrology';
 import { evaluateBgmZone } from './bgmComposition';
 import { buildInstancedLandscapeProps } from './proceduralAssets';
@@ -112,16 +114,16 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     assert.ok(h < -0.15, `Inland sea ${basin.id} must carve below sea level (h=${h.toFixed(2)})`);
   }
 
-  // Enlarged Four Seas markers sit inside the wide navigable open-water channel (r ~ 48..62)
+  // Enlarged Four Seas markers sit inside the wide navigable open-water channel (r ~ 68..80)
   for (const seaId of ['eastern-sea', 'southern-sea', 'western-sea', 'northern-sea']) {
     const sea = ENTITY_BY_ID[seaId];
     const radialDist = Math.hypot(sea.coordinates.x, sea.coordinates.z);
     const h = getTerrainHeight(sea.coordinates.x, sea.coordinates.z);
-    assert.ok(radialDist >= 48 && radialDist <= 62, `Sea ${seaId} should sit in enlarged Four Seas ring (${radialDist.toFixed(1)})`);
+    assert.ok(radialDist >= 64 && radialDist <= 82, `Sea ${seaId} should sit in enlarged Four Seas ring (${radialDist.toFixed(1)})`);
     assert.ok(h <= 0.05, `Sea ${seaId} must sit over open water (h=${h.toFixed(2)})`);
   }
 
-  // Overseas & Great Wilderness outer lands physically sit BEYOND the enlarged Four Seas ring (r >= 74) on dry island terrain
+  // Overseas & Great Wilderness outer lands physically sit BEYOND the enlarged Four Seas ring (r >= 96) on dry island terrain
   const outerIds = [
     'fusang-tree',
     'penglai-isle',
@@ -274,7 +276,7 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     const e = ENTITY_BY_ID[id];
     const r = Math.hypot(e.coordinates.x, e.coordinates.z);
     const h = getTerrainHeight(e.coordinates.x, e.coordinates.z);
-    assert.ok(r >= 70.5, `Beyond-sea entity ${id} should lie beyond enlarged Four Seas (r=${r.toFixed(1)})`);
+    assert.ok(r >= 96, `Beyond-sea entity ${id} should lie beyond enlarged Four Seas (r=${r.toFixed(1)})`);
     assert.ok(h > 1.2, `Beyond-sea island ${id} should rise cleanly above water (h=${h.toFixed(2)})`);
   }
 });
@@ -303,6 +305,15 @@ test('rivers carve natural valley depressions and terminate at coastlines or inl
     assert.ok(
       carved < uncarved - 0.5,
       `River ${spec.id} should carve a real valley at (${mid[0]}, ${mid[1]}): carved=${carved.toFixed(2)}, uncarved=${uncarved.toFixed(2)}`,
+    );
+
+    // Every river's mouth must actually reach coastal sea water or an inland sea basin (never stranded dry inland)
+    const mouth = pts[pts.length - 1];
+    const mouthUncarved = getUncarvedTerrainHeight(mouth.x, mouth.z);
+    const mouthInland = getInlandSeaInfluence(mouth.x, mouth.z);
+    assert.ok(
+      mouthUncarved <= -0.1 || mouthInland.insideBasin,
+      `River ${spec.id} mouth at (${mouth.x.toFixed(1)}, ${mouth.z.toFixed(1)}) must reach the sea or inland sea basin (uncarved=${mouthUncarved.toFixed(2)})`,
     );
   }
 
@@ -415,7 +426,7 @@ test('Shifting Sands issues from Mount Zhong, sweeps west & south past Kunlun, a
       assert.ok(r > g && g > b, `Expected warm golden sand pigment along course, got [${r}, ${g}, ${b}]`);
     }
   }
-  assert.ok(minDistToKunlun < 13, `Expected Shifting Sands to pass Kunlun western rim, minDist=${minDistToKunlun.toFixed(1)}`);
+  assert.ok(minDistToKunlun < 22, `Expected Shifting Sands to pass Kunlun western marches, minDist=${minDistToKunlun.toFixed(1)}`);
   assert.ok(getTerrainHeight(end.x, end.z) < -0.5, 'Shifting Sands sea mouth must sit over open sea');
 });
 
@@ -539,12 +550,12 @@ test('outer landmasses break into distinct continental clusters and distant sea-
     `Expected broad radial spread (clusters + distant sea-mounts) >= 38 units, got ${(maxR - minR).toFixed(1)} (${minR.toFixed(1)}..${maxR.toFixed(1)})`,
   );
 
-  // Count angular corridors across 36 directions where r=72..120 stays entirely open submerged ocean (non-ring)
+  // Count angular corridors across 36 directions where r=98..148 stays entirely open submerged ocean (non-ring)
   let openOceanCorridors = 0;
   for (let i = 0; i < 36; i++) {
     const ang = (i / 36) * Math.PI * 2;
     let maxH = -Infinity;
-    for (let r = 72; r <= 120; r += 3) {
+    for (let r = 98; r <= 148; r += 3) {
       const h = getTerrainHeight(Math.cos(ang) * r, Math.sin(ang) * r);
       if (h > maxH) maxH = h;
     }
@@ -686,6 +697,15 @@ test('relative compass sequences, shared habitats, and mountain directions match
   assert.ok(byId('baiyushan').coordinates.x > byId('daxia').coordinates.x);
   assert.equal(byId('nafu').parentHubId, 'mount-guanti');
   assert.equal(byId('songsi').parentHubId, 'mount-guanti');
+  // 流沙之东，黑水之西，有朝云之国、司彘之国: Chaoyun & Heshi lie east of Shifting Sands and west of Black River
+  assert.ok(
+    byId('chaoyun').coordinates.x > -50.8 && byId('chaoyun').coordinates.x < -42.0,
+    'Chaoyun should lie east of Shifting Sands and west of Black River',
+  );
+  assert.ok(
+    byId('heshi').coordinates.x > -50.4 && byId('heshi').coordinates.x < -42.2,
+    'Heshi should lie east of Shifting Sands and west of Black River',
+  );
 });
 
 test('true plains and country plateaus stay flat and walkable while sacred mountains tower above, and Shifting Sands forms a wide western desert', () => {
@@ -765,6 +785,36 @@ test('true plains and country plateaus stay flat and walkable while sacred mount
       `Expected warm golden desert sand pigment at ${entry.id}, got [${r.toFixed(2)}, ${g.toFixed(2)}, ${b.toFixed(2)}]`,
     );
   }
+
+  // Expanded western Shifting Sands desert reaches far west past Black River on dry golden flatlands
+  assert.ok(
+    getTerrainHeight(-54.0, 6.0) > 1.0 &&
+      getShiftingSandsInfluence(-54.0, 6.0).sandFactor > 0.65,
+    'Expanded western Shifting Sands desert plain should stay dry & sandy far west of Black River (x=-54)',
+  );
+  // Shifting Sands flowing stream itself stays on flat desert plains without climbing mountains
+  for (const pt of sampleRiverCenterline(SHIFTING_SANDS_SPEC.waypoints, 4)) {
+    if (pt.t >= 0.08 && pt.t <= 0.9) {
+      const u = getUncarvedTerrainHeight(pt.x, pt.z);
+      assert.ok(
+        u <= 2.4,
+        `Shifting Sands stream at t=${pt.t.toFixed(2)} (${pt.x.toFixed(1)}, ${pt.z.toFixed(1)}) should not climb mountains (u=${u.toFixed(2)})`,
+      );
+    }
+  }
+  assert.equal(RIVER_HYDROLOGY_SPECS.length, 3);
+  assert.equal(WEAK_RIVER_SPEC.carveDepth, 0);
+  const weakRiver = ENTITY_BY_ID['weak-river'];
+  assert.ok(
+    getTerrainHeight(weakRiver.coordinates.x, weakRiver.coordinates.z) >= 7.0,
+    'Weak River Sea of Clouds should encircle Kunlun upper slopes cleanly clear of Black River',
+  );
+  assert.ok(
+    RIVER_SPEC_BY_ID['black-river'].carveDepth >= 2.0 &&
+      RIVER_SPEC_BY_ID['red-river'].carveDepth >= 2.0 &&
+      RIVER_SPEC_BY_ID['yellow-river'].carveDepth >= 2.0,
+    'All 3 real rivers (Yellow, Red, Black) should deeply carve channels out of the land',
+  );
 
   // Open Western Four Seas strait between inner & outer desert stays deep blue-teal ocean
   const straitX = -56;

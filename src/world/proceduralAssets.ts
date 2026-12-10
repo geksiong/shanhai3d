@@ -308,7 +308,7 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   crCtx.lineWidth = 2;
   crCtx.setLineDash([12, 8]);
   crCtx.beginPath();
-  crCtx.arc(cx, cy, 266, 0, Math.PI * 2);
+  crCtx.arc(cx, cy, 218, 0, Math.PI * 2);
   crCtx.stroke();
   crCtx.setLineDash([]);
 
@@ -594,6 +594,267 @@ export function buildEntityMonument(
 }
 
 /**
+ * Builds the Weak River (弱水) as a luminous celadon Sea of Clouds & celestial fog bank
+ * swirling around Mount Kunlun's upper crown (-30, -3) at high altitude (~10.2..11.8).
+ */
+function buildWeakRiverCloudSea(
+  entity: ShanHaiEntity,
+  mats: MonumentMaterialLibrary,
+  textures: ProceduralTexturePack,
+): MonumentHandle {
+  const root = new THREE.Group();
+  root.name = `river-${entity.id}`;
+
+  const kunlunX = -30;
+  const kunlunZ = -3;
+  const cloudAltitude = 10.15;
+  const innerR = 3.0;
+  const outerR = 10.2;
+  const ringSegs = 64;
+  const radCols = 4;
+  const colU = [0.0, 0.28, 0.72, 1.0];
+
+  const positions = new Float32Array((ringSegs + 1) * radCols * 3);
+  const uvs = new Float32Array((ringSegs + 1) * radCols * 2);
+  const colors = new Float32Array((ringSegs + 1) * radCols * 4);
+  const indices: number[] = [];
+
+  for (let i = 0; i <= ringSegs; i++) {
+    const t = i / ringSegs;
+    const ang = t * Math.PI * 2;
+    const cosA = Math.cos(ang);
+    const sinA = Math.sin(ang);
+    const billow =
+      0.62 * Math.sin(ang * 3 + 0.6) +
+      0.34 * Math.cos(ang * 5 - 1.1);
+    const rOuter = outerR + billow * 1.15;
+    const rInner = innerR + Math.sin(ang * 2 + 0.4) * 0.3;
+
+    for (let c = 0; c < radCols; c++) {
+      const u = colU[c];
+      const radius = rInner + (rOuter - rInner) * u;
+      const vx = kunlunX + cosA * radius;
+      const vz = kunlunZ + sinA * radius;
+      const crestLift = Math.sin(u * Math.PI) * 0.72 + billow * 0.3;
+      const vy = cloudAltitude + crestLift;
+
+      const idx = i * radCols + c;
+      positions[idx * 3] = vx;
+      positions[idx * 3 + 1] = vy;
+      positions[idx * 3 + 2] = vz;
+
+      uvs[idx * 2] = u;
+      uvs[idx * 2 + 1] = t * 3.0;
+
+      // Dense misty core fading softly at outer fringe & cliff contact
+      const radAlpha = c === 0 ? 0.58 : c === radCols - 1 ? 0.0 : 0.94;
+      const shade = c === 1 || c === 2 ? 1.0 : 0.93;
+      colors[idx * 4] = shade;
+      colors[idx * 4 + 1] = shade;
+      colors[idx * 4 + 2] = shade;
+      colors[idx * 4 + 3] = radAlpha;
+    }
+
+    if (i < ringSegs) {
+      for (let c = 0; c < radCols - 1; c++) {
+        const a = i * radCols + c;
+        const b = a + 1;
+        const d = (i + 1) * radCols + c;
+        const e = d + 1;
+        indices.push(a, d, b, b, d, e);
+      }
+    }
+  }
+
+  const cloudHaloGeo = new THREE.BufferGeometry();
+  cloudHaloGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  cloudHaloGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  cloudHaloGeo.setAttribute('color', new THREE.BufferAttribute(colors, 4));
+  cloudHaloGeo.setIndex(indices);
+  cloudHaloGeo.computeVertexNormals();
+
+  const colorHex = entity.riverPath?.colorHex ?? entity.accentHex;
+  const riverMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color('#E3F2EF'),
+    emissive: new THREE.Color(colorHex),
+    emissiveIntensity: 0.1,
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.88,
+    roughness: 0.92,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+  const riverMesh = new THREE.Mesh(cloudHaloGeo, riverMat);
+  riverMesh.renderOrder = 3;
+  root.add(riverMesh);
+
+  // Thick volumetric multi-tier 3D cloud billows + layered drifting mist planes encircling Kunlun
+  const animatedParts: THREE.Object3D[] = [];
+  const cloudRingPivot = new THREE.Group();
+  cloudRingPivot.position.set(kunlunX, cloudAltitude + 0.52, kunlunZ);
+  cloudRingPivot.rotation.x = Math.PI / 2;
+  root.add(cloudRingPivot);
+
+  const cloudRingSpin = new THREE.Group();
+  cloudRingSpin.userData.animRole = 'spinSlow';
+  cloudRingSpin.userData.phase = 0;
+  cloudRingPivot.add(cloudRingSpin);
+  animatedParts.push(cloudRingSpin);
+
+  const billowGeo = new THREE.SphereGeometry(1.0, 10, 8);
+  const billowInnerMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color('#EDF7F5'),
+    emissive: new THREE.Color('#9CD1C9'),
+    emissiveIntensity: 0.14,
+    roughness: 0.94,
+    metalness: 0.0,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.84,
+  });
+  const billowOuterMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color('#D4EAE6'),
+    emissive: new THREE.Color('#7EB8B0'),
+    emissiveIntensity: 0.1,
+    roughness: 0.95,
+    metalness: 0.0,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.72,
+  });
+
+  // 22 thick volumetric 3D cloud-bank pillows stacked across two rings around Kunlun's crown
+  for (let i = 0; i < 22; i++) {
+    const ang = (i / 22) * Math.PI * 2 + (i % 2) * 0.12;
+    const isOuter = i % 2 === 1;
+    const rad = isOuter ? 6.5 + (i % 3) * 0.55 : 4.4 + (i % 3) * 0.42;
+    const billow = new THREE.Mesh(billowGeo, isOuter ? billowOuterMat : billowInnerMat);
+    billow.userData.ownedMat = true;
+    billow.position.set(
+      Math.cos(ang) * rad,
+      Math.sin(ang) * rad,
+      isOuter ? -0.35 + (i % 3) * 0.24 : 0.35 + (i % 2) * 0.38,
+    );
+    // In tilted cloudRingPivot (rot.x = PI/2), local Z corresponds to vertical height thickness
+    billow.scale.set(
+      isOuter ? 2.1 : 1.75,
+      isOuter ? 2.9 : 2.35,
+      isOuter ? 0.72 : 0.86,
+    );
+    billow.rotation.z = ang;
+    billow.renderOrder = 4;
+    cloudRingSpin.add(billow);
+  }
+
+  const puffGeo = new THREE.PlaneGeometry(8.2, 4.4);
+  const innerMistMat = new THREE.MeshBasicMaterial({
+    map: textures.cloudPuff,
+    color: 0xeef7f5,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.78,
+    side: THREE.DoubleSide,
+  });
+  const outerMistMat = new THREE.MeshBasicMaterial({
+    map: textures.cloudPuff,
+    color: 0xd0e7e2,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.64,
+    side: THREE.DoubleSide,
+  });
+
+  for (let i = 0; i < 24; i++) {
+    const ang = (i / 24) * Math.PI * 2;
+    const isOuter = i % 2 === 1;
+    const rad = isOuter ? 7.4 + (i % 3) * 0.55 : 4.7 + (i % 3) * 0.42;
+    const puff = new THREE.Mesh(puffGeo, isOuter ? outerMistMat : innerMistMat);
+    puff.userData.ownedMat = true;
+    puff.position.set(
+      Math.cos(ang) * rad,
+      Math.sin(ang) * rad,
+      isOuter ? -0.65 + (i % 3) * 0.32 : 0.45 - (i % 2) * 0.25,
+    );
+    puff.rotation.set(0.24 * Math.sin(i * 1.4), 0.16 * Math.cos(i), ang + Math.PI / 2);
+    puff.scale.setScalar(isOuter ? 1.32 : 1.08);
+    puff.renderOrder = 5;
+    cloudRingSpin.add(puff);
+  }
+
+  // Carved shrine waystone overlooking the Weak River Sea of Clouds from Kunlun's upper shoulder
+  const mx = entity.coordinates.x;
+  const mz = entity.coordinates.z;
+  const my = Math.max(0.24, getTerrainHeight(mx, mz) + 0.35);
+
+  const modelGroup = new THREE.Group();
+  modelGroup.position.set(mx, my, mz);
+  root.add(modelGroup);
+
+  const waystone = buildRiverWaystone(mats, false);
+  waystone.position.set(0, 0.04, 0);
+  modelGroup.add(waystone);
+
+  const ringMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(colorHex),
+    roughness: 0.3,
+    metalness: 0.72,
+  });
+  const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.08, 8, 24), ringMat);
+  ringMesh.rotation.x = Math.PI / 2;
+  ringMesh.position.set(0, 0.06, 0);
+  modelGroup.add(ringMesh);
+
+  const beaconMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(colorHex),
+    emissive: new THREE.Color(colorHex),
+    emissiveIntensity: 0.2,
+    roughness: 0.22,
+    metalness: 0.75,
+  });
+  const beaconMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), beaconMat);
+  beaconMesh.position.set(0, 1.56, 0);
+  modelGroup.add(beaconMesh);
+
+  const crystalGroup = buildFloatingCrystal(colorHex, mats, 0.92);
+  crystalGroup.position.set(mx, my + 1.85, mz);
+  root.add(crystalGroup);
+
+  // Generous ring raycast collider wrapping the cloud sea around Mount Kunlun
+  const hitPoints: THREE.Vector3[] = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    hitPoints.push(
+      new THREE.Vector3(kunlunX + Math.cos(a) * 6.0, cloudAltitude + 0.4, kunlunZ + Math.sin(a) * 6.0),
+    );
+  }
+  const hitCurve = new THREE.CatmullRomCurve3(hitPoints, true);
+  const hitGeo = new THREE.TubeGeometry(hitCurve, 36, 1.9, 6, true);
+  const hitProxy = new THREE.Mesh(hitGeo, mats.hitProxyMat);
+  hitProxy.userData.entityId = entity.id;
+  root.add(hitProxy);
+
+  return {
+    entityId: entity.id,
+    placementMode: 'waterway',
+    root,
+    modelGroup,
+    crystalGroup,
+    ringMesh,
+    beaconMesh,
+    hitProxy,
+    baseY: my,
+    worldPos: new THREE.Vector3(mx, my, mz),
+    labelAnchor: new THREE.Vector3(mx, my + 2.15, mz),
+    riverMesh,
+    bloomScale: 1,
+    morphProgress: 1,
+    animatedParts,
+  };
+}
+
+/**
  * Builds an organic, recessed, bank-feathered flowing 3D river nestled inside its carved
  * terrain valley, with animated flowing UV coordinates and clean coastal/inland-sea dissolution
  * so rivers never look like flat floating tapes or protrude out into open ocean.
@@ -603,6 +864,10 @@ export function buildRiverRibbon(
   mats: MonumentMaterialLibrary,
   textures: ProceduralTexturePack,
 ): MonumentHandle {
+  if (entity.id === 'weak-river') {
+    return buildWeakRiverCloudSea(entity, mats, textures);
+  }
+
   const root = new THREE.Group();
   root.name = `river-${entity.id}`;
 
@@ -620,7 +885,7 @@ export function buildRiverRibbon(
   };
 
   // Sample dense centerline and terminate cleanly at outer coastline (never extending out to sea)
-  const maxSamples = 128;
+  const maxSamples = 144;
   const sampled: Array<{ x: number; y: number; z: number; t: number; alpha: number }> = [];
   let reachedOuterSea = false;
 
@@ -636,8 +901,8 @@ export function buildRiverRibbon(
       reachedOuterSea = true;
     }
 
-    // Water surface sits recessed inside the carved valley trough (always >= 0.05 above sea plane)
-    const waterY = Math.max(0.05, carvedH + 0.34);
+    // Water surface sits cleanly recessed down inside the excavated U-shaped channel
+    const waterY = Math.max(0.03, carvedH + 0.22);
 
     // Smoothly fade alpha at mountain spring, estuary mouth, coastline, and where meeting inland seas
     const springFade = smoothstep(0.0, 0.08, t);
@@ -652,7 +917,7 @@ export function buildRiverRibbon(
   }
 
   // Build 4-column contoured water ribbon (left-edge, left-mid, right-mid, right-edge)
-  // so outer edges tuck softly into the valley banks while the center carries flowing current shimmer
+  // recessed cleanly inside the carved channel so sculpted riverbank slopes frame the current
   const count = sampled.length;
   const cols = 4;
   const colU = [0.0, 0.28, 0.72, 1.0];
@@ -679,11 +944,11 @@ export function buildRiverRibbon(
     tangent.normalize();
     side.crossVectors(up, tangent).normalize();
 
-    // Organic width profile: narrow mountain headwaters, subtle meander swell, flared estuary delta
+    // Organic width profile matched to excavated trough width so banks frame both shores cleanly
     const meanderSwell = 1 + 0.14 * Math.sin(arcLength * 0.42 + p.t * 5.0);
-    const deltaFlare = 1 + smoothstep(0.76, 1.0, p.t) * 0.48;
+    const deltaFlare = 1 + smoothstep(0.76, 1.0, p.t) * 0.45;
     const taper = (0.5 + Math.pow(p.t, 0.75) * 0.56) * meanderSwell * deltaFlare;
-    const halfW = baseWidth * 0.5 * taper;
+    const halfW = baseWidth * 0.46 * taper;
     const vCoord = arcLength * 0.18;
 
     for (let c = 0; c < cols; c++) {
@@ -695,8 +960,8 @@ export function buildRiverRibbon(
 
       const bankTerrain = getTerrainHeight(vx, vz);
       const vy = isEdge
-        ? Math.max(0.03, Math.min(p.y + 0.03, bankTerrain + 0.1))
-        : Math.max(0.05, Math.max(p.y, bankTerrain + 0.14));
+        ? Math.max(0.02, Math.min(p.y - 0.02, bankTerrain + 0.02))
+        : Math.max(0.04, p.y);
 
       const vIdx = i * cols + c;
       positions[vIdx * 3] = vx;
@@ -706,7 +971,7 @@ export function buildRiverRibbon(
       uvs[vIdx * 2] = u;
       uvs[vIdx * 2 + 1] = vCoord;
 
-      const edgeTint = isEdge ? 0.92 : 1.0;
+      const edgeTint = isEdge ? 0.9 : 1.0;
       colors[vIdx * 4] = edgeTint;
       colors[vIdx * 4 + 1] = edgeTint;
       colors[vIdx * 4 + 2] = edgeTint;
@@ -745,8 +1010,8 @@ export function buildRiverRibbon(
     metalness: 0.22,
     side: THREE.DoubleSide,
     polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -2,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
   });
 
   const riverMesh = new THREE.Mesh(ribbonGeo, riverMat);
@@ -1101,7 +1366,7 @@ export function buildShiftingSandsRibbon(
     }
 
     const sandY = Math.max(0.06, carvedH + 0.16);
-    const headFade = smoothstep(0.0, 0.08, t);
+    const headFade = smoothstep(0.05, 0.14, t);
     const mouthFade = 1 - smoothstep(0.84, 0.96, t);
     const coastFade = smoothstep(-0.6, 0.65, uncarvedH);
     const alpha = headFade * mouthFade * coastFade * 0.92;
@@ -1254,9 +1519,9 @@ export function buildInstancedLandscapeProps(
     return false;
   };
 
-  for (let i = 0; i < 5400; i++) {
+  for (let i = 0; i < 6400; i++) {
     const angle = rand() * Math.PI * 2;
-    const radius = 3 + rand() * 119;
+    const radius = 3 + rand() * 154;
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius;
     const h = getTerrainHeight(x, z);

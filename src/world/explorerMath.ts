@@ -4,9 +4,9 @@ import type { EntityCategory, PlacementMode, TravelerVehicle } from '../types/at
 
 /**
  * Playable circular boundary beyond the outer continents and solitary far-sea peaks
- * (compass ring sits near r = 124; all 172 entities including Kui at 7,000 li and Great Abyss sit inside r <= 122).
+ * (compass ring sits near r = 158; all 324 entities including Changcheng and Great Abyss sit inside r <= 155).
  */
-export const WORLD_EDGE_RADIUS = 128.0;
+export const WORLD_EDGE_RADIUS = 162.0;
 
 /**
  * Scenic open highland vantage on the southern Inner Continent ridge where:

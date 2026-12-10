@@ -743,7 +743,7 @@ export const PRIMORDIAL_WONDERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'west',
     chapterZh: '北山经 · 求如之山 · 滑水',
     chapterEn: 'Classic of the Northern Mountains, I',
-    coordinates: { x: -52.0, z: -24.0 },
+    coordinates: { x: -58.5, z: -24.5 },
     monumentStyle: 'guardian_beast',
     accentHex: '#467FA8',
     omenOrNature: 'Tiger-Striped Forelimbed & Ox-Tailed Sea Courser',

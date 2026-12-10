@@ -99,12 +99,12 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'north',
     chapterZh: '海内经 · 大荒西经',
     chapterEn: 'Classic Within the Seas & Great Wilderness: West',
-    coordinates: { x: -21.5, z: -27.9 },
+    coordinates: { x: -21.5, z: -27.2 },
     monumentStyle: 'jade_altar',
     accentHex: '#2F5568',
     omenOrNature: 'Deep Indigo-Ink River of the Western & Northern Frontier',
     summary:
-      'The somber ink-dark river descending across the northern steppe and sweeping smoothly through the western Shifting Sands lowland plain past Kunlun to empty into the southwestern sea.',
+      'The somber ink-dark river descending across the northern steppe and winding inland through the lowland desert valley east of Chaoyun and the Shifting Sands to empty into the southwestern sea.',
     historicalDescription: [
       'Mentioned across the Mountain, Sea, and Great Wilderness sections alike, the Black River (Heishui) flows past the northern wilderness and Kunlun’s western marches toward the plains of Guangdu—where all grains grow wild and phoenixes sing.',
       'Classical commentators debated whether Heishui corresponded to the Nujiang, Lancang, or Ruoshui, yet in myth it marks the solemn western riverine threshold separating mortal realms from the outer wilderness.',
@@ -114,7 +114,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     englishTranslation:
       'Between the courses of the southwestern Black River lies the Plain of Duguang, where Hou Ji is buried. There grow rich beans, rice, millet, and panic-grass; the hundred grains spring up of themselves, and sowing and music continue through winter and summer.',
     appearanceOrGeography:
-      'Deep slate-indigo river sweeping across the northern steppe and western lowland plains to the southwestern shoreline.',
+      'Deep slate-indigo river sweeping across the northern steppe and inland western valley east of Shifting Sands to the southwestern shoreline.',
     culturalSignificance:
       'Waterway of the northern-western threshold and guardian boundary of the paradisiacal Duguang Plain.',
   },
@@ -135,24 +135,24 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'west',
     chapterZh: '大荒西经 · 海内西经',
     chapterEn: 'Classic of the Great Wilderness: West',
-    coordinates: { x: -38.8, z: -6.2 },
+    coordinates: { x: -34.2, z: -4.2 },
     monumentStyle: 'jade_altar',
-    accentHex: '#5CA096',
-    omenOrNature: 'Unbuoyant Sacred Moat Encircling Kunlun’s Western Approach',
+    accentHex: '#8CC4BC',
+    omenOrNature: 'Unbuoyant Sea of Clouds Encircling Mount Kunlun’s Summit',
     summary:
-      'The ethereal western river whose waters are so light that not even a goose feather can float upon them, flowing west from Mount Kunlun to the Western Sea shore.',
+      'The ethereal western mist and sea of clouds wreathed around Mount Kunlun’s upper crown—so weightless that not even a feather can remain buoyed within its drifting vapor.',
     historicalDescription: [
-      'Running directly around the western foot of Mount Kunlun alongside the Mountain of Flames, the Weak River (Ruoshui) functions as a mystical barrier rather than an ordinary trade route. Early commentaries explain that its waters lack the density to bear even a single floating plume—ensuring only winged immortals and spirits may cross.',
-      'Because of this vivid motif, "three thousand li of Weak Water" entered Chinese poetry as an enduring metaphor for an impassable distance or singular devotion.',
+      'Encircling the upper precipices and abyssal rim of Mount Kunlun alongside the Mountain of Flames, the Weak River (Ruoshui) behaves more like a luminous sea of unbuoyant clouds and vapor than an ordinary lowland stream. Early commentaries explain that its ethereal current lacks the density to bear even a single floating plume—ensuring only winged immortals and spirits may traverse Kunlun’s crown.',
+      'Because of this vivid motif, "three thousand li of Weak Water" entered Chinese poetry as an enduring metaphor for an impassable heavenly threshold.',
     ],
     originalChinese:
       '西海之南，流沙之滨，赤水之后，黑水之前，有大山，名曰昆仑之丘……其下有弱水之渊环之，其外有炎火之山，投物辄然。',
     englishTranslation:
-      'South of the Western Sea, along the shore of the Shifting Sands, behind the Red River and before the Black River, rises the great Mount Kunlun. Beneath it encircles the abyss of the Weak River, and beyond stands the Mountain of Blazing Fire where anything cast bursts at once into flame.',
+      'South of the Western Sea, along the shore of the Shifting Sands, behind the Red River and before the Black River, rises the great Mount Kunlun. Around it swirls the abyss of the Weak River, and beyond stands the Mountain of Blazing Fire where anything cast bursts at once into flame.',
     appearanceOrGeography:
-      'Pale celadon-jade stream descending Kunlun’s western flank into the Western Sea estuary.',
+      'Pale celadon-jade sea of drifting mist and clouds encircling the upper ridges of Mount Kunlun.',
     culturalSignificance:
-      'Canonical supernatural threshold protecting the western paradise of Kunlun and Xiwangmu.',
+      'Canonical supernatural cloud-threshold protecting the western paradise of Kunlun and Xiwangmu.',
   },
 
   // ================= FOUR SEAS CHANNEL (4 — separating Inner Continent from Outer Lands) =================
@@ -168,7 +168,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'east',
     chapterZh: '海外东经 · 大荒东经',
     chapterEn: 'Classic of Regions Beyond the Eastern Sea',
-    coordinates: { x: 58, z: 2 },
+    coordinates: { x: 71, z: 2 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#2C6A73',
     omenOrNature: 'Solar Horizon Separating Inner Peaks from Immortal Isles',
@@ -199,7 +199,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'south',
     chapterZh: '海外南经 · 大荒南经',
     chapterEn: 'Classic of Regions Beyond the Southern Sea',
-    coordinates: { x: 2, z: 58 },
+    coordinates: { x: 2, z: 71 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#2F6F63',
     omenOrNature: 'Warm Maritime Channel Before Feathered Kingdoms & Fire Deities',
@@ -230,7 +230,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'west',
     chapterZh: '海外西经 · 大荒西经',
     chapterEn: 'Classic of Regions Beyond the Western Sea',
-    coordinates: { x: -58, z: 2 },
+    coordinates: { x: -78, z: 2 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#35546A',
     omenOrNature: 'Twilight Channel Between Kunlun & Mount Buzhou',
@@ -261,7 +261,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'north',
     chapterZh: '海外北经 · 大荒北经',
     chapterEn: 'Classic of Regions Beyond the Northern Sea',
-    coordinates: { x: -2, z: -58 },
+    coordinates: { x: -2, z: -71 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#243B4A',
     omenOrNature: 'Frigid Polar Strait Before Mount Youdu & Xiangliu',
@@ -294,7 +294,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'east',
     chapterZh: '大荒东经',
     chapterEn: 'Classic of the Great Wilderness: East',
-    coordinates: { x: 114, z: -42 },
+    coordinates: { x: 140.3, z: -51.7 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#1F4B58',
     omenOrNature: 'Bottomless Eastern Trench & Realm of Shaohao',
@@ -325,7 +325,7 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'west',
     chapterZh: '海内西经 · 大荒西经',
     chapterEn: 'Classic Within the Western Sea & Great Wilderness: West',
-    coordinates: { x: -46.8, z: 25.8 },
+    coordinates: { x: -48.8, z: 30.2 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#B68A45',
     omenOrNature: 'Sweeping Golden Desert Stream Issuing from Mount Zhong',

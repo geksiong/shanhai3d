@@ -117,7 +117,7 @@ export const MYTHIC_PANTHEON_WORLD_AND_SEA: readonly ShanHaiEntity[] = [
     realm: 'west',
     chapterZh: '西次四经 · 邽山',
     chapterEn: 'Classic of the Western Mountains, IV',
-    coordinates: { x: -52.2, z: -14.0 },
+    coordinates: { x: -61.5, z: -13.5 },
     monumentStyle: 'avian_spirit',
     accentHex: '#3E8F98',
     omenOrNature: 'Flying Sea-Fish Herald of Rising Waters',
