@@ -745,7 +745,9 @@ export function ShanHaiScene({
         m.crystalGroup.rotation.y = timeSec * (1.2 + eased * 4.2) + phase;
       }
       if (!showModel && !showCrystal) {
-        m.root.visible = false;
+        if (m.placementMode !== 'waterway') {
+          m.root.visible = false;
+        }
         m.hitProxy.visible = false;
       }
     };
@@ -897,6 +899,7 @@ export function ShanHaiScene({
         favoriteIds: fav,
         selectedEntityId: sel,
         activeHubId: curHubId,
+        viewMode: mode,
       } = stateRef.current;
 
       for (const m of monuments) {
@@ -907,9 +910,19 @@ export function ShanHaiScene({
         const isSelected = sel === m.entityId;
         const isActiveHub = curHubId === m.entityId;
 
-        if (!isNested) {
-          m.root.visible = isBaseVisible;
-          m.hitProxy.visible = isBaseVisible;
+        if (mode !== 'explorer') {
+          if (m.placementMode === 'waterway') {
+            // Rivers & Weak River Cloud Sea always render in the world; filters & label toggles
+            // control only their floating labels, waystone markers, and clickable proxies.
+            m.root.visible = true;
+            m.modelGroup.visible = isBaseVisible;
+            m.hitProxy.visible = isBaseVisible;
+          } else if (!isNested) {
+            m.root.visible = isBaseVisible;
+            m.hitProxy.visible = isBaseVisible;
+          }
+        } else if (m.placementMode === 'waterway') {
+          m.root.visible = true;
         }
 
         const ringMat = m.ringMesh.material as THREE.MeshStandardMaterial;
@@ -1258,10 +1271,17 @@ export function ShanHaiScene({
             const dz = m.worldPos.z - explorerSim.z;
             const dSq = dx * dx + dz * dz;
             if (dSq > EXPLORER_VIEW_DIST_SQ && m.entityId !== stateRef.current.selectedEntityId) {
-              m.root.visible = false;
-              m.hitProxy.visible = false;
-              m.crystalGroup.visible = false;
-              if (m.tetherMesh) m.tetherMesh.visible = false;
+              if (m.placementMode === 'waterway') {
+                m.root.visible = true;
+                m.modelGroup.visible = false;
+                m.crystalGroup.visible = false;
+                m.hitProxy.visible = false;
+              } else {
+                m.root.visible = false;
+                m.hitProxy.visible = false;
+                m.crystalGroup.visible = false;
+                if (m.tetherMesh) m.tetherMesh.visible = false;
+              }
               continue;
             }
 
@@ -1578,8 +1598,11 @@ export function ShanHaiScene({
         // Subtle rotation of celestial beacons & lightweight life animation on sculpted figures
         animTime += flowStep;
         for (const m of monuments) {
-          if (!m.root.visible || !m.modelGroup.visible) continue;
-          m.beaconMesh.rotation.y += flowStep * 0.7;
+          if (!m.root.visible) continue;
+          if (!m.modelGroup.visible && m.placementMode !== 'waterway') continue;
+          if (m.modelGroup.visible) {
+            m.beaconMesh.rotation.y += flowStep * 0.7;
+          }
           const parts = m.animatedParts;
           for (let i = 0; i < parts.length; i++) {
             const p = parts[i];
@@ -1647,7 +1670,7 @@ export function ShanHaiScene({
       if (nextMode === 'explorer') {
         activeFlight = null;
         controls.enabled = false;
-        camera.far = 440;
+        camera.far = 520;
         camera.updateProjectionMatrix();
         explorerCamInitialized = false;
         lastDiscreteKey = '';
@@ -1665,10 +1688,17 @@ export function ShanHaiScene({
             m.placementMode === 'nested' ||
             (d > CRYSTAL_VISIBLE_MAX_DIST && m.entityId !== stateRef.current.selectedEntityId)
           ) {
-            m.root.visible = false;
-            m.hitProxy.visible = false;
-            m.crystalGroup.visible = false;
-            if (m.tetherMesh) m.tetherMesh.visible = false;
+            if (m.placementMode === 'waterway') {
+              m.root.visible = true;
+              m.modelGroup.visible = false;
+              m.crystalGroup.visible = false;
+              m.hitProxy.visible = false;
+            } else {
+              m.root.visible = false;
+              m.hitProxy.visible = false;
+              m.crystalGroup.visible = false;
+              if (m.tetherMesh) m.tetherMesh.visible = false;
+            }
             continue;
           }
           m.root.visible = true;
@@ -1683,7 +1713,7 @@ export function ShanHaiScene({
         footprintTrail.clear();
         footprintTracker = createFootprintStepTracker();
         controls.enabled = true;
-        camera.far = 720;
+        camera.far = 960;
         camera.updateProjectionMatrix();
         if (!hasTimeOverride) {
           dayNightPhase = resolveInitialDayNightPhase(dayNightSearch);
