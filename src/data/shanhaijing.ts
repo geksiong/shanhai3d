@@ -54,7 +54,8 @@ export const REALM_METADATA: readonly RealmMetadata[] = [
   },
 ];
 
-type RawCoreEntity = Omit<ShanHaiEntity, 'packId' | 'placementMode'>;
+type RawCoreEntity = Omit<ShanHaiEntity, 'packId' | 'placementMode'> &
+  Partial<Pick<ShanHaiEntity, 'placementMode'>>;
 
 const RAW_CORE_ENTITIES: readonly RawCoreEntity[] = [
   // ================= WEST MOUNTAINS & GREAT WILDERNESS WEST (8) =================
@@ -962,6 +963,8 @@ const RAW_CORE_ENTITIES: readonly RawCoreEntity[] = [
     realm: 'north',
     chapterZh: '北次二经 · 单张之山',
     chapterEn: 'Classic of the Northern Mountains, II',
+    placementMode: 'nested',
+    parentHubId: 'mount-shanzhang',
     coordinates: { x: 24, z: -30 },
     monumentStyle: 'guardian_beast',
     accentHex: '#7A5038',
@@ -1138,6 +1141,8 @@ const RAW_CORE_ENTITIES: readonly RawCoreEntity[] = [
     realm: 'central',
     chapterZh: '中次三经 · 敖岸之山',
     chapterEn: 'Classic of the Central Mountains, III',
+    placementMode: 'nested',
+    parentHubId: 'mount-aoan',
     coordinates: { x: -9, z: -7 },
     monumentStyle: 'guardian_beast',
     accentHex: '#D1C7B2',
@@ -1249,7 +1254,7 @@ const RAW_CORE_ENTITIES: readonly RawCoreEntity[] = [
 export const CORE_ATLAS_ENTITIES: readonly ShanHaiEntity[] = RAW_CORE_ENTITIES.map((entity) => ({
   ...entity,
   packId: 'core-atlas',
-  placementMode: 'world',
+  placementMode: (entity as Partial<ShanHaiEntity>).placementMode ?? 'world',
 }));
 
 export const REALM_LOOKUP: Record<string, RealmMetadata> = Object.fromEntries(

@@ -104,37 +104,7 @@ export const EIGHTEEN_SCROLLS_WORLD_AND_SEA: readonly ShanHaiEntity[] = [
     culturalSignificance:
       'One of the most visually recognizable Western Mountain beasts in modern and classical mythologies.',
   },
-  {
-    id: 'tiangou',
-    catalogNumber: 'SHJ-SC04',
-    packId: 'eighteen-scrolls',
-    placementMode: 'world',
-    nameEn: 'Tiangou — White-Headed Guardian',
-    nameZh: '天狗',
-    pinyin: 'Tiāngǒu',
-    category: 'creature',
-    realm: 'west',
-    chapterZh: '西次三经 · 阴山',
-    chapterEn: 'Classic of the Western Mountains, III',
-    coordinates: { x: -70.0, z: -18.0 },
-    monumentStyle: 'guardian_beast',
-    accentHex: '#B9ABA0',
-    omenOrNature: 'Protective White-Headed Wildcat of Mount Yin',
-    summary:
-      'Before later folklore cast it as a celestial eclipse-hound, the original Tiangou of Mount Yin was a noble white-headed wildcat-fox that wards away misfortune.',
-    historicalDescription: [
-      'Three hundred li west of Mount Zhang’e rises Mount Yin, whose Zhuoyu stream flows southward into shell-rich Fan Marsh.',
-      'In the Shan Hai Jing’s earliest attestation, Tiangou resembles a wildcat with a snowy-white head and a resonant call like "liuliu", revered as an apotropaic talisman against calamity.',
-    ],
-    originalChinese:
-      '又西三百里，曰阴山。浊浴之水出焉，而南流注于蕃泽，其中多文贝。有兽焉，其状如狸而白首，名曰天狗，其音如榴榴，可以御凶。',
-    englishTranslation:
-      'Three hundred li farther west rises Mount Yin, from which the Zhuoyu River flows south into Fan Marsh rich in patterned cowries. There dwells a beast shaped like a wildcat with a white head named Tiangou, whose cry sounds like "liuliu"—it wards off misfortune.',
-    appearanceOrGeography:
-      'Alabaster-headed bronze wildcat guarding a western cowrie-shell terrace on Mount Yin.',
-    culturalSignificance:
-      'Earliest classical source for the Tiangou mythos before its Han-era conflation with shooting stars and solar eclipses.',
-  },
+  // (Tiangou moved to EIGHTEEN_SCROLLS_RAW_NESTED under mount-yin)
 
   // ================= SCROLL 3 · 北山经 (1 WORLD ENTRY HERE + 1 NESTED BELOW) =================
   {
@@ -246,7 +216,7 @@ export const EIGHTEEN_SCROLLS_WORLD_AND_SEA: readonly ShanHaiEntity[] = [
     realm: 'central',
     chapterZh: '中次七经 · 少室之山',
     chapterEn: 'Classic of the Central Mountains, VII',
-    coordinates: { x: -8.5, z: -14.5 },
+    coordinates: { x: -10.5, z: -14.5 },
     monumentStyle: 'denglin_grove',
     accentHex: '#C59A38',
     omenOrNature: 'Sacred Five-Way Crossroads Tree of Mount Shaoshi Banishing Anger',
@@ -649,37 +619,7 @@ export const EIGHTEEN_SCROLLS_WORLD_AND_SEA: readonly ShanHaiEntity[] = [
     culturalSignificance:
       'Foundational myth of Chinese herbal pharmacology, physician lineages ("Wu Peng"), and shamanic sky-travel.',
   },
-  {
-    id: 'erfu-wei',
-    catalogNumber: 'SHJ-SC21',
-    packId: 'eighteen-scrolls',
-    placementMode: 'world',
-    nameEn: 'Wei — Chained Titan of Shushu',
-    nameZh: '贰负之臣',
-    pinyin: 'Èrfù zhī Chén',
-    category: 'creature',
-    realm: 'west',
-    chapterZh: '海内西经 · 疏属之山',
-    chapterEn: 'Classic Within the Western Sea',
-    coordinates: { x: -72.0, z: -2.0 },
-    monumentStyle: 'broken_pillar',
-    accentHex: '#6F4E42',
-    omenOrNature: 'Bound Accomplice Shackled by the Emperor Upon Mount Shushu',
-    summary:
-      'For conspiring with Erfu to murder Yayu, Minister Wei was bound forever atop Mount Shushu—his right ankle fettered and his hands and hair tied behind him to a mountain tree.',
-    historicalDescription: [
-      'Opening the Classic Within the Western Sea, the legend of Wei captures an unforgettable Prometheus-like tableau of cosmic punishment.',
-      'During the Han dynasty, workmen excavating a stone chamber in Shangjun allegedly unearthed a giant stone-bound skeleton matching this very passage—an enigma solved from memory by the scholar Liu Xiang using the Shan Hai Jing.',
-    ],
-    originalChinese:
-      '贰负之臣曰危，危与贰负杀窫窳。帝乃梏之疏属之山，桎其右足，反缚两手与发，系之山上木。在开题西北。',
-    englishTranslation:
-      'Erfu’s minister was named Wei; Wei and Erfu slew Yayu. Whereupon the Supreme Emperor fettered him upon Mount Shushu, shackling his right foot, binding both hands and hair behind his back, and lashing him to a mountain tree.',
-    appearanceOrGeography:
-      'Dark crag anchored by an ancient gnarled pine and bronze chains binding the kneeling titan Wei.',
-    culturalSignificance:
-      'Centerpiece of the famous Han dynasty archaeological anecdote proving Liu Xiang’s mastery of the Shan Hai Jing.',
-  },
+  // (Wei / erfu-wei moved to EIGHTEEN_SCROLLS_RAW_NESTED under mount-shushu)
 
   // ================= SCROLL 12 · 海内北经 (1 SEA ENTRY + 1 WORLD ENTRY) =================
   {
@@ -1297,5 +1237,71 @@ export const EIGHTEEN_SCROLLS_RAW_NESTED: readonly ShanHaiEntity[] = [
       'Ceremonial bronze-clad hero cradling a glowing golden-ochre mound of terraced self-growing Xirang earth.',
     culturalSignificance:
       'Grand finale of the Shan Hai Jing (Scroll 18) and foundational myth of Chinese flood heroism alongside Yu the Great.',
+  },
+  // Scroll 2 · 西次三经 (Nested inside Mount Yin — 阴山)
+  {
+    id: 'tiangou',
+    catalogNumber: 'SHJ-SC04',
+    packId: 'eighteen-scrolls',
+    placementMode: 'nested',
+    parentHubId: 'mount-yin',
+    nameEn: 'Tiangou — White-Headed Guardian',
+    nameZh: '天狗',
+    pinyin: 'Tiāngǒu',
+    category: 'creature',
+    realm: 'west',
+    chapterZh: '西次三经 · 阴山',
+    chapterEn: 'Classic of the Western Mountains, III',
+    coordinates: { x: 0, z: 0 },
+    monumentStyle: 'guardian_beast',
+    accentHex: '#B9ABA0',
+    omenOrNature: 'Protective White-Headed Wildcat of Mount Yin',
+    summary:
+      'Before later folklore cast it as a celestial eclipse-hound, the original Tiangou of Mount Yin was a noble white-headed wildcat-fox that wards away misfortune.',
+    historicalDescription: [
+      'Three hundred li west of Mount Zhang’e rises Mount Yin, whose Zhuoyu stream flows southward into shell-rich Fan Marsh.',
+      'In the Shan Hai Jing’s earliest attestation, Tiangou resembles a wildcat with a snowy-white head and a resonant call like "liuliu", revered as an apotropaic talisman against calamity.',
+    ],
+    originalChinese:
+      '又西三百里，曰阴山。浊浴之水出焉，而南流注于蕃泽，其中多文贝。有兽焉，其状如狸而白首，名曰天狗，其音如榴榴，可以御凶。',
+    englishTranslation:
+      'Three hundred li farther west rises Mount Yin, from which the Zhuoyu River flows south into Fan Marsh rich in patterned cowries. There dwells a beast shaped like a wildcat with a white head named Tiangou, whose cry sounds like "liuliu"—it wards off misfortune.',
+    appearanceOrGeography:
+      'Alabaster-headed bronze wildcat guarding a western cowrie-shell terrace on Mount Yin.',
+    culturalSignificance:
+      'Earliest classical source for the Tiangou mythos before its Han-era conflation with shooting stars and solar eclipses.',
+  },
+  // Scroll 11 · 海内西经 (Nested inside Mount Shushu — 疏属之山)
+  {
+    id: 'erfu-wei',
+    catalogNumber: 'SHJ-SC21',
+    packId: 'eighteen-scrolls',
+    placementMode: 'nested',
+    parentHubId: 'mount-shushu',
+    nameEn: 'Wei — Chained Titan of Shushu',
+    nameZh: '贰负之臣',
+    pinyin: 'Èrfù zhī Chén',
+    category: 'creature',
+    realm: 'west',
+    chapterZh: '海内西经 · 疏属之山',
+    chapterEn: 'Classic Within the Western Sea',
+    coordinates: { x: 0, z: 0 },
+    monumentStyle: 'broken_pillar',
+    accentHex: '#6F4E42',
+    omenOrNature: 'Bound Accomplice Shackled by the Emperor Upon Mount Shushu',
+    summary:
+      'For conspiring with Erfu to murder Yayu, Minister Wei was bound forever atop Mount Shushu—his right ankle fettered and his hands and hair tied behind him to a mountain tree.',
+    historicalDescription: [
+      'Opening the Classic Within the Western Sea, the legend of Wei captures an unforgettable Prometheus-like tableau of cosmic punishment.',
+      'During the Han dynasty, workmen excavating a stone chamber in Shangjun allegedly unearthed a giant stone-bound skeleton matching this very passage—an enigma solved from memory by the scholar Liu Xiang using the Shan Hai Jing.',
+    ],
+    originalChinese:
+      '贰负之臣曰危，危与贰负杀窫窳。帝乃梏之疏属之山，桎其右足，反缚两手与发，系之山上木。在开题西北。',
+    englishTranslation:
+      'Erfu’s minister was named Wei; Wei and Erfu slew Yayu. Whereupon the Supreme Emperor fettered him upon Mount Shushu, shackling his right foot, binding both hands and hair behind his back, and lashing him to a mountain tree.',
+    appearanceOrGeography:
+      'Dark crag anchored by an ancient gnarled pine and bronze chains binding the kneeling titan Wei.',
+    culturalSignificance:
+      'Centerpiece of the famous Han dynasty archaeological anecdote proving Liu Xiang’s mastery of the Shan Hai Jing.',
   },
 ];

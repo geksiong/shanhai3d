@@ -39,8 +39,8 @@ test('Mount Kunlun peak is the tallest western massif above sea level', () => {
   assert.ok(oceanHeight <= -2.0, `Expected outer ocean <= -2.0, got ${oceanHeight}`);
 });
 
-test('atlas registry contains 345 entries across Core (40), Waters (34), Nested Realms (15), Bestiary & Homelands (40), Eighteen Scrolls (40), Mythic Pantheon (24), Celestial Realms (24), Primordial Wonders (24), Ancient Sagas (24), Heroic Myths (24), Immortal Chronicles (40), and Shifting Sands Chronicles (16)', () => {
-  assert.equal(ALL_ATLAS_ENTITIES.length, 345);
+test('atlas registry contains 364 entries across Core (40), Waters (34), Nested Realms (15), Bestiary & Homelands (40), Eighteen Scrolls (40), Mythic Pantheon (24), Celestial Realms (24), Primordial Wonders (24), Ancient Sagas (24), Heroic Myths (24), Immortal Chronicles (40), Shifting Sands Chronicles (16), and Sacred Mountains (19)', () => {
+  assert.equal(ALL_ATLAS_ENTITIES.length, 364);
   assert.equal(
     new Set(ALL_ATLAS_ENTITIES.map((e) => e.id)).size,
     ALL_ATLAS_ENTITIES.length,
@@ -51,13 +51,13 @@ test('atlas registry contains 345 entries across Core (40), Waters (34), Nested 
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
-  assert.equal(worldEntities.length, 209);
+  assert.equal(worldEntities.length, 212);
   assert.equal(riverEntities.length, 25);
   assert.equal(seaEntities.length, 42); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas + 33 Sea Creatures/Deities/Peoples
-  assert.equal(nestedEntities.length, 69);
+  assert.equal(nestedEntities.length, 85);
 });
 
-test('all 209 world entities sit on dry land with clean spatial separation, and all 42 sea entities sit over open water cleanly separated', () => {
+test('all 212 world entities sit on dry land with clean spatial separation, and all 42 sea entities sit over open water cleanly separated', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const seaEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'sea');
 
@@ -161,7 +161,6 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     'yushiqie',
     'xiaoyang-giant',
     'shaman-peng',
-    'erfu-wei',
     'jiliang',
     'lie-gushe-isle',
     'wang-hai',
@@ -185,7 +184,6 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     'zhuanxu',
     'dijun',
     'houyi',
-    'shaohao',
     'nuchou',
     'yibi-country',
     'houji',
@@ -195,9 +193,7 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     'yanwei',
     'heichi-country',
     'xuangu-country',
-    'tiangou',
     'mount-dongting',
-    'manman',
     'zuochi',
     'zhou-rao',
     'bingfeng',
@@ -217,15 +213,11 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     'laomin-country',
     'quanfeng-country',
     'dingling-country',
-    'qiji',
     'siyou-country',
     'lu-bullfish',
-    'gengfu',
     'fanshe-country',
     'diaoti-country',
     'jiexiong-country',
-    'yonghe',
-    'zhu-bird',
     'sushen-country',
     'changcheng',
     'qitong',
@@ -236,7 +228,6 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     'xiqu',
     'mount-yanzhi',
     'mount-sanwei',
-    'weishi',
     'xiageng',
     'tianquan',
     'pingpeng',
@@ -272,6 +263,19 @@ test('Inland Seas carve below sea level inside the Inner Continent, while enlarg
     'sansang',
     'mount-busi',
     'zhongpian',
+    'mount-shushu',
+    'mount-shewu',
+    'mount-changliu',
+    'mount-yin',
+    'mount-you',
+    'mount-chongwu',
+    'mount-ling',
+    'mount-feng',
+    'mount-gui',
+    'mount-jiuyi',
+    'mount-rongtian',
+    'mount-di',
+    'mount-daxuan',
   ];
   for (const id of outerIds) {
     const e = ENTITY_BY_ID[id];
@@ -346,7 +350,7 @@ test('rivers carve natural valley depressions and terminate at coastlines or inl
 
 test('nested satellite coordinates orbit their parent hubs deterministically without overlap', () => {
   const kunlunChildren = HUB_CHILDREN_MAP['mount-kunlun'];
-  assert.equal(kunlunChildren?.length, 3);
+  assert.equal(kunlunChildren?.length, 2);
 
   const hub = ENTITY_BY_ID['mount-kunlun'];
   for (const child of kunlunChildren) {
@@ -491,7 +495,7 @@ test('getFilteredAtlasCameraPreset focuses shared cardinal realms and falls back
   );
 });
 
-test('every one of the 345 entities sits cleanly inside its assigned cardinal or central realm', () => {
+test('every one of the 364 entities sits cleanly inside its assigned cardinal or central realm', () => {
   for (const entity of ALL_ATLAS_ENTITIES) {
     const { x, z } = entity.coordinates;
     const bgm = evaluateBgmZone(x, z);
@@ -514,7 +518,7 @@ test('every one of the 345 entities sits cleanly inside its assigned cardinal or
   }
 });
 
-test('all 69 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
+test('all 85 nested satellites sit on dry land clear of riverbeds and neighboring non-parent hubs', () => {
   const worldEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'world');
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
@@ -671,7 +675,7 @@ test('relative compass sequences, shared habitats, and mountain directions match
       byId('emperor-ku').coordinates.z < byId('mount-kunlun').coordinates.z,
   );
   assert.equal(byId('emperor-shun').parentHubId, 'mount-cangwu');
-  assert.equal(byId('xunchi').parentHubId, 'mount-taishi');
+  assert.equal(byId('xunchi').parentHubId, 'mount-aoan');
   assert.equal(byId('shatang-tree').parentHubId, 'xiwangmu');
   assert.equal(byId('yingshao').parentHubId, 'mount-danxue');
 
@@ -743,10 +747,41 @@ test('relative compass sequences, shared habitats, and mountain directions match
     'Yanhuo Country must sit south of Sanzhu Tree and west of Outer Red River mouth',
   );
   assert.equal(byId('jiaochong').realm, 'central');
+  assert.equal(byId('jiaochong').parentHubId, 'mount-pingfeng');
   assert.ok(
     byId('jiaochong').coordinates.z < 5.4,
     'Jiaochong on Mount Pingfeng must gaze south toward the Yi-Luo Rivers',
   );
+
+  // Sacred Mountains Pack canonical compass directions & reunited peak habitats
+  assert.ok(byId('mount-huaijiang').coordinates.z < byId('mount-kunlun').coordinates.z);
+  assert.ok(
+    byId('mount-shushu').coordinates.x < byId('mount-guanti').coordinates.x &&
+      byId('mount-shushu').coordinates.z < byId('mount-guanti').coordinates.z,
+  );
+  assert.ok(byId('mount-gucheng').coordinates.x > byId('mount-pingfeng').coordinates.x);
+  assert.ok(byId('zhulong').coordinates.x > byId('wuqi-country').coordinates.x);
+  assert.ok(byId('emperor-yao').coordinates.z > byId('mount-di').coordinates.z);
+  assert.ok(byId('emperor-ku').coordinates.z < byId('mount-di').coordinates.z);
+
+  assert.equal(byId('fuzhu').parentHubId, 'mount-aoan');
+  assert.equal(byId('xunchi').parentHubId, 'mount-aoan');
+  assert.equal(byId('yingzhao').parentHubId, 'mount-huaijiang');
+  assert.equal(byId('erfu-wei').parentHubId, 'mount-shushu');
+  assert.equal(byId('shaohao').parentHubId, 'mount-changliu');
+  assert.equal(byId('weishi').parentHubId, 'mount-changliu');
+  assert.equal(byId('tiangou').parentHubId, 'mount-yin');
+  assert.equal(byId('rushou').parentHubId, 'mount-you');
+  assert.equal(byId('manman').parentHubId, 'mount-chongwu');
+  assert.equal(byId('jufu').parentHubId, 'mount-chongwu');
+  assert.equal(byId('gengfu').parentHubId, 'mount-feng');
+  assert.equal(byId('yonghe').parentHubId, 'mount-feng');
+  assert.equal(byId('lili').parentHubId, 'mount-gui');
+  assert.equal(byId('zhu-bird').parentHubId, 'mount-gui');
+  assert.equal(byId('huanshu').parentHubId, 'mount-dai');
+  assert.equal(byId('qiji').parentHubId, 'mount-dai');
+  assert.equal(byId('zhujian').parentHubId, 'mount-shanzhang');
+  assert.equal(byId('baiye').parentHubId, 'mount-shanzhang');
 });
 
 test('true plains and country plateaus stay flat and walkable while sacred mountains tower above, and Shifting Sands forms a wide western desert', () => {
@@ -782,6 +817,11 @@ test('true plains and country plateaus stay flat and walkable while sacred mount
     ['mount-buzhou', 9.5],
     ['mount-youdu', 8.0],
     ['mount-taishan', 7.0],
+    ['mount-huaijiang', 8.0],
+    ['mount-jiuyi', 7.0],
+    ['mount-feng', 6.5],
+    ['mount-daxuan', 6.0],
+    ['mount-yin', 5.0],
   ] as const;
   for (const [id, minElevation] of sacredPeaks) {
     const e = ENTITY_BY_ID[id];

@@ -62,7 +62,7 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: 15, z: -24, height: 9.4, radius: 7.4, sharpness: 2.18 }, // Jingwei (Fajiu Peak)
   { x: -11, z: -39, height: 9.5, radius: 7.0, sharpness: 2.2 }, // Bo Steed (Mount Zhongqu)
   { x: 15, z: -37, height: 9.0, radius: 6.8, sharpness: 2.2 }, // Feiyi (Mount Hunxi)
-  { x: 24, z: -30, height: 9.0, radius: 7.0, sharpness: 2.2 }, // Zhujian (Mount Shanhai)
+  { x: 22.5, z: -31.5, height: 9.0, radius: 7.0, sharpness: 2.2 }, // Mount Shanzhang / Zhujian / Baiye
 
   // Inner East Realm — Bohai Coastal Lowlands & Framing Promontories
   { x: 22.5, z: 3.0, height: 4.0, radius: 8.4, sharpness: 1.2 }, // Dang Kang eastern farmland
@@ -83,11 +83,11 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: 37, z: 2, height: 7.6, radius: 6.4, sharpness: 2.05 }, // Mount Yuyue (余峩之山)
   { x: -11.0, z: 13.0, height: 7.4, radius: 6.2, sharpness: 2.05 }, // Mount Huo (霍山)
   { x: 12.0, z: 12.0, height: 7.8, radius: 6.4, sharpness: 2.05 }, // Mount Qingyao (青要之山)
-  { x: 16.0, z: -1.0, height: 4.1, radius: 7.8, sharpness: 1.22 }, // Mount Manqu hill terrace
-  { x: 6.5, z: -15.8, height: 4.1, radius: 7.8, sharpness: 1.22 }, // Mount Jinli valley rise
+  { x: 16.0, z: -1.0, height: 7.4, radius: 6.0, sharpness: 2.05 }, // Mount Manqu (蔓渠之山)
+  { x: 6.5, z: -15.8, height: 7.2, radius: 5.8, sharpness: 2.05 }, // Mount Jinli (堇理之山)
 
   // Eighteen Scrolls Compendium — 4 Inner Continent Sites
-  { x: -8.5, z: -14.5, height: 7.4, radius: 5.6, sharpness: 2.05 }, // Mount Shaoshi / Dishiu (少室之山 · 帝休)
+  { x: -10.5, z: -14.5, height: 7.4, radius: 5.6, sharpness: 2.05 }, // Mount Shaoshi / Dishiu (少室之山 · 帝休)
   { x: -37.0, z: 6.5, height: 8.0, radius: 6.0, sharpness: 2.12 }, // Mount Zhang'e / Zheng (章莪之山 · 狰)
   { x: -23.5, z: -35.5, height: 8.2, radius: 6.6, sharpness: 2.08 }, // Mount Shaoxian / Yayu (少咸之山 · 窫窳)
   { x: 38.0, z: -11.5, height: 7.6, radius: 6.0, sharpness: 2.05 }, // Mount Geng / Zhuru (耿山 · 朱獳)
@@ -95,14 +95,14 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   // Mythic Pantheon Pack — 4 Inner Continent Valley & Meadow Sites
   { x: -2.5, z: 34.5, height: 4.05, radius: 7.8, sharpness: 1.2 }, // Changyou foothill
   { x: -4.0, z: 20.0, height: 3.95, radius: 7.8, sharpness: 1.18 }, // Lili meadow
-  { x: 11.5, z: -31.5, height: 4.05, radius: 7.8, sharpness: 1.2 }, // Zhuhuai northern plain
+  { x: 11.5, z: -31.5, height: 7.4, radius: 6.0, sharpness: 2.05 }, // Zhuhuai — Mount Beiyue (北岳之山)
   { x: 32.0, z: 16.0, height: 4.05, radius: 7.8, sharpness: 1.2 }, // Longzhi coastal terrace
 
-  // Celestial Realms Pack — 6 Inner Continent Valley & Meadow Sites
+  // Celestial Realms Pack — 6 Inner Continent Sites
   { x: -20.0, z: 12.0, height: 4.0, radius: 7.6, sharpness: 1.2 }, // Qinyuan slope
   { x: -14.0, z: 32.0, height: 4.05, radius: 7.8, sharpness: 1.2 }, // Yong Owl foothill
   { x: 3.8, z: -33.2, height: 4.1, radius: 7.4, sharpness: 1.22 }, // Gu — Dragon-Son valley
-  { x: 4.0, z: -24.0, height: 4.0, radius: 7.6, sharpness: 1.2 }, // Huanshu northern meadow
+  { x: 4.0, z: -24.0, height: 7.8, radius: 6.2, sharpness: 2.06 }, // Mount Dai (带山 · 䑏疏 · 鵸䳜)
   { x: 20.0, z: -14.0, height: 3.95, radius: 7.6, sharpness: 1.18 }, // Lingling eastern plain
   { x: 30.0, z: 8.0, height: 4.05, radius: 7.8, sharpness: 1.2 }, // Dongdong eastern valley
 
@@ -116,7 +116,12 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: 38.0, z: 12.0, height: 9.8, radius: 6.4, sharpness: 2.15 }, // Mount Taishan (东山经 · 泰山)
   { x: 22.0, z: 26.0, height: 4.0, radius: 7.6, sharpness: 1.2 }, // Qizhong Owl foothill
   { x: -8.0, z: -32.0, height: 4.0, radius: 7.6, sharpness: 1.2 }, // Baiye Pheasant steppe
-  { x: -12.0, z: -1.0, height: 4.3, radius: 5.5, sharpness: 1.35 }, // Jiaochong — Mount Pingfeng above Yi & Luo valleys
+  { x: -12.0, z: -1.0, height: 7.8, radius: 5.2, sharpness: 2.12 }, // Mount Pingfeng (平逢之山 · 骄虫)
+
+  // Sacred Mountains Pack — Additional Inner Continent Peaks
+  { x: -11.5, z: -8.0, height: 7.8, radius: 5.4, sharpness: 2.08 }, // Mount Gucheng (谷城之山)
+  { x: -5.1, z: -4.9, height: 7.6, radius: 5.2, sharpness: 2.1 }, // Mount Ao'an (敖岸之山 · 熏池 · 夫诸)
+  { x: -26.5, z: -22.8, height: 10.6, radius: 4.4, sharpness: 2.3 }, // Mount Huaijiang (槐江之山 · 英招)
 
   // Immortal Chronicles Pack — 1 Inner Continent Peak
   { x: -40.0, z: -2.0, height: 7.8, radius: 5.8, sharpness: 2.08 }, // Mount Qianlai / Xianyang (钱来之山 · 羬羊)
@@ -195,6 +200,17 @@ const BASE_OUTER_CONTINENT_SHELVES: readonly MountainPeakSpec[] = [
   { x: -42.0, z: -90.0, height: 3.75, radius: 12.5, sharpness: 1.18 }, // Yanwei NW cape
   { x: 95.0, z: 42.0, height: 3.65, radius: 11.5, sharpness: 1.18 }, // Heichi eastern island
   { x: 98.0, z: -20.0, height: 3.65, radius: 11.5, sharpness: 1.18 }, // Xuangu eastern headland
+
+  // Sacred Mountains Pack & Relocated Outer Coastlines
+  { x: -102.0, z: -72.0, height: 3.85, radius: 18.0, sharpness: 1.15 }, // NW Shushu–Shewu plateau
+  { x: -124.0, z: -28.0, height: 3.85, radius: 17.5, sharpness: 1.15 }, // Far-west You–Chongwu shelf
+  { x: -126.0, z: 14.0, height: 3.8, radius: 16.5, sharpness: 1.15 }, // Far-west Ling–Yuezhi desert shelf
+  { x: -72.0, z: -94.0, height: 3.75, radius: 13.5, sharpness: 1.16 }, // NW Wuqi cape
+  { x: 32.0, z: -104.0, height: 3.8, radius: 15.0, sharpness: 1.15 }, // North Di–Ku–Yao terrace
+  { x: 56.0, z: -108.0, height: 3.8, radius: 14.5, sharpness: 1.15 }, // NE Daxuan polar terrace
+  { x: 10.0, z: 116.0, height: 3.8, radius: 14.5, sharpness: 1.16 }, // South Feng–Rongtian peninsula
+  { x: -42.0, z: 108.0, height: 3.75, radius: 13.0, sharpness: 1.16 }, // South Buting–Ehuang shelf
+  { x: -18.5, z: 76.0, height: 3.7, radius: 12.0, sharpness: 1.18 }, // Dongting island shelf
 ];
 
 export const OUTER_CONTINENT_SHELVES: readonly MountainPeakSpec[] =
@@ -250,12 +266,11 @@ const BASE_OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: -96.0, z: -44.0, height: 3.9, radius: 11.2, sharpness: 1.12 }, // Changxi Lunar Desert Pool
   { x: -78.0, z: -50.0, height: 3.9, radius: 11.0, sharpness: 1.15 }, // Prince Changqin desert plain
 
-  { x: -72.0, z: -2.0, height: 3.9, radius: 10.8, sharpness: 1.15 }, // Erfu's Minister Wei plain
   { x: -86.0, z: 6.0, height: 9.0, radius: 8.6, sharpness: 2.05 }, // Xing Tian — Mount Changyang
   { x: -110.0, z: -14.0, height: 3.9, radius: 11.6, sharpness: 1.12 }, // Qigong Country
   { x: -80.0, z: 22.0, height: 3.9, radius: 12.2, sharpness: 1.12 }, // Country of White Folk (hub)
   { x: -100.0, z: 2.0, height: 3.9, radius: 12.0, sharpness: 1.12 }, // Country of Women
-  { x: -70.0, z: -18.0, height: 4.0, radius: 10.6, sharpness: 1.15 }, // Mount Yin / Tiangou sand ridge
+  { x: -70.0, z: -18.0, height: 9.0, radius: 8.0, sharpness: 2.04 }, // Mount Yin (阴山 · 天狗)
 
   // Solitary western sea-crossing crag & far-SW Tianmu Plain
   { x: -74.0, z: 42.0, height: 10.0, radius: 9.8, sharpness: 1.95 }, // Mount Yiwang (hub, lone sea crag)
@@ -302,8 +317,8 @@ const BASE_OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: 102.0, z: -24.0, height: 3.9, radius: 11.0, sharpness: 1.15 }, // Black-Legged Country
 
   // ================= PRIMORDIAL WONDERS: 11 OUTER SITES =================
-  { x: -20.0, z: 68.0, height: 9.0, radius: 8.8, sharpness: 1.98 }, // Mount Dongting (hub, 洞庭之山)
-  { x: -118.0, z: -22.0, height: 3.9, radius: 11.0, sharpness: 1.12 }, // Manman — desert flatlands
+  { x: -18.5, z: 75.5, height: 9.2, radius: 8.8, sharpness: 2.0 }, // Mount Dongting (hub, 洞庭之山)
+  { x: -118.0, z: -22.0, height: 8.4, radius: 8.0, sharpness: 2.02 }, // Mount Chongwu (崇吾之山 · 举父 · 蛮蛮)
   { x: 18.0, z: 90.0, height: 4.0, radius: 10.4, sharpness: 1.18 }, // Zuochi — Chisel-Tooth Giant plain
   { x: 52.0, z: 94.0, height: 3.9, radius: 11.0, sharpness: 1.15 }, // Zhou-Rao Country
   { x: -70.0, z: 14.0, height: 3.9, radius: 10.8, sharpness: 1.15 }, // Bingfeng — western desert fringe
@@ -314,48 +329,46 @@ const BASE_OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: 108.0, z: 50.0, height: 4.0, radius: 10.6, sharpness: 1.18 }, // Shuhai — Great Cosmic Pacer
   { x: 116.0, z: -8.0, height: 3.95, radius: 11.6, sharpness: 1.15 }, // Country of Qingqiu (青丘国)
 
-  // ================= ANCIENT SAGAS: 11 OUTER SITES =================
+  // ================= ANCIENT SAGAS: 10 OUTER SITES =================
   { x: -114.0, z: -44.0, height: 3.9, radius: 11.0, sharpness: 1.12 }, // Chongli (desert terrace)
   { x: -54.0, z: 106.0, height: 3.9, radius: 11.2, sharpness: 1.15 }, // Three-Bodied Country (三身国)
   { x: -22.0, z: 118.0, height: 10.2, radius: 8.8, sharpness: 2.08 }, // Mount Min (岷山)
-  { x: 40.0, z: -90.0, height: 4.2, radius: 10.6, sharpness: 1.2 }, // Emperor Ku — High Sovereign Terrace
+  { x: 32.0, z: -108.5, height: 4.2, radius: 10.6, sharpness: 1.2 }, // Emperor Ku — High Sovereign Terrace
   { x: -10.0, z: -118.0, height: 4.05, radius: 10.6, sharpness: 1.18 }, // Xiaoming & Zhuguang polar shore
   { x: -42.0, z: -112.0, height: 3.95, radius: 11.0, sharpness: 1.15 }, // Ghost Country (鬼国)
   { x: -56.0, z: -98.0, height: 3.9, radius: 11.0, sharpness: 1.15 }, // Rouli Country (柔利国)
   { x: 16.0, z: -116.0, height: 3.9, radius: 11.2, sharpness: 1.15 }, // Dog-Seal Country (犬封国)
   { x: 54.0, z: -84.0, height: 3.9, radius: 10.8, sharpness: 1.15 }, // Dingling Country (钉灵国)
   { x: 102.0, z: -52.0, height: 3.9, radius: 10.0, sharpness: 1.15 }, // Laomin Country (劳民国)
-  { x: 74.0, z: 20.0, height: 7.4, radius: 7.2, sharpness: 1.98 }, // Mount Dai / Qiji Crow (带山 · 鵸䳜)
 
-  // ================= HEROIC MYTHS: 16 OUTER SITES =================
+  // ================= HEROIC MYTHS: 12 OUTER SITES =================
   { x: 104.0, z: 2.0, height: 3.9, radius: 11.0, sharpness: 1.15 }, // Kingdom of Quietude (司幽之国)
   { x: 86.0, z: 26.0, height: 4.1, radius: 9.8, sharpness: 1.18 }, // Lu — Ox-Fish coastal rise
-  { x: 82.0, z: 38.0, height: 7.8, radius: 7.4, sharpness: 2.0 }, // Mount Feng / Gengfu (丰山 · 耕父)
   { x: 58.0, z: 106.0, height: 3.9, radius: 11.0, sharpness: 1.15 }, // Reverse-Tongued Country (反舌国)
   { x: 32.0, z: 108.0, height: 3.9, radius: 11.0, sharpness: 1.15 }, // Carved-Forehead Country (雕题国)
   { x: -34.0, z: 112.0, height: 3.9, radius: 11.0, sharpness: 1.15 }, // Protruding-Chest Country (结匈国)
-  { x: 8.0, z: 118.0, height: 4.15, radius: 10.2, sharpness: 1.18 }, // Yonghe — Southern foothill
-  { x: -10.0, z: 98.0, height: 4.1, radius: 10.0, sharpness: 1.18 }, // Zhu Bird terrace
+  { x: 8.0, z: 118.0, height: 8.6, radius: 8.2, sharpness: 2.04 }, // Mount Feng (丰山 · 耕父 · 雍和)
+  { x: -10.0, z: 98.0, height: 8.4, radius: 8.2, sharpness: 2.02 }, // Mount Gui (柜山 · 狸力 · 鴸)
   { x: -116.0, z: 14.0, height: 3.9, radius: 11.2, sharpness: 1.12 }, // Sushen Country (肃慎之国)
   { x: -124.0, z: -10.0, height: 8.4, radius: 8.0, sharpness: 2.02 }, // Changcheng (蠃母之山 · 长乘)
   { x: -106.0, z: 32.0, height: 3.95, radius: 11.0, sharpness: 1.12 }, // Qitong (desert oasis plain)
   { x: -120.0, z: 26.0, height: 3.9, radius: 11.0, sharpness: 1.12 }, // Haozhi Porcupine (western sands)
   { x: -104.0, z: -56.0, height: 3.9, radius: 11.2, sharpness: 1.12 }, // Tree of Immortality (不死树)
   { x: 2.0, z: -118.0, height: 4.2, radius: 10.4, sharpness: 1.2 }, // Houtu — Earth Sovereign plain
-  { x: 26.0, z: -108.0, height: 3.9, radius: 10.8, sharpness: 1.15 }, // Wuqi Country (无启之国)
+  { x: -74.0, z: -96.5, height: 3.9, radius: 10.8, sharpness: 1.15 }, // Wuqi Country (无启之国)
   { x: -64.0, z: -84.0, height: 4.15, radius: 10.0, sharpness: 1.18 }, // Xiqu Bull northern meadow
 
   // ================= IMMORTAL CHRONICLES: 27 OUTER SITES =================
   { x: -109.0, z: 51.0, height: 10.6, radius: 9.0, sharpness: 2.08 }, // Mount Yanzhi (崦嵫之山, hub)
   { x: -84.0, z: -3.0, height: 10.4, radius: 8.8, sharpness: 2.08 }, // Mount Sanwei (三危之山, hub)
-  { x: -94.0, z: 22.0, height: 8.4, radius: 7.8, sharpness: 2.02 }, // Weishi — Mount Changliu (长留之山 · 员神磈氏)
+  { x: -94.0, z: 22.0, height: 8.6, radius: 8.2, sharpness: 2.04 }, // Mount Changliu (长留之山 · 少昊 · 员神磈氏)
   { x: -93.0, z: -34.0, height: 3.9, radius: 11.2, sharpness: 1.12 }, // Xia Geng (夏耕之尸, desert basin)
   { x: -115.0, z: -35.0, height: 3.9, radius: 11.2, sharpness: 1.12 }, // Tianquan — Crimson Heavenly Hound (天犬)
   { x: -105.0, z: -45.0, height: 3.9, radius: 11.2, sharpness: 1.12 }, // Pingpeng — Double-Headed Swine (屏蓬)
   { x: -67.0, z: 27.0, height: 4.1, radius: 10.0, sharpness: 1.18 }, // Fuxi — Lutai foothill
   { x: -78.0, z: 31.0, height: 3.9, radius: 10.6, sharpness: 1.12 }, // Kuangniao — Crowned Bird (狂鸟)
   { x: -28.0, z: 87.0, height: 4.0, radius: 10.2, sharpness: 1.18 }, // Mengtu — Judicial Spirit of Ba
-  { x: -45.0, z: 111.0, height: 7.8, radius: 7.6, sharpness: 2.02 }, // Ehuang — Mount Buting (不庭之山 · 娥皇)
+  { x: -41.5, z: 112.0, height: 7.8, radius: 7.6, sharpness: 2.02 }, // Ehuang — Mount Buting (不庭之山 · 娥皇)
   { x: -46.0, z: 98.0, height: 7.8, radius: 7.6, sharpness: 2.02 }, // Huahuai — Mount Yaoguang (尧光之山 · 猾褢)
   { x: -40.0, z: 69.0, height: 4.15, radius: 10.0, sharpness: 1.18 }, // Lei Civet southern meadow
   { x: -30.0, z: 100.0, height: 4.0, radius: 11.2, sharpness: 1.15 }, // Shuangshuang — Azure Beasts (west of Red Water)
@@ -384,8 +397,18 @@ const BASE_OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: -111.0, z: 19.5, height: 3.9, radius: 11.6, sharpness: 1.12 }, // Fanye Country (氾葉之国)
   { x: -107.0, z: -24.5, height: 3.95, radius: 12.4, sharpness: 1.12 }, // White Sand Mountain (白沙山)
   { x: -97.0, z: 35.0, height: 3.9, radius: 11.6, sharpness: 1.12 }, // Three Mulberries of Mount Huan (洹山 · 三桑)
-  { x: -76.5, z: 11.0, height: 4.05, radius: 11.0, sharpness: 1.15 }, // Deathless Mountain (不死之山)
+  { x: -76.5, z: 11.0, height: 8.6, radius: 7.8, sharpness: 2.02 }, // Deathless Mountain (不死之山)
   { x: -68.0, z: -30.5, height: 3.95, radius: 10.8, sharpness: 1.15 }, // Zhongpian Country (中䡢之国)
+
+  // ================= SACRED MOUNTAINS PACK: 8 ADDITIONAL OUTER PEAKS =================
+  { x: -109.0, z: -73.5, height: 8.6, radius: 8.2, sharpness: 2.04 }, // Mount Shushu (疏属之山 · 贰负之臣)
+  { x: -84.0, z: -68.0, height: 8.4, radius: 7.8, sharpness: 2.02 }, // Mount Shewu (蛇巫之山)
+  { x: -120.5, z: -29.0, height: 9.0, radius: 8.4, sharpness: 2.06 }, // Mount You (泑山 · 蓐收)
+  { x: -128.0, z: 16.0, height: 9.2, radius: 8.6, sharpness: 2.06 }, // Mount Ling (灵山)
+  { x: 1.9, z: 71.5, height: 9.2, radius: 8.4, sharpness: 2.04 }, // Mount Jiuyi (九嶷山)
+  { x: 15.0, z: 110.0, height: 8.4, radius: 7.8, sharpness: 2.02 }, // Mount Rongtian (融天之山)
+  { x: 30.5, z: -102.0, height: 8.8, radius: 8.2, sharpness: 2.04 }, // Mount Di (狄山)
+  { x: 58.0, z: -112.0, height: 9.4, radius: 8.6, sharpness: 2.06 }, // Mount Daxuan (大玄之山)
 ];
 
 export const OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = BASE_OUTER_ISLAND_PEAKS.map((p) => {

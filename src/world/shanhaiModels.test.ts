@@ -41,11 +41,11 @@ function inspectMeshes(root: THREE.Object3D): { meshCount: number; nanVertices: 
   return { meshCount, nanVertices };
 }
 
-test('Every world and nested Shan Hai Jing entity has a bespoke 3D sculpture builder (278/278)', () => {
+test('Every world and nested Shan Hai Jing entity has a bespoke 3D sculpture builder (297/297)', () => {
   const sculpturalEntities = ALL_ATLAS_ENTITIES.filter(
     (e) => e.placementMode === 'world' || e.placementMode === 'nested',
   );
-  assert.equal(sculpturalEntities.length, 278, 'Expected 209 world + 69 nested entities');
+  assert.equal(sculpturalEntities.length, 297, 'Expected 212 world + 85 nested entities');
 
   const missingIds = sculpturalEntities
     .filter((e) => !BESPOKE_SCULPTURE_BUILDERS[e.id])
@@ -53,7 +53,7 @@ test('Every world and nested Shan Hai Jing entity has a bespoke 3D sculpture bui
   assert.deepEqual(missingIds, [], `Missing bespoke builders for: ${missingIds.join(', ')}`);
 });
 
-test('All 278 bespoke entity sculptures build cleanly with finite geometry and bounded height', () => {
+test('All 297 bespoke entity sculptures build cleanly with finite geometry and bounded height', () => {
   const mats = createMonumentMaterials(null);
   try {
     const sculpturalEntities = ALL_ATLAS_ENTITIES.filter(
@@ -289,6 +289,26 @@ test('Iconic Shan Hai Jing sculptures faithfully match canonical text anatomy co
       ['zhongpian', 'zhongpianMillet', 4],
       ['nafu', 'nafuTail', 1],
       ['songsi', 'songsiFace', 1],
+      // Sacred Mountains Pack canonical anatomy traits
+      ['mount-pingfeng', 'pingfengHoneycomb', 4],
+      ['mount-gucheng', 'guchengBastion', 3],
+      ['mount-aoan', 'aoanJadeVein', 4],
+      ['mount-huaijiang', 'huaijiangTerrace', 3],
+      ['mount-shushu', 'shushuPillar', 2],
+      ['mount-shewu', 'shewuSerpentCoil', 4],
+      ['mount-changliu', 'changliuDial', 1],
+      ['mount-yin', 'yinCowrie', 4],
+      ['mount-you', 'youSunsetPortal', 1],
+      ['mount-chongwu', 'chongwuBoulder', 4],
+      ['mount-ling', 'lingSkyStep', 10],
+      ['mount-feng', 'fengFrostBell', 9],
+      ['mount-gui', 'guiCabinetWall', 2],
+      ['mount-jiuyi', 'jiuyiSpire', 9],
+      ['mount-rongtian', 'rongtianSpring', 1],
+      ['mount-dai', 'daiJasperBand', 3],
+      ['mount-shanzhang', 'shanzhangBareCrag', 5],
+      ['mount-di', 'diDualSlope', 2],
+      ['mount-daxuan', 'daxuanObsidianSpire', 5],
     ];
 
     for (const [id, trait, expectedCount] of expectedTraits) {
@@ -500,7 +520,7 @@ function checkClosedOutwardMesh(mesh: THREE.Mesh): {
   return { signedVolume: signedVol6 / 6, openBoundaryEdges };
 }
 
-test('All 324 entity sculptures have outward-facing watertight solid meshes (zero inside-out or half-open parts)', () => {
+test('All 364 entity sculptures have outward-facing watertight solid meshes (zero inside-out or half-open parts)', () => {
   const mats = createMonumentMaterials(null);
   try {
     for (const entity of ALL_ATLAS_ENTITIES) {

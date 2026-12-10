@@ -14,7 +14,8 @@ export type ExpansionPackId =
   | 'ancient-sagas'
   | 'heroic-myths'
   | 'immortal-chronicles'
-  | 'shifting-sands-chronicles';
+  | 'shifting-sands-chronicles'
+  | 'sacred-mountains';
 
 export type PlacementMode = 'world' | 'waterway' | 'sea' | 'nested';
 

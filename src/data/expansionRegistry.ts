@@ -22,6 +22,7 @@ import { ANCIENT_SAGAS_ENTITIES } from './packs/ancientSagasPack';
 import { HEROIC_MYTHS_ENTITIES } from './packs/heroicMythsPack';
 import { IMMORTAL_CHRONICLES_ENTITIES } from './packs/immortalChroniclesPack';
 import { SHIFTING_SANDS_ENTITIES } from './packs/shiftingSandsPack';
+import { SACRED_MOUNTAINS_ENTITIES } from './packs/sacredMountainsPack';
 
 /**
  * Declarative Expansion Pack Registry.
@@ -138,6 +139,15 @@ export const EXPANSION_PACKS: readonly ExpansionPackMetadata[] = [
       'Sixteen canonical realms, desert mountains, oases, and sand-sea fauna situated within or along the Shifting Sands (流沙)—from Heshi, Zhunduan, Chaoyun, Daxia, Yuezhi, White Jade Mountain, White Sand Mountain, and the Three Branchless Mulberries to Mount Guanti, Mount Yanhuo, Nafu, and Songsi.',
     order: 12,
   },
+  {
+    id: 'sacred-mountains',
+    nameEn: 'Sacred & Referenced Mountains',
+    nameZh: '山海诸山考补',
+    shortLabel: 'Sacred Mountains',
+    description:
+      'Nineteen canonical mountains explicitly referenced across the Mountain, Sea, and Great Wilderness entries—restoring every named summit and reuniting separated deities and beasts onto their proper peaks.',
+    order: 13,
+  },
 ];
 
 export const PACK_LOOKUP: Readonly<Record<ExpansionPackId, ExpansionPackMetadata>> =
@@ -188,7 +198,7 @@ function expandAtlasSurfaceCoords(entity: ShanHaiEntity): ShanHaiEntity {
 
 // Resolve nested satellite coordinates deterministically around their parent hub
 const baseEntities: ShanHaiEntity[] = [
-  ...CORE_ATLAS_ENTITIES,
+  ...CORE_ATLAS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
   ...SACRED_WATERS_ENTITIES,
   ...BESTIARY_HOMELANDS_HUBS,
   ...EIGHTEEN_SCROLLS_WORLD_AND_SEA,
@@ -199,10 +209,12 @@ const baseEntities: ShanHaiEntity[] = [
   ...HEROIC_MYTHS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
   ...IMMORTAL_CHRONICLES_ENTITIES.filter((e) => e.placementMode !== 'nested'),
   ...SHIFTING_SANDS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
+  ...SACRED_MOUNTAINS_ENTITIES.filter((e) => e.placementMode !== 'nested'),
 ].map(expandAtlasSurfaceCoords);
 const baseById = new Map<string, ShanHaiEntity>(baseEntities.map((e) => [e.id, e]));
 
 const allRawNestedEntities: ShanHaiEntity[] = [
+  ...CORE_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested'),
   ...WILDERNESS_LEGENDS_RAW_ENTITIES,
   ...BESTIARY_HOMELANDS_RAW_CREATURES,
   ...EIGHTEEN_SCROLLS_RAW_NESTED,
@@ -213,6 +225,7 @@ const allRawNestedEntities: ShanHaiEntity[] = [
   ...HEROIC_MYTHS_ENTITIES.filter((e) => e.placementMode === 'nested'),
   ...IMMORTAL_CHRONICLES_ENTITIES.filter((e) => e.placementMode === 'nested'),
   ...SHIFTING_SANDS_ENTITIES.filter((e) => e.placementMode === 'nested'),
+  ...SACRED_MOUNTAINS_ENTITIES.filter((e) => e.placementMode === 'nested'),
 ];
 
 const rawGroupedByHub = new Map<string, ShanHaiEntity[]>();
@@ -225,7 +238,7 @@ for (const raw of allRawNestedEntities) {
 
 const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
   'mount-kunlun': 4.50,
-  'mount-taishi': 0.0,
+  'mount-taishi': 0.75,
   'mount-gumi': 0.9,
   'mount-zhong': 1.5,
   'denglin-grove': 2.75,
@@ -242,7 +255,7 @@ const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
   dijun: 5.2,
   xiwangmu: 2.0944,
   'mount-qiaoming': 1.85,
-  'mount-dongting': 0.0,
+  'mount-dongting': 1.57,
   'mount-zhaoyao': 0.0,
   'mount-beiji-tiangui': 0.0,
   'mount-youdu': 0.0,
@@ -253,12 +266,37 @@ const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
   'emperor-yao': 2.4,
   zhuanxu: 5.8,
   'mount-guanti': 1.2,
+  'mount-pingfeng': 0.0,
+  'mount-aoan': 1.35,
+  'mount-huaijiang': 1.57,
+  'mount-shushu': 0.5,
+  'mount-changliu': 0.4,
+  'mount-yin': 3.6,
+  'mount-you': 3.14,
+  'mount-chongwu': 0.8,
+  'mount-feng': 1.5,
+  'mount-gui': 3.14,
+  'mount-dai': 0.0,
+  'mount-shanzhang': 1.75,
 };
 
 const HUB_SATELLITE_RADII: Readonly<Record<string, number>> = {
   xiwangmu: 4.2,
   'mount-zhaoyao': 2.9,
   'mount-guanti': 4.1,
+  'mount-dongting': 4.2,
+  'mount-pingfeng': 1.9,
+  'mount-aoan': 1.6,
+  'mount-huaijiang': 1.8,
+  'mount-shushu': 4.4,
+  'mount-changliu': 4.2,
+  'mount-yin': 4.2,
+  'mount-you': 4.4,
+  'mount-chongwu': 4.2,
+  'mount-feng': 4.3,
+  'mount-gui': 4.0,
+  'mount-dai': 1.9,
+  'mount-shanzhang': 4.0,
 };
 
 const resolvedNestedEntities: ShanHaiEntity[] = allRawNestedEntities.map((raw) => {
