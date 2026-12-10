@@ -307,7 +307,7 @@ export const MYTHIC_PANTHEON_WORLD_AND_SEA: readonly ShanHaiEntity[] = [
     realm: 'south',
     chapterZh: '海外南经 · 厌火国',
     chapterEn: 'Classic Beyond the Southern Sea',
-    coordinates: { x: 18.0, z: 106.0 },
+    coordinates: { x: -1.0, z: 107.0 },
     monumentStyle: 'overseas_pavilion',
     accentHex: '#D44D27',
     omenOrNature: 'Volcanic Southern Folk Breathing Living Embers',

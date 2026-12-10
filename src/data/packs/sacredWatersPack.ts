@@ -3,13 +3,13 @@ import { RIVER_SPEC_BY_ID } from '../../world/hydrology';
 
 /**
  * Expansion Pack: Sacred Waters & Four Seas (四海名川)
- * - 4 canonical carved & flowing rivers (Yellow, Red, Black, Weak) terminating cleanly at shore/inland sea
+ * - 25 canonical rivers (11 Inner Continent + 13 Outer Wilderness carved & flowing rivers + Weak River cloud-sea)
  * - 3 carved Inland Seas & Marshes (Bohai Sea, Youze Jade Marsh, Great Marsh) inside the Inner Continent
  * - 4 clickable Four Seas medallions in the navigable strait encircling the Inner Continent
  * - 2 Outer Cosmic Horizons beyond the Four Seas (Great Abyss & Shifting Sands)
  */
 export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
-  // ================= FLOWING CARVED 3D RIVERS (4) =================
+  // ================= FLOWING CARVED 3D RIVERS & CLOUD-SEA (25) =================
   {
     id: 'yellow-river',
     catalogNumber: 'SHJ-WTR01',
@@ -438,5 +438,765 @@ export const SACRED_WATERS_ENTITIES: readonly ShanHaiEntity[] = [
       'Broad indigo-teal coastal marsh lagoon set along the northern shoreline east of Mount Qiaoming.',
     culturalSignificance:
       'Iconic northern coastal marsh of the Kua Fu myth and classical Chinese accounts of migratory wetlands.',
+  },
+
+  // ================= INNER CONTINENT TRIBUTARY & CLASSIC RIVERS (8) =================
+  {
+    id: 'yi-luo-river',
+    catalogNumber: 'SHJ-WTR14',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['yi-luo-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['yi-luo-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['yi-luo-river'].width,
+    },
+    nameEn: 'Yi & Luo Rivers',
+    nameZh: '伊洛之水',
+    pinyin: 'Yī-Luò zhī Shuǐ',
+    category: 'water',
+    realm: 'central',
+    chapterZh: '中次六经 · 中次二经',
+    chapterEn: 'Classic of the Central Mountains, VI & II',
+    coordinates: { x: 6.2, z: 5.4 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#4E8285',
+    omenOrNature: 'Twin Arterial Streams South of Mount Pingfeng',
+    summary:
+      'The intertwined Yi and Luo Rivers winding eastward through the Central Plains south of Mount Pingfeng and Jiaochong, past Mount Huo, Hua She, and Ming She toward the Bohai Gulf.',
+    historicalDescription: [
+      'In the Classic of the Central Mountains, Mount Pingfeng gazes directly southward upon the twin valleys of the Yi and Luo Rivers, the historic cradle of early Xia and Zhou royal capitals.',
+      'Carving across the central basin between forested foothills and bronze-age mythic peaks, the Yi-Luo system binds the heartland’s mountains to the eastern inner gulf.',
+    ],
+    originalChinese:
+      '平逢之山，无草木，多沙石，南望伊洛，东望谷城之山。有神焉，其状如人而二首，名曰骄虫。',
+    englishTranslation:
+      'Upon Mount Pingfeng, bare of grass and rich in sand and stone, one gazes southward to the Yi and Luo Rivers and eastward to Mount Gucheng. Here dwells a two-headed deity named Jiaochong.',
+    appearanceOrGeography:
+      'Clear jade-teal twin streams meandering eastward through central alluvial valleys toward Bohai Sea.',
+    culturalSignificance:
+      'Sacred heartland rivers of the Heluo cultural sphere and central benchmark of Mount Pingfeng.',
+  },
+  {
+    id: 'hu-water',
+    catalogNumber: 'SHJ-WTR15',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['hu-water'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['hu-water'].colorHex,
+      width: RIVER_SPEC_BY_ID['hu-water'].width,
+    },
+    nameEn: 'Hu Water',
+    nameZh: '湖水',
+    pinyin: 'Húshuǐ',
+    category: 'water',
+    realm: 'central',
+    chapterZh: '中次六经 · 夸父之山',
+    chapterEn: 'Classic of the Central Mountains, VI (Mount Kua Fu)',
+    coordinates: { x: -7.6, z: -12.5 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#5D8E7A',
+    omenOrNature: 'Northern Tributary Issuing from Peach Blossom Grove',
+    summary:
+      'A clear mineral stream springing north of Kua Fu’s Denglin Peach Grove and flowing straight northward across the central pass to join the Yellow River.',
+    historicalDescription: [
+      'The Classic of the Central Mountains traces the Hu Water directly to the enchanted Peach Blossom Forest (Taolin) north of Mount Kua Fu, where Kua Fu’s discarded staff sprouted into a vast flowering grove.',
+      'Flowing northward into the Yellow River, its pebble beds yield jade-hued stones used to carve ritual chimes.',
+    ],
+    originalChinese:
+      '又西九十里，曰夸父之山……其北有林焉，名曰桃林，是广员三百里，其中多马。湖水出焉，而北流注于河，其中多珚玉。',
+    englishTranslation:
+      'Ninety li farther west rises Mount Kua Fu... To its north spreads a forest called the Peach Grove, three hundred li across and teeming with wild horses. From it issues the Hu Water, flowing north into the Yellow River.',
+    appearanceOrGeography:
+      'Luminous moss-jade tributary flowing north from Taolin Grove into the Yellow River.',
+    culturalSignificance:
+      'Canonical riverine witness to the transformation of Kua Fu’s staff into the Peach Forest.',
+  },
+  {
+    id: 'ying-river',
+    catalogNumber: 'SHJ-WTR16',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['ying-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['ying-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['ying-river'].width,
+    },
+    nameEn: 'Ying River',
+    nameZh: '英水',
+    pinyin: 'Yīngshuǐ',
+    category: 'water',
+    realm: 'south',
+    chapterZh: '南山经 · 青丘之山',
+    chapterEn: 'Classic of the Southern Mountains (Mount Qingqiu)',
+    coordinates: { x: 1.2, z: 42.2 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#3B7B74',
+    omenOrNature: 'Emerald Stream Issuing from Mount Qingqiu',
+    summary:
+      'The verdant southern stream springing from the slopes of Mount Qingqiu—domain of the Nine-Tailed Fox—and winding past the Chiru’s coastal waters into the Southern Sea.',
+    historicalDescription: [
+      'Originating amidst the jade-and-cinnabar foothills of Mount Qingqiu in the Classic of the Southern Mountains, the Ying River pours southward into the marshy Jiyi Lagoon inhabited by the human-faced Chiru fish.',
+      'According to the text, consuming the fish of its estuary protects travelers from scabies and pestilence.',
+    ],
+    originalChinese:
+      '又东三百里，曰青丘之山，其阳多玉，其阴多青雘……英水出焉，南流注于即翼之泽。其中多赤鱬，其状如鱼而人面。',
+    englishTranslation:
+      'Three hundred li farther east rises Mount Qingqiu... From its slopes issues the Ying River, flowing south into the Jiyi Marsh, home to the Chiru fish with a human face.',
+    appearanceOrGeography:
+      'Deep malachite-teal stream descending Mount Qingqiu to the southern coastal lagoons.',
+    culturalSignificance:
+      'Lifeblood waterway of Mount Qingqiu linking the Nine-Tailed Fox’s homeland to the Southern Sea.',
+  },
+  {
+    id: 'cinnabar-river',
+    catalogNumber: 'SHJ-WTR17',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['cinnabar-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['cinnabar-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['cinnabar-river'].width,
+    },
+    nameEn: 'Cinnabar River',
+    nameZh: '丹水',
+    pinyin: 'Dānshuǐ',
+    category: 'water',
+    realm: 'south',
+    chapterZh: '南次三经 · 丹穴之山',
+    chapterEn: 'Classic of the Southern Mountains, III (Mount Danxue)',
+    coordinates: { x: 20.0, z: 35.0 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#B65848',
+    omenOrNature: 'Vermilion Stream Flowing from the Cinnabar Cavern',
+    summary:
+      'A mineral-rich crimson river issuing from Mount Danxue—birthplace of the Fenghuang—and descending south into the coastal bay.',
+    historicalDescription: [
+      'Sweeping down from the Cinnabar Cavern peaks where the Fenghuang sings of peace under heaven, the Cinnabar River (Danshui) carries bright vermilion sands and radiant water-jade along its southeastern gorge.',
+      'Ancient commentators noted its bright mineral coloration and link to alchemical cinnabar veins.',
+    ],
+    originalChinese:
+      '又东五百里，曰丹穴之山，其上多金玉。丹水出焉，而南流注于渤海。有鸟焉，其状如鸡，五采而文，名曰凤凰。',
+    englishTranslation:
+      'Five hundred li farther east rises Mount Danxue, rich in gold and jade. From it issues the Cinnabar River, flowing south to the sea; there dwells the five-colored bird called Fenghuang.',
+    appearanceOrGeography:
+      'Brick-vermilion stream curving down the southeastern ridges of Mount Danxue to the shore.',
+    culturalSignificance:
+      'Sacred watercourse of Mount Danxue and the Fenghuang omen tradition.',
+  },
+  {
+    id: 'guai-river',
+    catalogNumber: 'SHJ-WTR18',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['guai-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['guai-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['guai-river'].width,
+    },
+    nameEn: 'Guai River',
+    nameZh: '怪水',
+    pinyin: 'Guàishuǐ',
+    category: 'water',
+    realm: 'south',
+    chapterZh: '南次二经 · 杻阳之山',
+    chapterEn: 'Classic of the Southern Mountains, II (Mount Niuyang)',
+    coordinates: { x: 16.2, z: 37.8 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#3E7A82',
+    omenOrNature: 'Eastern-Flowing Stream of the Xuan Gui Tortoises',
+    summary:
+      'The strange eastern river issuing from Mount Niuyang—haunt of the four-eared Lu Shu horse—and flowing east to coastal waters teeming with bird-headed Xuan Gui tortoises.',
+    historicalDescription: [
+      'Described in the Second Guide through the Southern Mountains, the Guai ("Marvelous") River springs from red-gold slopes on Mount Niuyang and turns eastward toward the coastal bay.',
+      'Wearing a shell of the Xuan Gui tortoise harvested from its waters was said to preserve hearing and ward off blisters on long journeys.',
+    ],
+    originalChinese:
+      '杻阳之山，其阳多赤金，其阴多白金……怪水出焉，而东流注于宪翼之水。其中多玄龟，其状如龟而鸟首虺尾。',
+    englishTranslation:
+      'Mount Niuyang yields red gold on its sunny face and silver on its shaded slope... From it issues the Guai River, flowing east into Xianyi Water, where many Xuan Gui tortoises dwell.',
+    appearanceOrGeography:
+      'Slate-turquoise river coursing east past southern headlands toward the coastal bay.',
+    culturalSignificance:
+      'Southern mountain stream housing the bird-headed Xuan Gui tortoise.',
+  },
+  {
+    id: 'huan-river',
+    catalogNumber: 'SHJ-WTR19',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['huan-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['huan-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['huan-river'].width,
+    },
+    nameEn: 'Huan River',
+    nameZh: '环水',
+    pinyin: 'Huánshuǐ',
+    category: 'water',
+    realm: 'east',
+    chapterZh: '东山经 · 泰山',
+    chapterEn: 'Classic of the Eastern Mountains (Mount Taishan)',
+    coordinates: { x: 41.5, z: 15.5 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#4B8B8A',
+    omenOrNature: 'Water-Jade Current Descending Eastern Mount Taishan',
+    summary:
+      'A sparkling eastern mountain stream rising from Mount Taishan in the Eastern Mountains and winding down rocky slopes straight into the Eastern Sea.',
+    historicalDescription: [
+      'In the Classic of the Eastern Mountains, Mount Taishan—patrolled by the water-summoning Dangkang boar—gives birth to the clear Huan River, whose riverbed glitters with crystalline water-jade (shuiyu).',
+      'Descending steeply from the eastern massif toward the Eastern Sea, it anchors the inner eastern seaboard.',
+    ],
+    originalChinese:
+      '又南三百里，曰泰山，其上多玉，其下多金……环水出焉，东流注于河，其中多水玉。',
+    englishTranslation:
+      'Three hundred li farther south rises Mount Taishan, rich in jade above and gold below... The Huan River issues here and flows eastward, abounding in crystalline water-jade.',
+    appearanceOrGeography:
+      'Crisp celadon-teal stream rushing southeast off Mount Taishan into the Eastern Sea.',
+    culturalSignificance:
+      'Eastern mountain stream celebrated for translucent quartz and water-jade.',
+  },
+  {
+    id: 'qiao-river',
+    catalogNumber: 'SHJ-WTR20',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['qiao-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['qiao-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['qiao-river'].width,
+    },
+    nameEn: 'Qiao River',
+    nameZh: '谯水',
+    pinyin: 'Qiáoshuǐ',
+    category: 'water',
+    realm: 'north',
+    chapterZh: '北山经 · 谯明之山',
+    chapterEn: 'Classic of the Northern Mountains (Mount Qiaoming)',
+    coordinates: { x: -18.8, z: -42.2 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#376278',
+    omenOrNature: 'Western-Flowing Stream of Mount Qiaoming',
+    summary:
+      'The cold northern stream issuing from Mount Qiaoming—habitat of the fire-warding Menghuai—and winding westward along the rocky northern rim into the Northern Sea.',
+    historicalDescription: [
+      'Recorded in the Classic of the Northern Mountains, Mount Qiaoming sends the Qiao River coursing westward toward the sea, teeming with He Luo fish that bark like hounds and have one head shared by ten bodies.',
+      'Its rocky northern gorge frames the approach to the Great Marsh.',
+    ],
+    originalChinese:
+      '又北三百五十里，曰谯明之山。谯水出焉，西流注于河。其中多何罗之鱼，一首而十身，其音如吠犬。',
+    englishTranslation:
+      'Three hundred and fifty li farther north rises Mount Qiaoming. From it issues the Qiao River, flowing west; therein live many He Luo fish with one head and ten bodies, sounding like barking hounds.',
+    appearanceOrGeography:
+      'Cool steel-blue northern gorge stream flowing west from Mount Qiaoming to the shore.',
+    culturalSignificance:
+      'Northern frontier stream famous for the multi-bodied He Luo fish.',
+  },
+  {
+    id: 'guan-river',
+    catalogNumber: 'SHJ-WTR21',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['guan-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['guan-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['guan-river'].width,
+    },
+    nameEn: 'Guan River',
+    nameZh: '观水',
+    pinyin: 'Guānshuǐ',
+    category: 'water',
+    realm: 'west',
+    chapterZh: '西山经 · 泰器之山',
+    chapterEn: 'Classic of the Western Mountains (Mount Taiqi)',
+    coordinates: { x: -48.4, z: -13.1 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#4E7D86',
+    omenOrNature: 'Desert-Crossing Stream of the Flying Wenyao Fish',
+    summary:
+      'The western mountain current springing from Mount Taiqi and carving directly westward across the golden Shifting Sands into the Western Sea.',
+    historicalDescription: [
+      'The Classic of the Western Mountains names the Guan ("Gazing") River as the stream that breaks westward out of Mount Taiqi—home of the soaring white-headed Wenyao flying fish—straight through the Shifting Sands.',
+      'Its appearance of luminous flying fish gliding at night was hailed as a sign of a bumper harvest throughout the realm.',
+    ],
+    originalChinese:
+      '又西百八十里，曰泰器之山，观水出焉，西流注于流沙。是多文鳐鱼，状如鲤鱼，鱼身而鸟翼，苍文而白首赤喙，常行西海，游于东海，以夜飞。',
+    englishTranslation:
+      'One hundred and eighty li farther west rises Mount Taiqi, whence issues the Guan River, flowing west into the Shifting Sands. It abounds in Wenyao fish with bird wings that fly by night between the Western and Eastern Seas.',
+    appearanceOrGeography:
+      'Cerulean-slate stream cutting through western desert sands from Mount Taiqi to the Western Sea.',
+    culturalSignificance:
+      'Iconic bridge between inner western peaks, the Shifting Sands, and the Western Sea.',
+  },
+
+  // ================= OUTER WILDERNESS RIVERS (13) =================
+  {
+    id: 'great-river',
+    catalogNumber: 'SHJ-WTR22',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['great-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['great-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['great-river'].width,
+    },
+    nameEn: 'Great River',
+    nameZh: '江水',
+    pinyin: 'Jiāngshuǐ',
+    category: 'water',
+    realm: 'south',
+    chapterZh: '中次九经 · 海内东经 · 大荒南经',
+    chapterEn: 'Classic Within the Eastern Sea & Great Wilderness: South',
+    coordinates: { x: -29.5, z: 112.0 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#33757D',
+    omenOrNature: 'Mighty Southern Wilderness River Rising at Mount Min',
+    summary:
+      'The majestic Great River (Changjiang) springing from Mount Min in the outer southern highlands and sweeping northward past Mount Dongting and Emperor Shun’s grove to enter the Southern Sea.',
+    historicalDescription: [
+      'Paired with the Yellow River as the twin pillars of classical Chinese hydrography, the Great River (Jiang) bursts from Mount Min (Wenshan) in the outer southern lands, gathering tributary waters past Mount Dongting and Cangwu.',
+      'Across both the Inner Sea East Classic and Great Wilderness South Classic, its broad jade current waters Duguang’s wild grain plains and divides ancient southern kingdoms.',
+    ],
+    originalChinese:
+      '又东北三百里，曰岷山，江水出焉，东北流注于海，其中多良龟，多鼋……大江出汶山，北江出曼山，南江出高山。',
+    englishTranslation:
+      'Three hundred li farther northeast rises Mount Min, whence issues the Great River, flowing northeast to empty into the sea, abounding in fine tortoises and great softshell turtles.',
+    appearanceOrGeography:
+      'Broad cerulean-jade river pouring north off Mount Min through outer southern canyons past Mount Dongting into the Southern Sea.',
+    culturalSignificance:
+      'Sovereign river of southern Chinese myth and counterpart to the northern Yellow River.',
+  },
+  {
+    id: 'xiang-river',
+    catalogNumber: 'SHJ-WTR23',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['xiang-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['xiang-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['xiang-river'].width,
+    },
+    nameEn: 'Xiang River',
+    nameZh: '湘水',
+    pinyin: 'Xiāngshuǐ',
+    category: 'water',
+    realm: 'south',
+    chapterZh: '海内东经 · 中次十二经 · 海外南经',
+    chapterEn: 'Classic Within the Eastern Sea & Central Mountains, XII',
+    coordinates: { x: -25.5, z: 98.0 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#3D8882',
+    omenOrNature: 'Sacred River of the Two Xiang Goddesses & Mount Cangwu',
+    summary:
+      'The misty jade river curving north of Mount Cangwu and the Si Rhino, flowing northwest past Mount Dongting—domain of the Xiang River Goddesses—into the Southern Sea.',
+    historicalDescription: [
+      'Running north of Mount Cangwu where Emperor Shun was laid to rest and south of the Xiang Goddesses’ island peak at Dongting, the Xiang River occupies the emotional heart of Chu poetry and Shan Hai Jing lore.',
+      'Whenever the two daughters of Emperor Yao played and wandered along the Xiao-Xiang confluence, storms of wind and thunder answered across the waters.',
+    ],
+    originalChinese:
+      '湘水出舜葬东南陬，西环之，入洞庭下。一曰东南西泽……洞庭之山……帝之二女居之，是常游于江渊，澧沅之风，交潇湘之渊。',
+    englishTranslation:
+      'The Xiang River rises at the southeastern corner of Shun’s burial mound, curves westward, and descends beneath Mount Dongting—where the Two Daughters of the Sovereign wander where the Xiao and Xiang waters meet.',
+    appearanceOrGeography:
+      'Luminous malachite-jade river curving from Cangwu’s northern foothills past Dongting to the Southern Sea.',
+    culturalSignificance:
+      'Celebrated river of the Xiang Goddesses and Chu Elegies tradition.',
+  },
+  {
+    id: 'outer-red-river',
+    catalogNumber: 'SHJ-WTR24',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['outer-red-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['outer-red-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['outer-red-river'].width,
+    },
+    nameEn: 'Outer Red Water',
+    nameZh: '南荒赤水',
+    pinyin: 'Nánhuāng Chìshuǐ',
+    category: 'water',
+    realm: 'south',
+    chapterZh: '大荒南经 · 海内西经',
+    chapterEn: 'Classic of the Great Wilderness: South',
+    coordinates: { x: -3.5, z: 119.5 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#A64E3E',
+    omenOrNature: 'Great Wilderness Course of the Red River Past Fire-Eaters',
+    summary:
+      'The outer southern continuation of the vermilion Red River winding past the Shuangshuang beasts in the west, nurturing the immortal Sanzhu Tree on its bank, and flowing east of the Land of Fire-Eaters into the Southern Ocean.',
+    historicalDescription: [
+      'Repeatedly cited in the Great Wilderness South Classic, the outer Red Water demarcates the mythic geography beyond the Southern Sea: west of it roam the linked three-headed Shuangshuang, upon its bank rises the Three-Pearl Tree of immortality, and east of the Land of Fire-Eaters it empties into the outer sea.',
+      'Alongside its waters sit Sanmiao’s realm and ancient southern altars.',
+    ],
+    originalChinese:
+      '赤水出东南隅，以行其东北，西南流注南海厌火东……赤水之西，流沙之东，有兽……名曰双双。有三珠树，生赤水上。',
+    englishTranslation:
+      'The Red River flows past the southern wilderness to empty east of the Land of Fire-Eaters... West of Red Water and east of Shifting Sands dwell the Shuangshuang, while the Three-Pearl Tree grows upon its bank.',
+    appearanceOrGeography:
+      'Deep terracotta-cinnabar river sweeping eastward beneath the Sanzhu Tree and turning south past Fire-Eating Country to the Southern Ocean.',
+    culturalSignificance:
+      'Primary river axis of the Great Wilderness South Classic.',
+  },
+  {
+    id: 'yu-river',
+    catalogNumber: 'SHJ-WTR25',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['yu-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['yu-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['yu-river'].width,
+    },
+    nameEn: 'Yu River',
+    nameZh: '郁水',
+    pinyin: 'Yùshuǐ',
+    category: 'water',
+    realm: 'south',
+    chapterZh: '海内南经 · 雕题国',
+    chapterEn: 'Classic Within the Southern Sea (Tattooed-Forehead Country)',
+    coordinates: { x: 53.0, z: 127.2 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#3A7B72',
+    omenOrNature: 'Fragrant Southern River Passing North of Diaoti & Heichi',
+    summary:
+      'The broad emerald river coursing eastward across the outer southeastern continent just north of Tattooed-Forehead (Diaoti) and Black-Teeth Countries into the Southern Ocean.',
+    historicalDescription: [
+      'The Classic Within the Southern Sea locates the tattooed peoples of Diaoti and the Black-Teeth Country directly north and along the course of the Yu River.',
+      'Associated with tropical river basins of ancient Lingnan and Jiaozhi, its waters bridge the southern wilderness continents to the southeastern seas.',
+    ],
+    originalChinese:
+      '郁水出湘陵南海，一日相柳……雕题国、黑齿国在其北，郁水南注之。',
+    englishTranslation:
+      'The Yu River emerges toward the Southern Sea... Tattooed-Forehead Country and Black-Teeth Country lie northward where the Yu River skirts their bounds.',
+    appearanceOrGeography:
+      'Lush emerald-jade coastal river flowing east into the southeastern ocean.',
+    culturalSignificance:
+      'Historic southern river linked to early Lingnan and maritime Southeast Asian geography.',
+  },
+  {
+    id: 'zegeng-river',
+    catalogNumber: 'SHJ-WTR26',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['zegeng-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['zegeng-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['zegeng-river'].width,
+    },
+    nameEn: 'Zegeng & Pang Rivers',
+    nameZh: '泽更·滂水',
+    pinyin: 'Zégēng · Pángshuǐ',
+    category: 'water',
+    realm: 'south',
+    chapterZh: '大荒南经 · 泛水·泽更之水',
+    chapterEn: 'Classic of the Great Wilderness: South',
+    coordinates: { x: 20.2, z: 130.0 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#467D84',
+    omenOrNature: 'Southern Polar Streams Draining Past Chisel-Tooth & Pygmy Lands',
+    summary:
+      'Twin southern wilderness rivers rising inland near Mount Cangwu and curving past Jiaojing and Chisel-Tooth’s marshy headlands south into the outer Southern Ocean.',
+    historicalDescription: [
+      'In the Great Wilderness South Classic, the Zegeng and Pang Rivers flow southward across the far southern continent past the realms of Zuochi (Chisel-Tooth) and the tiny Jiaojing people.',
+      'Near their warm southern estuaries stand wind-gates where the deities of the southern pole regulate the seasonal gales.',
+    ],
+    originalChinese:
+      '大荒之中，有山名曰融天，海水南入焉……泛水、泽更之水出焉，南流注于滂水。',
+    englishTranslation:
+      'Amidst the Great Wilderness rises Mount Rongtian where sea waters enter from the south... From these ridges issue the Fan and Zegeng Rivers, flowing southward into the Pang Water.',
+    appearanceOrGeography:
+      'Teal-slate river winding southeast past southern wilderness plains to the outer ocean.',
+    culturalSignificance:
+      'Southernmost Great Wilderness drainage system flanking Chisel-Tooth and Jiaojing.',
+  },
+  {
+    id: 'rong-water',
+    catalogNumber: 'SHJ-WTR27',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['rong-water'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['rong-water'].colorHex,
+      width: RIVER_SPEC_BY_ID['rong-water'].width,
+    },
+    nameEn: 'Rong Water',
+    nameZh: '荣水',
+    pinyin: 'Róngshuǐ',
+    category: 'water',
+    realm: 'south',
+    chapterZh: '大荒南经 · 娥皇之国',
+    chapterEn: 'Classic of the Great Wilderness: South (Ehuang Country)',
+    coordinates: { x: -52.5, z: 131.0 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#4C7A82',
+    omenOrNature: 'Southwestern Wilderness Stream Flanking Ehuang & Mount Buting',
+    summary:
+      'A serene southwestern wilderness current flowing southward beside Mount Yiwang and the Country of Ehuang toward the outer southern archipelago.',
+    historicalDescription: [
+      'Bordering the luminous southwestern peninsula where Empress Ehuang’s descendants cultivate blue-leaved, purple-blossomed magic trees and ritual waters of Juntan, the Rong Water carves its path to the outer Southern Sea.',
+      'Along its winding terraces dwell the spirits of ancient southern sovereign lineages.',
+    ],
+    originalChinese:
+      '有娥皇之国，是生四身。有木，青叶紫华……有水四方，名曰俊坛……荣水所出，南入于海。',
+    englishTranslation:
+      'There lies the Country of Ehuang... Beyond its sacred four-cornered altar waters issues the Rong River, flowing southward into the sea.',
+    appearanceOrGeography:
+      'Slate-jade stream descending southwestern wilderness ridges past Ehuang into the sea.',
+    culturalSignificance:
+      'Southwestern ritual river of the Ehuang and Shun-lineage myths.',
+  },
+  {
+    id: 'black-river-north',
+    catalogNumber: 'SHJ-WTR28',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['black-river-north'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['black-river-north'].colorHex,
+      width: RIVER_SPEC_BY_ID['black-river-north'].width,
+    },
+    nameEn: 'Youdu Black River',
+    nameZh: '幽都黑水',
+    pinyin: 'Yōudū Hēishuǐ',
+    category: 'water',
+    realm: 'north',
+    chapterZh: '海内经 · 幽都之山',
+    chapterEn: 'Classic Within the Seas (Mount Youdu)',
+    coordinates: { x: -11.5, z: -101.5 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#254354',
+    omenOrNature: 'Obsidian River Issuing from Shadowy Mount Youdu',
+    summary:
+      'The frigid ink-dark northern river issuing directly from Mount Youdu—realm of black birds, black leopards, and dark-plumed beasts—and emptying south into the Northern Sea.',
+    historicalDescription: [
+      'Unlike the western Black River near Kunlun, the Classic Within the Seas describes a second primordial Black River springing straight out of Mount Youdu ("Dark Capital") in the far north.',
+      'Everything along its obsidian banks bears midnight coloration—black serpents, black foxes with bushy tails, and dark-winged swallows.',
+    ],
+    originalChinese:
+      '北海之内，有山，名曰幽都之山，黑水出焉。其上有玄鸟、玄蛇、玄豹、玄虎、玄狐蓬尾。',
+    englishTranslation:
+      'Within the northern seas rises Mount Youdu, whence issues the Black River. Upon its slopes dwell dark birds, dark serpents, dark leopards, dark tigers, and bushy-tailed black foxes.',
+    appearanceOrGeography:
+      'Deep midnight-indigo channel descending Mount Youdu past Zhuanxu’s terrace into the Northern Sea.',
+    culturalSignificance:
+      'Northern underworld river marking the polar realm of Mount Youdu.',
+  },
+  {
+    id: 'lian-river',
+    catalogNumber: 'SHJ-WTR29',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['lian-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['lian-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['lian-river'].width,
+    },
+    nameEn: 'Lian River',
+    nameZh: '㶌水',
+    pinyin: 'Liánshuǐ',
+    category: 'water',
+    realm: 'north',
+    chapterZh: '北次三经 · 王屋之山',
+    chapterEn: 'Classic of the Northern Mountains, III (Mount Wangwu)',
+    coordinates: { x: 13.5, z: -141.5 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#356074',
+    omenOrNature: 'Northwestern Stream of Mount Wangwu & Great Marsh',
+    summary:
+      'The cold northern stream bursting from Mount Wangwu—summit famed for its wild yellow-and-black stones—and curving northwest toward the far northern polar sea.',
+    historicalDescription: [
+      'In the Third Guide through the Northern Mountains, Mount Wangwu stands tall above the northern ridges, sending forth the Lian River northward and westward toward Taize ("Great Marsh").',
+      'Its mineral-rich slopes later became famous in the Liezi parable of the Foolish Old Man Moving Mountains.',
+    ],
+    originalChinese:
+      '又东北二百里，曰王屋之山，是多石……㶌水出焉，而西北流注于泰泽。',
+    englishTranslation:
+      'Two hundred li farther northeast rises Mount Wangwu, rich in fine stones... From it issues the Lian River, flowing northwest into the Great Marsh.',
+    appearanceOrGeography:
+      'Crisp slate-blue northern river curving from Mount Wangwu toward the northern polar ocean.',
+    culturalSignificance:
+      'Northern highland river anchoring Mount Wangwu and the polar marshes.',
+  },
+  {
+    id: 'sheng-river',
+    catalogNumber: 'SHJ-WTR30',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['sheng-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['sheng-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['sheng-river'].width,
+    },
+    nameEn: 'Sheng River',
+    nameZh: '绳水',
+    pinyin: 'Shéngshuǐ',
+    category: 'water',
+    realm: 'north',
+    chapterZh: '北次三经 · 碣石之山',
+    chapterEn: 'Classic of the Northern Mountains, III (Mount Jieshi)',
+    coordinates: { x: 78.5, z: -93.6 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#3D6F7D',
+    omenOrNature: 'Eastern Coastal Stream of Mount Jieshi',
+    summary:
+      'A brisk northeastern mountain current springing from Mount Jieshi—famed for its multi-hued jasper pebbles—and rushing east directly into the outer sea.',
+    historicalDescription: [
+      'Marking the northeastern sea-cliffs of the Third Northern Mountain Classic, Mount Jieshi sends the Sheng ("Cord") River straight eastward into the sea, leaving multicolored mineral cobbles along its estuary.',
+      'Historically, Mount Jieshi stood as the celebrated coastal landmark overlooking the northeastern waters.',
+    ],
+    originalChinese:
+      '又东三百五十里，曰碣石之山，绳水出焉，而东流注于河。其中多蒲夷之鱼，其上有玉，其下多青碧。',
+    englishTranslation:
+      'Three hundred and fifty li farther east rises Mount Jieshi, whence issues the Sheng River flowing eastward to empty its waters; therein swim Puyi fish, while green jasper lies below its cliffs.',
+    appearanceOrGeography:
+      'Cool steel-teal stream descending Mount Jieshi’s eastern sea-cliffs into the northeastern sea.',
+    culturalSignificance:
+      'Signature northeastern coastal river linking Mount Jieshi to the sea.',
+  },
+  {
+    id: 'jishi-yellow-river',
+    catalogNumber: 'SHJ-WTR31',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['jishi-yellow-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['jishi-yellow-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['jishi-yellow-river'].width,
+    },
+    nameEn: 'Jishi Yellow River',
+    nameZh: '积石河水',
+    pinyin: 'Jīshí Héshuǐ',
+    category: 'water',
+    realm: 'west',
+    chapterZh: '海内西经 · 积石之山',
+    chapterEn: 'Classic Within the Western Sea (Mount Jishi)',
+    coordinates: { x: -134.0, z: -49.0 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#B6914B',
+    omenOrNature: 'Outer Western Course Channeled by Yu at Mount Jishi',
+    summary:
+      'The ochre outer-wilderness reach of the Yellow River passing Mount Jishi—where Yu the Great hewed the stone gorges—and cutting straight west across the Great Western Desert into the Outer Western Sea.',
+    historicalDescription: [
+      'The Classic Within the Western Sea relates that after the Yellow River vanishes underground and re-emerges beyond the sea, it courses west and north into Mount Jishi ("Piled Stones"), the flood-channel carved by Yu the Great.',
+      'Here its golden current threads the Great Western Shifting Sands plateau past Mount Jishi and Huangdi’s western peaks.',
+    ],
+    originalChinese:
+      '河水出东北隅，以行其北，西南又入渤海，又出海外，即西而北，入禹所导积石山。',
+    englishTranslation:
+      'After entering the Bohai Sea, the Yellow River emerges again beyond the seas, running westward and northward into Mount Jishi, the gorge channeled by Yu the Great.',
+    appearanceOrGeography:
+      'Golden-ochre flood channel carving through western desert sands past Mount Jishi to the far Western Sea.',
+    culturalSignificance:
+      'Mythic overseas continuation of the Yellow River and monument to Yu the Great’s hydro-engineering.',
+  },
+  {
+    id: 'jianghan-river',
+    catalogNumber: 'SHJ-WTR32',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['jianghan-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['jianghan-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['jianghan-river'].width,
+    },
+    nameEn: 'Jianghan River',
+    nameZh: '匠韩之水',
+    pinyin: 'Jiànghán zhī Shuǐ',
+    category: 'water',
+    realm: 'west',
+    chapterZh: '海内北经 · 灌题之山',
+    chapterEn: 'Classic Within the Northern Sea (Mount Guanti)',
+    coordinates: { x: -139.0, z: -64.3 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#3E6B7B',
+    omenOrNature: 'Northwestern Stream Issuing from Mount Guanti',
+    summary:
+      'A swift western current springing from Mount Guanti—home of the Nafu and Songsi—and cutting west-northwest across the outer sands into the far Western Ocean.',
+    historicalDescription: [
+      'Listed in the Classic Within the Northern Sea immediately beside the mountain of Guanti and the ritual cup-holding shaman of Shewu, the Jianghan River flows swiftly westward into the outer waters.',
+      'Its cold current waters the northwestern rim of the Great Western Wilderness desert.',
+    ],
+    originalChinese:
+      '蛇巫之山上有人操杯而东向立……灌题之山……匠韩之水出焉，西流注于海。',
+    englishTranslation:
+      'Upon Mount Shewu stands a figure facing east with a raised cup... From nearby Mount Guanti issues the Jianghan River, flowing westward into the sea.',
+    appearanceOrGeography:
+      'Slate-cerulean river descending Mount Guanti’s western sands to the outer Western Ocean.',
+    culturalSignificance:
+      'Northwestern Great Wilderness river pairing with Mount Guanti.',
+  },
+  {
+    id: 'zhuoyu-river',
+    catalogNumber: 'SHJ-WTR33',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['zhuoyu-river'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['zhuoyu-river'].colorHex,
+      width: RIVER_SPEC_BY_ID['zhuoyu-river'].width,
+    },
+    nameEn: 'Zhuoyu River',
+    nameZh: '浊浴之水',
+    pinyin: 'Zhuóyù zhī Shuǐ',
+    category: 'water',
+    realm: 'west',
+    chapterZh: '西次三经 · 阴山',
+    chapterEn: 'Classic of the Western Mountains, III (Mount Yin)',
+    coordinates: { x: -101.2, z: -1.0 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#4F7B82',
+    omenOrNature: 'Southern-Flowing River of Tiangou & the Western Desert',
+    summary:
+      'The turbid mineral-gray stream rising near Tiangou’s Yinshan ridges and Shaman Xian’s domain, flowing southward past Shaohao’s white-sovereign terrace into the Western Sea bay.',
+    historicalDescription: [
+      'In the Third Guide through the Western Mountains, Mount Yin—where the celestial hound Tiangou wards off ill-fortune—sends the Zhuoyu River southward into Fan Marsh.',
+      'Carving south along the outer western continental shelf, it threads the borderlands between Shaman Xian, Xuanyuan, and Shaohao.',
+    ],
+    originalChinese:
+      '又西三百里，曰阴山。浊浴之水出焉，而南流注于蕃泽……有兽焉，其状如狸而白首，名曰天狗，其音如榴榴，可以御凶。',
+    englishTranslation:
+      'Three hundred li farther west rises Mount Yin. From it issues the Zhuoyu River, flowing south into Fan Marsh; there dwells a white-headed civet-like beast called Tiangou that wards off calamity.',
+    appearanceOrGeography:
+      'Misty slate-teal channel winding southward across the outer western shelf into the Western Sea.',
+    culturalSignificance:
+      'Guardian stream of the Tiangou and western desert kingdoms.',
+  },
+  {
+    id: 'sweet-water',
+    catalogNumber: 'SHJ-WTR34',
+    packId: 'sacred-waters',
+    placementMode: 'waterway',
+    riverPath: {
+      waypoints: RIVER_SPEC_BY_ID['sweet-water'].waypoints,
+      colorHex: RIVER_SPEC_BY_ID['sweet-water'].colorHex,
+      width: RIVER_SPEC_BY_ID['sweet-water'].width,
+    },
+    nameEn: 'Sweet Water',
+    nameZh: '甘水',
+    pinyin: 'Gānshuǐ',
+    category: 'water',
+    realm: 'east',
+    chapterZh: '大荒南经 · 大荒东经',
+    chapterEn: 'Classic of the Great Wilderness: South & East (Xihe Country)',
+    coordinates: { x: 126.0, z: 50.8 },
+    monumentStyle: 'jade_altar',
+    accentHex: '#4A968A',
+    omenOrNature: 'Sun-Bathing Stream of Xihe in the Outer Eastern Sea',
+    summary:
+      'The sweet, luminous spring-fed river of the eastern solar archipelago where Goddess Xihe—mother of the ten suns—bathes her radiant children beside Fusang and Tang Valley.',
+    historicalDescription: [
+      'The Great Wilderness Classics place the Sweet Water (Ganshui) and Sweet Abyss (Ganyuan) beyond the southeastern waters, where Xihe—consort of Di Jun—daily bathes the ten suns before sending one aloft in her six-dragon chariot.',
+      'Flowing through the Fusang dawn island past the eight-headed water-god Tianwu, its waters glow with warm celadon-jade clarity.',
+    ],
+    originalChinese:
+      '东南海之外，甘水之间，有羲和之国。有女子名曰羲和，方浴日于甘渊。羲和者，帝俊之妻，生十日。',
+    englishTranslation:
+      'Beyond the southeastern sea, amidst the Sweet Waters, lies the Country of Xihe. There the woman Xihe—consort of Di Jun and mother of the ten suns—daily bathes the suns in the Sweet Abyss.',
+    appearanceOrGeography:
+      'Luminous celadon-emerald stream winding across the eastern dawn island into the Eastern Ocean.',
+    culturalSignificance:
+      'Solar birth-stream of Xihe and cosmic counterpart to the Fusang Tree.',
   },
 ];

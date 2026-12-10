@@ -7,6 +7,8 @@ export interface RiverHydrologySpec {
   carveDepth: number;
   /** Mineral pigment tint for the flowing water shader/material */
   colorHex: string;
+  /** Optional parent river ID if this tributary empties directly into another river */
+  confluenceRiverId?: string;
 }
 
 export interface InlandSeaSpec {
@@ -24,7 +26,7 @@ export interface InlandSeaSpec {
  */
 export const INLAND_SEA_BASINS: readonly InlandSeaSpec[] = [
   {
-    // Bohai Inland Sea (渤海) — eastern inner gulf receiving the Yellow River
+    // Bohai Inland Sea (渤海) — eastern inner gulf receiving the Yellow River and Yi-Luo
     id: 'bohai-sea',
     center: [29, -7],
     rx: 7.4,
@@ -54,10 +56,11 @@ export const INLAND_SEA_BASINS: readonly InlandSeaSpec[] = [
 
 /**
  * Canonical Shan Hai Jing Sacred Rivers (名川) winding with organic S-curve meanders
- * through mountain valleys and terminating strictly at true coastlines or inland seas
- * (never crossing open sea).
+ * through mountain valleys across both the Inner Continent and Outer Wilderness Lands,
+ * terminating cleanly at true coastlines, inland seas, or river confluences.
  */
 export const RIVER_HYDROLOGY_SPECS: readonly RiverHydrologySpec[] = [
+  // ================= INNER CONTINENT RIVERS (11) =================
   {
     // Yellow River (河水): Kunlun NE flank -> Youze Marsh -> Central-North Valley -> Bohai Gulf -> Eastern Sea
     id: 'yellow-river',
@@ -122,6 +125,321 @@ export const RIVER_HYDROLOGY_SPECS: readonly RiverHydrologySpec[] = [
     carveDepth: 2.25,
     colorHex: '#2C5264',
   },
+  {
+    // Yi & Luo Rivers (伊洛之水): Central plains south of Pingfeng (Jiaochong), past Hua She, Ming She & Manqu -> Bohai
+    id: 'yi-luo-river',
+    waypoints: [
+      [-12.0, 10.3],
+      [-7.5, 10.6],
+      [0.0, 6.8],
+      [6.2, 5.4],
+      [13.5, 8.0],
+      [18.2, 3.4],
+      [22.5, -1.2],
+      [27.2, -5.0],
+    ],
+    width: 1.75,
+    carveDepth: 1.95,
+    colorHex: '#4E8285',
+  },
+  {
+    // Hu Water (湖水): Issues north of Taolin Forest & Denglin Grove, flows north into the Yellow River
+    id: 'hu-water',
+    waypoints: [
+      [-7.2, 1.5],
+      [-7.6, -5.5],
+      [-7.6, -12.5],
+      [-7.0, -19.2],
+    ],
+    width: 1.45,
+    carveDepth: 1.85,
+    colorHex: '#5D8E7A',
+    confluenceRiverId: 'yellow-river',
+  },
+  {
+    // Ying River (英水): South of Mount Qingqiu -> flows south past Chiru into Southern Sea
+    id: 'ying-river',
+    waypoints: [
+      [2.0, 29.5],
+      [2.2, 34.5],
+      [1.8, 38.8],
+      [1.2, 42.2],
+      [0.5, 43.8],
+      [-0.1, 45.2],
+    ],
+    width: 1.55,
+    carveDepth: 1.9,
+    colorHex: '#3B7B74',
+  },
+  {
+    // Cinnabar / Dan River (丹水): Rises from Mount Danxue, flows south into the Southern Sea
+    id: 'cinnabar-river',
+    waypoints: [
+      [19.5, 30.5],
+      [19.6, 33.0],
+      [20.0, 35.0],
+      [20.6, 36.6],
+      [21.3, 38.0],
+    ],
+    width: 1.5,
+    carveDepth: 1.9,
+    colorHex: '#B65848',
+  },
+  {
+    // Guai River (怪水): Mount Niuyang & Xuan Gui -> flows east into the Southeastern Sea
+    id: 'guai-river',
+    waypoints: [
+      [9.2, 36.8],
+      [12.5, 37.4],
+      [16.2, 37.8],
+      [17.8, 38.1],
+      [19.3, 38.4],
+    ],
+    width: 1.48,
+    carveDepth: 1.88,
+    colorHex: '#3E7A82',
+  },
+  {
+    // Huan River (环水): Issues from Mount Taishan (Dongshan Jing), flows southeast into the Eastern Sea
+    id: 'huan-river',
+    waypoints: [
+      [38.8, 13.5],
+      [40.6, 14.8],
+      [41.5, 15.5],
+      [42.8, 16.6],
+      [44.0, 17.7],
+    ],
+    width: 1.45,
+    carveDepth: 1.85,
+    colorHex: '#4B8B8A',
+  },
+  {
+    // Qiao River (谯水): Rises at Mount Qiaoming -> flows west into the Northern Sea
+    id: 'qiao-river',
+    waypoints: [
+      [-6.0, -40.2],
+      [-12.5, -42.0],
+      [-18.8, -42.2],
+      [-21.8, -42.2],
+      [-24.0, -42.2],
+    ],
+    width: 1.55,
+    carveDepth: 1.92,
+    colorHex: '#376278',
+  },
+  {
+    // Guan River (观水): Issues from Mount Taiqi -> flows west through Shifting Sands into Western Sea
+    id: 'guan-river',
+    waypoints: [
+      [-42.0, -13.0],
+      [-45.8, -13.0],
+      [-48.4, -13.1],
+      [-51.1, -13.2],
+      [-52.6, -13.3],
+    ],
+    width: 1.35,
+    carveDepth: 1.0,
+    colorHex: '#4E7D86',
+  },
+
+  // ================= OUTER WILDERNESS RIVERS (13) =================
+  {
+    // Great River / Changjiang (江水): Rises on Mount Min, flows northeast past Mount Dongting -> Southern Sea
+    id: 'great-river',
+    waypoints: [
+      [-26.5, 144.0],
+      [-29.2, 135.0],
+      [-30.2, 124.0],
+      [-29.5, 112.0],
+      [-29.2, 102.0],
+      [-25.8, 93.5],
+      [-23.2, 87.5],
+    ],
+    width: 2.4,
+    carveDepth: 2.28,
+    colorHex: '#33757D',
+  },
+  {
+    // Xiang River (湘水): Flows north of Si Rhino & Mount Cangwu past Mount Dongting -> Southern Sea
+    id: 'xiang-river',
+    waypoints: [
+      [-15.0, 107.0],
+      [-20.5, 103.5],
+      [-25.5, 98.0],
+      [-31.2, 92.5],
+      [-33.8, 85.2],
+    ],
+    width: 1.85,
+    carveDepth: 2.05,
+    colorHex: '#3D8882',
+  },
+  {
+    // Outer Southern Red Water (南荒赤水): Between Shuangshuang (W) & Cangwu (E), past Sanzhu Tree & east of Yanhuo -> Southern Sea
+    id: 'outer-red-river',
+    waypoints: [
+      [-27.2, 116.5],
+      [-26.8, 122.5],
+      [-19.0, 123.5],
+      [-9.5, 120.2],
+      [-3.5, 119.5],
+      [2.8, 123.5],
+      [4.2, 135.5],
+      [4.6, 146.0],
+      [4.8, 153.2],
+    ],
+    width: 2.05,
+    carveDepth: 2.15,
+    colorHex: '#A64E3E',
+  },
+  {
+    // Yu River (郁水): Flows east north of Diaoti Country into the Southeastern Outer Sea
+    id: 'yu-river',
+    waypoints: [
+      [16.0, 127.0],
+      [27.0, 128.5],
+      [40.0, 128.0],
+      [53.0, 127.2],
+      [65.5, 125.8],
+      [71.8, 124.8],
+      [76.2, 124.2],
+    ],
+    width: 1.75,
+    carveDepth: 1.98,
+    colorHex: '#3A7B72',
+  },
+  {
+    // Zegeng & Pang Rivers (泽更·滂水): Issues from Mount Luwu, flows southward to Pang Bay -> Southern Sea
+    id: 'zegeng-river',
+    waypoints: [
+      [-4.5, 105.5],
+      [4.0, 108.5],
+      [14.0, 112.0],
+      [20.2, 130.0],
+      [21.9, 136.5],
+      [23.5, 141.8],
+    ],
+    width: 1.7,
+    carveDepth: 1.95,
+    colorHex: '#467D84',
+  },
+  {
+    // Rong Water (荣水): Southwestern Outer Wilderness stream ending beside Ehuang & Mount Buting
+    id: 'rong-water',
+    waypoints: [
+      [-51.0, 113.0],
+      [-52.0, 122.0],
+      [-52.5, 131.0],
+      [-57.5, 139.0],
+      [-63.2, 143.2],
+    ],
+    width: 1.65,
+    carveDepth: 1.92,
+    colorHex: '#4C7A82',
+  },
+  {
+    // Outer Northern Black River (幽都黑水): Issues from Mount Youdu into the Northern Sea
+    id: 'black-river-north',
+    waypoints: [
+      [-2.6, -112.5],
+      [-7.5, -107.0],
+      [-11.5, -101.5],
+      [-14.2, -96.5],
+    ],
+    width: 1.95,
+    carveDepth: 2.08,
+    colorHex: '#254354',
+  },
+  {
+    // Lian River (㶌水): Issues from Mount Wangwu, flows northwest toward Great Northern Shore & Marsh
+    id: 'lian-river',
+    waypoints: [
+      [11.0, -118.5],
+      [14.2, -125.5],
+      [15.2, -133.5],
+      [13.5, -141.5],
+      [7.5, -147.5],
+      [-1.5, -151.2],
+      [-4.5, -153.5],
+    ],
+    width: 1.7,
+    carveDepth: 1.95,
+    colorHex: '#356074',
+  },
+  {
+    // Sheng River (绳水): Issues from Mount Jieshi, flows east into the Northeastern Sea
+    id: 'sheng-river',
+    waypoints: [
+      [75.5, -94.0],
+      [78.5, -93.6],
+      [81.8, -92.8],
+      [83.9, -92.1],
+      [85.7, -91.7],
+    ],
+    width: 1.6,
+    carveDepth: 1.92,
+    colorHex: '#3D6F7D',
+  },
+  {
+    // Jishi Yellow River (积石河水): Pours west past Mount Jishi through the Great Western Desert -> Outer Western Sea
+    id: 'jishi-yellow-river',
+    waypoints: [
+      [-94.0, -47.5],
+      [-104.0, -49.2],
+      [-118.0, -50.2],
+      [-134.0, -49.0],
+      [-146.5, -48.2],
+      [-154.2, -48.0],
+    ],
+    width: 2.1,
+    carveDepth: 2.15,
+    colorHex: '#B6914B',
+  },
+  {
+    // Jianghan River (匠韩之水): Issues from Mount Guanti, flows west through NW sands -> Outer Western Sea
+    id: 'jianghan-river',
+    waypoints: [
+      [-116.5, -70.5],
+      [-123.5, -67.5],
+      [-131.5, -65.2],
+      [-139.0, -64.3],
+      [-145.0, -64.0],
+      [-150.5, -64.0],
+    ],
+    width: 1.75,
+    carveDepth: 1.98,
+    colorHex: '#3E6B7B',
+  },
+  {
+    // Zhuoyu River (浊浴之水): Issues from Mount Yin (Tiangou), flows south -> Western Sea bay
+    id: 'zhuoyu-river',
+    waypoints: [
+      [-98.5, -21.5],
+      [-100.5, -14.0],
+      [-102.0, -6.5],
+      [-101.2, -1.0],
+      [-99.8, 1.8],
+      [-98.4, 3.8],
+    ],
+    width: 1.65,
+    carveDepth: 1.92,
+    colorHex: '#4F7B82',
+  },
+  {
+    // Sweet Water (甘水): Flows through Tang Valley beside Fusang, Xihe & Tianwu -> Eastern Sea
+    id: 'sweet-water',
+    waypoints: [
+      [123.5, 33.5],
+      [121.0, 40.5],
+      [122.0, 47.5],
+      [126.0, 50.8],
+      [131.5, 51.4],
+      [134.1, 51.0],
+      [135.9, 50.6],
+    ],
+    width: 1.75,
+    carveDepth: 1.98,
+    colorHex: '#4A968A',
+  },
 ];
 
 /**
@@ -179,7 +497,7 @@ export const SHIFTING_SANDS_SPEC: RiverHydrologySpec = {
   colorHex: '#C99A49',
 };
 
-// Pre-sample smooth Catmull-Rom polyline points for fast, deterministic terrain carving
+// Pre-sample smooth Catmull-Rom polyline points grouped per river with an AABB early-exit
 interface SampledRiverSegment {
   ax: number;
   az: number;
@@ -191,6 +509,15 @@ interface SampledRiverSegment {
   halfWidth: number;
   carveDepth: number;
   tMid: number;
+}
+
+interface SampledRiverGroup {
+  id: string;
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  segments: readonly SampledRiverSegment[];
 }
 
 function catmullRom1D(p0: number, p1: number, p2: number, p3: number, t: number): number {
@@ -239,10 +566,17 @@ export function sampleRiverCenterline(
   return pts;
 }
 
-const CARVE_SEGMENTS: readonly SampledRiverSegment[] = (() => {
-  const segs: SampledRiverSegment[] = [];
+const CARVE_RIVER_GROUPS: readonly SampledRiverGroup[] = (() => {
+  const groups: SampledRiverGroup[] = [];
   for (const spec of RIVER_HYDROLOGY_SPECS) {
     const pts = sampleRiverCenterline(spec.waypoints, 6);
+    const segs: SampledRiverSegment[] = [];
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+    let maxOuter = 0;
+
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i];
       const b = pts[i + 1];
@@ -252,6 +586,15 @@ const CARVE_SEGMENTS: readonly SampledRiverSegment[] = (() => {
       if (lenSq < 1e-6) continue;
       const tMid = (a.t + b.t) * 0.5;
       const widthScale = 0.62 + Math.pow(tMid, 0.72) * 0.62;
+      const halfWidth = spec.width * 0.5 * widthScale;
+      const outer = halfWidth * 2.25 * 1.25;
+      if (outer > maxOuter) maxOuter = outer;
+
+      minX = Math.min(minX, a.x, b.x);
+      maxX = Math.max(maxX, a.x, b.x);
+      minZ = Math.min(minZ, a.z, b.z);
+      maxZ = Math.max(maxZ, a.z, b.z);
+
       segs.push({
         ax: a.x,
         az: a.z,
@@ -260,14 +603,48 @@ const CARVE_SEGMENTS: readonly SampledRiverSegment[] = (() => {
         abx,
         abz,
         lenSq,
-        halfWidth: spec.width * 0.5 * widthScale,
+        halfWidth,
         carveDepth: spec.carveDepth,
         tMid,
       });
     }
+
+    const pad = maxOuter + 20.0;
+    groups.push({
+      id: spec.id,
+      minX: minX - pad,
+      maxX: maxX + pad,
+      minZ: minZ - pad,
+      maxZ: maxZ + pad,
+      segments: segs,
+    });
   }
-  return segs;
+  return groups;
 })();
+
+const RIVER_GROUP_BY_ID: Readonly<Record<string, SampledRiverGroup>> = Object.fromEntries(
+  CARVE_RIVER_GROUPS.map((g) => [g.id, g]),
+);
+
+/**
+ * Returns minimum horizontal distance from (x, z) to a specific river's sampled centerline.
+ */
+export function getDistanceToRiver(riverId: string, x: number, z: number): number {
+  const group = RIVER_GROUP_BY_ID[riverId];
+  if (!group) return Infinity;
+  let minDist = Infinity;
+  for (let i = 0; i < group.segments.length; i++) {
+    const s = group.segments[i];
+    const apx = x - s.ax;
+    const apz = z - s.az;
+    const proj = Math.max(0, Math.min(1, (apx * s.abx + apz * s.abz) / s.lenSq));
+    const cx = s.ax + s.abx * proj;
+    const cz = s.az + s.abz * proj;
+    const dist = Math.hypot(x - cx, z - cz);
+    if (dist < minDist) minDist = dist;
+  }
+  return minDist;
+}
 
 const SHIFTING_SANDS_SEGMENTS: readonly SampledRiverSegment[] = (() => {
   const segs: SampledRiverSegment[] = [];
@@ -381,27 +758,35 @@ export function getRiverCarveAndBank(x: number, z: number): {
   let maxBank = 0;
   let minDist = Infinity;
 
-  for (let i = 0; i < CARVE_SEGMENTS.length; i++) {
-    const s = CARVE_SEGMENTS[i];
-    const apx = x - s.ax;
-    const apz = z - s.az;
-    const proj = Math.max(0, Math.min(1, (apx * s.abx + apz * s.abz) / s.lenSq));
-    const cx = s.ax + s.abx * proj;
-    const cz = s.az + s.abz * proj;
-    const dist = Math.hypot(x - cx, z - cz);
+  for (let gIdx = 0; gIdx < CARVE_RIVER_GROUPS.length; gIdx++) {
+    const group = CARVE_RIVER_GROUPS[gIdx];
+    if (x < group.minX || x > group.maxX || z < group.minZ || z > group.maxZ) {
+      continue;
+    }
 
-    if (dist < minDist) minDist = dist;
+    const segs = group.segments;
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      const apx = x - s.ax;
+      const apz = z - s.az;
+      const proj = Math.max(0, Math.min(1, (apx * s.abx + apz * s.abz) / s.lenSq));
+      const cx = s.ax + s.abx * proj;
+      const cz = s.az + s.abz * proj;
+      const dist = Math.hypot(x - cx, z - cz);
 
-    const outerRadius = s.halfWidth * 2.25;
-    if (dist < outerRadius) {
-      const headwaterFade = smoothstep(0.0, 0.08, s.tMid);
-      // Flat-bottomed U-shaped river channel with crisp, steep sculpted bank walls
-      const channelProfile = 1 - smoothstep(s.halfWidth * 0.72, outerRadius, dist);
-      const depth = s.carveDepth * channelProfile * (0.48 + 0.52 * headwaterFade);
-      if (depth > maxCarve) maxCarve = depth;
+      if (dist < minDist) minDist = dist;
 
-      const bank = (1 - smoothstep(s.halfWidth * 0.75, outerRadius * 1.18, dist)) * (0.45 + 0.55 * headwaterFade);
-      if (bank > maxBank) maxBank = bank;
+      const outerRadius = s.halfWidth * 2.25;
+      if (dist < outerRadius) {
+        const headwaterFade = smoothstep(0.0, 0.08, s.tMid);
+        // Flat-bottomed U-shaped river channel with crisp, steep sculpted bank walls
+        const channelProfile = 1 - smoothstep(s.halfWidth * 0.72, outerRadius, dist);
+        const depth = s.carveDepth * channelProfile * (0.48 + 0.52 * headwaterFade);
+        if (depth > maxCarve) maxCarve = depth;
+
+        const bank = (1 - smoothstep(s.halfWidth * 0.75, outerRadius * 1.18, dist)) * (0.45 + 0.55 * headwaterFade);
+        if (bank > maxBank) maxBank = bank;
+      }
     }
   }
 

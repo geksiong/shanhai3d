@@ -96,7 +96,7 @@ test('filterEntities searches English, Chinese, archetype, Classic division, and
     { searchQuery: '', realm: 'all', archetype: 'water', classic: 'all', discovery: 'all' },
     [],
   );
-  assert.equal(byWaters.length, 13);
+  assert.equal(byWaters.length, 34);
 
   const mountainsDiv = filterEntities(
     SHAN_HAI_ENTITIES,
@@ -113,7 +113,7 @@ test('filterEntities searches English, Chinese, archetype, Classic division, and
     { searchQuery: '', realm: 'all', archetype: 'all', classic: 'div:wilderness', discovery: 'all' },
     [],
   );
-  assert.equal(mountainsDiv.length + seasDiv.length + wildernessDiv.length, 324);
+  assert.equal(mountainsDiv.length + seasDiv.length + wildernessDiv.length, 345);
   assert.ok(mountainsDiv.length > 0 && seasDiv.length > 0 && wildernessDiv.length > 0);
 
   // Scroll filter surfaces cross-cited entities (e.g. Mount Buzhou cites 西次三经 · 大荒西经)
@@ -210,7 +210,7 @@ test('computeProgress tallies deities, beasts, lands, waters, cardinal direction
   progress = markEntityDiscovered(progress, 'boyi');
 
   const summary = computeProgress(SHAN_HAI_ENTITIES, progress);
-  assert.equal(summary.totalCount, 324);
+  assert.equal(summary.totalCount, 345);
   assert.equal(summary.discoveredCount, 5);
   assert.equal(summary.favoriteCount, 1);
   assert.equal(summary.deitiesDiscovered, 1);
@@ -222,13 +222,13 @@ test('computeProgress tallies deities, beasts, lands, waters, cardinal direction
   assert.equal(summary.watersDiscovered, 1);
   assert.equal(summary.creaturesTotal, 199);
   assert.equal(summary.locationsTotal, 112);
-  assert.equal(summary.watersTotal, 13);
-  assert.equal(summary.percentage, Math.round((5 / 324) * 100));
+  assert.equal(summary.watersTotal, 34);
+  assert.equal(summary.percentage, Math.round((5 / 345) * 100));
 
   assert.equal(summary.byClassic.length, 3);
   assert.equal(
     summary.byClassic.reduce((acc, c) => acc + c.total, 0),
-    324,
+    345,
   );
   assert.equal(
     summary.byClassic.reduce((acc, c) => acc + c.discovered, 0),

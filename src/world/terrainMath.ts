@@ -116,7 +116,7 @@ export const INNER_CONTINENT_PEAKS: readonly MountainPeakSpec[] = [
   { x: 38.0, z: 12.0, height: 9.8, radius: 6.4, sharpness: 2.15 }, // Mount Taishan (东山经 · 泰山)
   { x: 22.0, z: 26.0, height: 4.0, radius: 7.6, sharpness: 1.2 }, // Qizhong Owl foothill
   { x: -8.0, z: -32.0, height: 4.0, radius: 7.6, sharpness: 1.2 }, // Baiye Pheasant steppe
-  { x: -20.0, z: 38.0, height: 4.0, radius: 7.6, sharpness: 1.2 }, // Jiaochong southern terrace
+  { x: -12.0, z: -1.0, height: 4.3, radius: 5.5, sharpness: 1.35 }, // Jiaochong — Mount Pingfeng above Yi & Luo valleys
 
   // Immortal Chronicles Pack — 1 Inner Continent Peak
   { x: -40.0, z: -2.0, height: 7.8, radius: 5.8, sharpness: 2.08 }, // Mount Qianlai / Xianyang (钱来之山 · 羬羊)
@@ -189,7 +189,8 @@ const BASE_OUTER_CONTINENT_SHELVES: readonly MountainPeakSpec[] = [
   { x: -10.0, z: -87.0, height: 3.8, radius: 18.5, sharpness: 1.15 },
   { x: 14.0, z: -88.0, height: 3.8, radius: 18.5, sharpness: 1.15 },
   { x: 24.0, z: -82.0, height: 3.7, radius: 14.0, sharpness: 1.15 },
-  { x: -38.0, z: 92.0, height: 3.75, radius: 13.0, sharpness: 1.18 }, // Houji–Duguang southern terrace
+  { x: -38.0, z: 92.0, height: 3.75, radius: 14.5, sharpness: 1.18 }, // Houji–Duguang southern terrace
+  { x: -28.0, z: 100.0, height: 3.75, radius: 12.0, sharpness: 1.16 }, // Shuangshuang western Red-Water shelf
   { x: 16.0, z: 80.0, height: 3.65, radius: 12.0, sharpness: 1.18 }, // Guilin–Pierced-Chest southern isle chain
   { x: -42.0, z: -90.0, height: 3.75, radius: 12.5, sharpness: 1.18 }, // Yanwei NW cape
   { x: 95.0, z: 42.0, height: 3.65, radius: 11.5, sharpness: 1.18 }, // Heichi eastern island
@@ -278,7 +279,7 @@ const BASE_OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   // ================= MYTHIC PANTHEON: 11 OUTER SITES =================
   { x: 82.0, z: -32.0, height: 4.2, radius: 10.4, sharpness: 1.2 }, // Di Jun — Dawn Sea terrace
   { x: 112.0, z: 22.0, height: 4.1, radius: 10.2, sharpness: 1.18 }, // Houyi — Eastern Archers' terrace
-  { x: 18.0, z: 106.0, height: 3.9, radius: 11.0, sharpness: 1.15 }, // Fire-Eating Country
+  { x: -1.0, z: 107.0, height: 3.9, radius: 11.2, sharpness: 1.15 }, // Fire-Eating Country
   { x: -16.0, z: 86.0, height: 9.4, radius: 8.8, sharpness: 2.05 }, // Mount Cangwu
   { x: -20.0, z: 104.0, height: 4.2, radius: 10.6, sharpness: 1.2 }, // Yandi — Flame Emperor southern plain
   { x: -86.0, z: -19.0, height: 3.95, radius: 11.2, sharpness: 1.15 }, // Country of Xuanyuan
@@ -357,7 +358,7 @@ const BASE_OUTER_ISLAND_PEAKS: readonly MountainPeakSpec[] = [
   { x: -45.0, z: 111.0, height: 7.8, radius: 7.6, sharpness: 2.02 }, // Ehuang — Mount Buting (不庭之山 · 娥皇)
   { x: -46.0, z: 98.0, height: 7.8, radius: 7.6, sharpness: 2.02 }, // Huahuai — Mount Yaoguang (尧光之山 · 猾褢)
   { x: -40.0, z: 69.0, height: 4.15, radius: 10.0, sharpness: 1.18 }, // Lei Civet southern meadow
-  { x: 19.0, z: 78.0, height: 3.95, radius: 10.2, sharpness: 1.15 }, // Shuangshuang — Azure Beasts (双双)
+  { x: -30.0, z: 100.0, height: 4.0, radius: 11.2, sharpness: 1.15 }, // Shuangshuang — Azure Beasts (west of Red Water)
   { x: -3.0, z: 88.0, height: 3.95, radius: 11.0, sharpness: 1.15 }, // Sanzhu Tree — Pearl-Leaved Cypress (三株树)
   { x: 43.0, z: 108.0, height: 3.9, radius: 11.0, sharpness: 1.15 }, // Three-Miao Country (三苗国)
   { x: -4.0, z: 120.0, height: 4.2, radius: 10.2, sharpness: 1.2 }, // Yu'er — Southern Abyss plain
@@ -637,22 +638,22 @@ export function getTerrainHeight(x: number, z: number): number {
   const uncarved = getUncarvedTerrainHeight(x, z);
   let h = uncarved;
 
-  // Carve inland seas and river valleys inside the Inner Continent
+  // Carve inland seas inside the Inner Continent
   const rSq = x * x + z * z;
-  if (rSq < 60 * 60) {
-    const inland = getInlandSeaInfluence(x, z);
-    if (inland.carveDepth > 0) {
-      h -= inland.carveDepth;
-    }
+  const inland = rSq < 60 * 60
+    ? getInlandSeaInfluence(x, z)
+    : { carveDepth: 0, shoreFactor: 0, insideBasin: false };
+  if (inland.carveDepth > 0) {
+    h -= inland.carveDepth;
+  }
 
-    const river = getRiverCarveAndBank(x, z);
-    if (river.carveDepth > 0) {
-      const radial = Math.sqrt(rSq);
-      const inlandFloor = !inland.insideBasin && uncarved > 0.55
-        ? 0.14 * (1 - smoothstep(32, 56.0, radial))
-        : -2.5;
-      h = Math.max(inlandFloor, h - river.carveDepth);
-    }
+  // Carve directional river valleys across BOTH the Inner Continent and Outer Wilderness Lands
+  const river = getRiverCarveAndBank(x, z);
+  if (river.carveDepth > 0) {
+    const inlandFloor = !inland.insideBasin && uncarved > 0.45
+      ? 0.14 * smoothstep(0.45, 0.95, uncarved)
+      : -2.5;
+    h = Math.max(inlandFloor, h - river.carveDepth);
   }
 
   // Apply Shifting Sands desert trough (inner continent stream) and subtle wind-blown dune ripples across western desert plains
@@ -713,8 +714,8 @@ export function getTerrainColor(x: number, z: number, height: number): [number, 
     b = 0.33 * (1 - t) + 0.63 * t + ridgeShade * 0.5;
   }
 
-  // Blend crisp sculpted earth banks & wet riverbed silt inside Inner Continent
-  if (height >= -0.2 && x * x + z * z < 60 * 60) {
+  // Blend crisp sculpted earth banks & wet riverbed silt across both Inner Continent and Outer Wilderness
+  if (height >= -0.2) {
     const river = getRiverCarveAndBank(x, z);
     if (river.bankFactor > 0.04) {
       const bf = Math.min(0.85, river.bankFactor * 0.78);
@@ -727,12 +728,14 @@ export function getTerrainColor(x: number, z: number, height: number): [number, 
       b = b * (1 - bf) + bankB * bf;
     }
 
-    const inland = getInlandSeaInfluence(x, z);
-    if (inland.shoreFactor > 0.05 && height < 1.6) {
-      const sf = inland.shoreFactor * 0.48;
-      r = r * (1 - sf) + 0.59 * sf;
-      g = g * (1 - sf) + 0.52 * sf;
-      b = b * (1 - sf) + 0.35 * sf;
+    if (x * x + z * z < 60 * 60) {
+      const inland = getInlandSeaInfluence(x, z);
+      if (inland.shoreFactor > 0.05 && height < 1.6) {
+        const sf = inland.shoreFactor * 0.48;
+        r = r * (1 - sf) + 0.59 * sf;
+        g = g * (1 - sf) + 0.52 * sf;
+        b = b * (1 - sf) + 0.35 * sf;
+      }
     }
   }
 

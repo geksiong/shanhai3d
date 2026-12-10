@@ -403,13 +403,13 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
       'Traditional legendary patron of the Shan Hai Jing and archetype of selfless civic engineering.',
   },
 
-  // ================= NESTED IN MOUNT YOUDU (1) =================
+  // ================= NESTED IN ZHULONG (1 — West of Rouli) =================
   {
     id: 'one-eyed-country',
     catalogNumber: 'SHJ-WL13',
     packId: 'wilderness-legends',
     placementMode: 'nested',
-    parentHubId: 'mount-youdu',
+    parentHubId: 'zhulong',
     nameEn: 'One-Eyed Country',
     nameZh: '一目国',
     pinyin: 'Yīmù Guó',
@@ -422,9 +422,9 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
     accentHex: '#425A6B',
     omenOrNature: 'Northern Frontier Clan with a Single Central Eye',
     summary:
-      'A famed northern kingdom near Mount Youdu descended from the Wei clan, whose people bear a single luminous eye centered in their brow.',
+      'A famed northern kingdom west of Rouli Country descended from the Wei clan, whose people bear a single luminous eye centered in their brow.',
     historicalDescription: [
-      'Positioned along the stark northern rim near Mount Youdu, the One-Eyed Country (Yimu Guo) is described in both the Overseas Northern Classic and the Great Wilderness North—where they are noted as grain-eaters of the Wei surname.',
+      'Positioned along the stark northwestern rim west of Rouli Country near Mount Zhangwei, the One-Eyed Country (Yimu Guo) is described in both the Overseas Northern Classic and the Great Wilderness North—where they are noted as grain-eaters of the Wei surname.',
       'Comparative mythologists often note the intriguing Eurasian parallel between the One-Eyed people of the northern steppes in the Shan Hai Jing and the Arimaspians described by Herodotus.',
     ],
     originalChinese:
@@ -432,7 +432,7 @@ export const WILDERNESS_LEGENDS_RAW_ENTITIES: readonly ShanHaiEntity[] = [
     englishTranslation:
       'The One-Eyed Country lies to its east; a single eye rests in the center of each face. Another account says they are of the Wei surname, descendants of Shaohao, who nourish themselves on millet.',
     appearanceOrGeography:
-      'Stark slate-roofed frontier hall tucked against the northern flank of Mount Youdu.',
+      'Stark slate-roofed frontier hall tucked against the western flank of Mount Zhangwei west of Rouli Country.',
     culturalSignificance:
       'Celebrated northern marvel of comparative Eurasian steppe ethnography and classical woodblocks.',
   },

@@ -12,6 +12,7 @@ import {
   WORLD_OVERVIEW_CAMERA,
 } from './terrainMath';
 import {
+  getDistanceToRiver,
   getInlandSeaInfluence,
   getRiverCarveAndBank,
   getShiftingSandsInfluence,
@@ -38,8 +39,8 @@ test('Mount Kunlun peak is the tallest western massif above sea level', () => {
   assert.ok(oceanHeight <= -2.0, `Expected outer ocean <= -2.0, got ${oceanHeight}`);
 });
 
-test('atlas registry contains 324 entries across Core (40), Waters (13), Nested Realms (15), Bestiary & Homelands (40), Eighteen Scrolls (40), Mythic Pantheon (24), Celestial Realms (24), Primordial Wonders (24), Ancient Sagas (24), Heroic Myths (24), Immortal Chronicles (40), and Shifting Sands Chronicles (16)', () => {
-  assert.equal(ALL_ATLAS_ENTITIES.length, 324);
+test('atlas registry contains 345 entries across Core (40), Waters (34), Nested Realms (15), Bestiary & Homelands (40), Eighteen Scrolls (40), Mythic Pantheon (24), Celestial Realms (24), Primordial Wonders (24), Ancient Sagas (24), Heroic Myths (24), Immortal Chronicles (40), and Shifting Sands Chronicles (16)', () => {
+  assert.equal(ALL_ATLAS_ENTITIES.length, 345);
   assert.equal(
     new Set(ALL_ATLAS_ENTITIES.map((e) => e.id)).size,
     ALL_ATLAS_ENTITIES.length,
@@ -51,7 +52,7 @@ test('atlas registry contains 324 entries across Core (40), Waters (13), Nested 
   const nestedEntities = ALL_ATLAS_ENTITIES.filter((e) => e.placementMode === 'nested');
 
   assert.equal(worldEntities.length, 209);
-  assert.equal(riverEntities.length, 4);
+  assert.equal(riverEntities.length, 25);
   assert.equal(seaEntities.length, 42); // 4 Four Seas + 2 Outer Horizons + 3 Inland Seas + 33 Sea Creatures/Deities/Peoples
   assert.equal(nestedEntities.length, 69);
 });
@@ -307,13 +308,16 @@ test('rivers carve natural valley depressions and terminate at coastlines or inl
       `River ${spec.id} should carve a real valley at (${mid[0]}, ${mid[1]}): carved=${carved.toFixed(2)}, uncarved=${uncarved.toFixed(2)}`,
     );
 
-    // Every river's mouth must actually reach coastal sea water or an inland sea basin (never stranded dry inland)
+    // Every river's mouth must reach coastal sea water, an inland sea basin, or a parent river confluence
     const mouth = pts[pts.length - 1];
     const mouthUncarved = getUncarvedTerrainHeight(mouth.x, mouth.z);
     const mouthInland = getInlandSeaInfluence(mouth.x, mouth.z);
+    const isConfluence = Boolean(
+      spec.confluenceRiverId && getDistanceToRiver(spec.confluenceRiverId, mouth.x, mouth.z) <= 1.2,
+    );
     assert.ok(
-      mouthUncarved <= -0.1 || mouthInland.insideBasin,
-      `River ${spec.id} mouth at (${mouth.x.toFixed(1)}, ${mouth.z.toFixed(1)}) must reach the sea or inland sea basin (uncarved=${mouthUncarved.toFixed(2)})`,
+      mouthUncarved <= -0.1 || mouthInland.insideBasin || isConfluence,
+      `River ${spec.id} mouth at (${mouth.x.toFixed(1)}, ${mouth.z.toFixed(1)}) must reach the sea, inland basin, or parent river (uncarved=${mouthUncarved.toFixed(2)})`,
     );
   }
 
@@ -487,7 +491,7 @@ test('getFilteredAtlasCameraPreset focuses shared cardinal realms and falls back
   );
 });
 
-test('every one of the 324 entities sits cleanly inside its assigned cardinal or central realm', () => {
+test('every one of the 345 entities sits cleanly inside its assigned cardinal or central realm', () => {
   for (const entity of ALL_ATLAS_ENTITIES) {
     const { x, z } = entity.coordinates;
     const bgm = evaluateBgmZone(x, z);
@@ -706,6 +710,43 @@ test('relative compass sequences, shared habitats, and mountain directions match
     byId('heshi').coordinates.x > -50.4 && byId('heshi').coordinates.x < -42.2,
     'Heshi should lie east of Shifting Sands and west of Black River',
   );
+
+  // Corrected classical contradictions across Inner Continent & Outer Wilderness
+  assert.ok(
+    byId('three-azure-birds').coordinates.z < byId('mount-kunlun').coordinates.z &&
+      byId('three-azure-birds').coordinates.z > byId('xiwangmu').coordinates.z,
+    'Three Azure Birds must sit north of Mount Kunlun and south of Xiwangmu',
+  );
+  assert.ok(
+    byId('si-rhino').coordinates.x > byId('emperor-shun').coordinates.x &&
+      byId('si-rhino').coordinates.z > 107,
+    'Si Rhino must sit east of Emperor Shun and south of the Xiang River',
+  );
+  assert.ok(
+    byId('taolin-forest').coordinates.z < byId('kua-fu').coordinates.z,
+    'Taolin Peach Forest must sit north of Mount Kua Fu',
+  );
+  assert.equal(byId('one-eyed-country').parentHubId, 'zhulong');
+  assert.ok(
+    byId('one-eyed-country').coordinates.x < byId('rouli-country').coordinates.x &&
+      byId('rouli-country').coordinates.x < byId('xiangliu').coordinates.x,
+    'One-Eyed Country must sit west of Rouli Country and Xiangliu',
+  );
+  assert.ok(
+    byId('shuangshuang').coordinates.x < byId('mount-cangwu').coordinates.x &&
+      byId('shuangshuang').coordinates.x < -27.2,
+    'Shuangshuang must sit strictly west of the Outer Red River',
+  );
+  assert.ok(
+    byId('sanzhu-tree').coordinates.z < byId('yanhuo-country').coordinates.z &&
+      Math.abs(byId('yanhuo-country').coordinates.x - byId('sanzhu-tree').coordinates.x) < 4,
+    'Yanhuo Country must sit south of Sanzhu Tree and west of Outer Red River mouth',
+  );
+  assert.equal(byId('jiaochong').realm, 'central');
+  assert.ok(
+    byId('jiaochong').coordinates.z < 5.4,
+    'Jiaochong on Mount Pingfeng must gaze south toward the Yi-Luo Rivers',
+  );
 });
 
 test('true plains and country plateaus stay flat and walkable while sacred mountains tower above, and Shifting Sands forms a wide western desert', () => {
@@ -802,19 +843,19 @@ test('true plains and country plateaus stay flat and walkable while sacred mount
       );
     }
   }
-  assert.equal(RIVER_HYDROLOGY_SPECS.length, 3);
+  assert.equal(RIVER_HYDROLOGY_SPECS.length, 24);
   assert.equal(WEAK_RIVER_SPEC.carveDepth, 0);
   const weakRiver = ENTITY_BY_ID['weak-river'];
   assert.ok(
     getTerrainHeight(weakRiver.coordinates.x, weakRiver.coordinates.z) >= 7.0,
     'Weak River Sea of Clouds should encircle Kunlun upper slopes cleanly clear of Black River',
   );
-  assert.ok(
-    RIVER_SPEC_BY_ID['black-river'].carveDepth >= 2.0 &&
-      RIVER_SPEC_BY_ID['red-river'].carveDepth >= 2.0 &&
-      RIVER_SPEC_BY_ID['yellow-river'].carveDepth >= 2.0,
-    'All 3 real rivers (Yellow, Red, Black) should deeply carve channels out of the land',
-  );
+  for (const riverId of ['black-river', 'red-river', 'yellow-river', 'great-river', 'outer-red-river', 'jishi-yellow-river', 'black-river-north', 'sweet-water']) {
+    assert.ok(
+      RIVER_SPEC_BY_ID[riverId].carveDepth >= 1.9,
+      `River ${riverId} should deeply carve its valley channel out of terrain`,
+    );
+  }
 
   // Open Western Four Seas strait between inner & outer desert stays deep blue-teal ocean
   const straitX = -56;

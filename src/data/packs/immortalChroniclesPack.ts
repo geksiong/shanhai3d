@@ -811,7 +811,7 @@ export const IMMORTAL_CHRONICLES_ENTITIES: readonly ShanHaiEntity[] = [
     realm: 'south',
     chapterZh: '大荒南经',
     chapterEn: 'Classic of the Great Wilderness, South',
-    coordinates: { x: 19.0, z: 78.0 },
+    coordinates: { x: -30.0, z: 100.0 },
     monumentStyle: 'guardian_beast',
     accentHex: '#3D7C72',
     omenOrNature: 'Triplet Azure-Hided Creatures Standing Forever Side by Side Between Red Water & Shifting Sands',

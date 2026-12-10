@@ -45,7 +45,7 @@ export const EXPANSION_PACKS: readonly ExpansionPackMetadata[] = [
     nameZh: '四海名川',
     shortLabel: 'Sacred Waters',
     description:
-      'Four flowing directional rivers carved through mountain valleys, three Inland Seas (Bohai, Youze, Great Marsh), the Four Seas ring, and outer cosmic horizons.',
+      'Twenty-five flowing directional rivers across both the Inner Continent and Outer Wilderness Lands, three Inland Seas (Bohai, Youze, Great Marsh), the Four Seas ring, and outer cosmic horizons.',
     order: 2,
   },
   {
@@ -224,20 +224,20 @@ for (const raw of allRawNestedEntities) {
 }
 
 const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
-  'mount-kunlun': 0.3491,
+  'mount-kunlun': 4.50,
   'mount-taishi': 0.0,
   'mount-gumi': 0.9,
   'mount-zhong': 1.5,
-  'denglin-grove': 3.0,
+  'denglin-grove': 2.75,
   'mount-niuyang': 3.927,
   'mount-xiaoci': 2.0944,
   'mount-taiqi': 1.7453,
-  'mount-huo': 3.927,
+  'mount-huo': 3.85,
   'mount-qingyao': 2.4435,
   'mount-manqu': 4.7997,
   'mount-jinli': 1.7453,
   'mount-qingqiu': 0.3,
-  'mount-cangwu': 3.4,
+  'mount-cangwu': 2.15,
   'duguang-plain': 1.6,
   dijun: 5.2,
   xiwangmu: 2.0944,
@@ -247,7 +247,7 @@ const HUB_SATELLITE_START_ANGLES: Readonly<Record<string, number>> = {
   'mount-beiji-tiangui': 0.0,
   'mount-youdu': 0.0,
   'mount-danxue': 0.0,
-  zhulong: 1.6,
+  zhulong: 3.14,
   'mount-yanzhi': 2.6,
   'mount-sanwei': 5.0,
   'emperor-yao': 2.4,
