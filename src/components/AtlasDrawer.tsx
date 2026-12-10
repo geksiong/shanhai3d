@@ -29,6 +29,7 @@ import {
   getEntityArchetype,
 } from '../data/classicTaxonomy';
 import { groupEntitiesByHomeland } from '../utils/atlasState';
+import { KUNPENG_APOCRYPHAL_LORE, matchesKunpengQuery } from '../world/kunpengLogic';
 
 interface AtlasDrawerProps {
   activeTab: DrawerTab;
@@ -47,6 +48,7 @@ interface AtlasDrawerProps {
   onFlyToRealm: (realm: RealmId) => void;
   onFilterByClassic: (classic: ClassicFilterValue) => void;
   onResetProgress: () => void;
+  onOpenKunpeng?: () => void;
 }
 
 /**
@@ -72,9 +74,11 @@ export function AtlasDrawer({
   onFlyToRealm,
   onFilterByClassic,
   onResetProgress,
+  onOpenKunpeng,
 }: AtlasDrawerProps) {
   const [confirmReset, setConfirmReset] = useState(false);
   const [indexGrouping, setIndexGrouping] = useState<'grouped' | 'flat'>('grouped');
+  const showKunpengClarification = matchesKunpengQuery(filters.searchQuery);
 
   const groupedNodes = useMemo(
     () => (indexGrouping === 'grouped' ? groupEntitiesByHomeland(filteredEntities) : []),
@@ -240,6 +244,7 @@ export function AtlasDrawer({
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono-tabular">
                   Showing {filteredEntities.length} of {allEntities.length} on map
+                  {showKunpengClarification ? ' · +1 note' : ''}
                 </span>
                 <div className="flex items-center gap-2">
                   {(
@@ -306,7 +311,47 @@ export function AtlasDrawer({
             className="archival-scroll flex-1 divide-y divide-[#E2D9C6] overflow-y-auto px-5"
             data-testid="atlas-index-list"
           >
-            {filteredEntities.length === 0 ? (
+            {showKunpengClarification && (
+              <div
+                className="my-3 rounded-md border border-[#1D4664]/35 bg-[#EFE8D8]/85 p-3.5 shadow-xs"
+                data-testid="index-kunpeng-entry"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded border border-[#A62B22]/40 bg-[#FBF4EC] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#A62B22]">
+                    {KUNPENG_APOCRYPHAL_LORE.clarificationHeadline}
+                  </span>
+                  <span className="font-classical text-xs text-[#1D4664]">
+                    {KUNPENG_APOCRYPHAL_LORE.provenanceZh}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenKunpeng?.()}
+                  className="group mt-2 block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62B22]"
+                >
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-display text-lg font-semibold text-[#1A1815] group-hover:text-[#1D4664]">
+                      {KUNPENG_APOCRYPHAL_LORE.nameEn}
+                    </span>
+                    <span className="font-classical text-base font-medium text-[#1D4664]">
+                      {KUNPENG_APOCRYPHAL_LORE.nameZh}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[#35302A]">
+                    Actually <strong>not in the Shan Hai Jing</strong>, despite being widely
+                    associated with the classic. Kunpeng originates in the{' '}
+                    <em>{KUNPENG_APOCRYPHAL_LORE.provenanceEn}</em> — though a nocturnal apparition
+                    still glides across the northern night sky.
+                  </p>
+                  <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#A62B22] underline-offset-4 group-hover:underline">
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Read Textual Clarification &amp; Inspect 3D Model</span>
+                  </span>
+                </button>
+              </div>
+            )}
+
+            {filteredEntities.length === 0 && !showKunpengClarification ? (
               <div className="py-12 text-center">
                 <p className="font-display text-lg text-[#1A1815]">No matching records</p>
                 <p className="mt-1 text-xs text-[#6A6154]">
@@ -328,7 +373,7 @@ export function AtlasDrawer({
                   Clear Filters
                 </button>
               </div>
-            ) : indexGrouping === 'grouped' ? (
+            ) : filteredEntities.length === 0 ? null : indexGrouping === 'grouped' ? (
               groupedNodes.map(({ entity, children, isOrphanedNested }) => {
                 const isDiscovered = discoveredIds.has(entity.id);
                 const isFav = favoriteIds.has(entity.id);

@@ -18,12 +18,14 @@ interface ExplorerHudProps {
   audioMuted: boolean;
   bgmEnabled: boolean;
   bgmVolume: number;
+  kunpengStatus: 'dormant' | 'heard' | 'spotted';
   onToggleAudio: () => void;
   onToggleBgm: () => void;
   onChangeBgmVolume: (volume: number) => void;
   onInspectEntity: (entityId: string) => void;
   onOpenFullCard: (entityId: string) => void;
   onCloseQuickInspect: () => void;
+  onOpenKunpengNote: () => void;
   onExitExplorer: () => void;
 }
 
@@ -47,12 +49,14 @@ export function ExplorerHud({
   audioMuted,
   bgmEnabled,
   bgmVolume,
+  kunpengStatus,
   onToggleAudio,
   onToggleBgm,
   onChangeBgmVolume,
   onInspectEntity,
   onOpenFullCard,
   onCloseQuickInspect,
+  onOpenKunpengNote,
   onExitExplorer,
 }: ExplorerHudProps) {
   const showInspectPrompt =
@@ -66,6 +70,41 @@ export function ExplorerHud({
       aria-label="Explorer mode interface"
       data-testid="explorer-hud"
     >
+      {/* Top-center ephemeral Kunpeng sky whisper / sighting notice */}
+      {kunpengStatus !== 'dormant' && (
+        <div className="fixed top-16 right-0 left-0 z-20 flex justify-center px-4">
+          {kunpengStatus === 'heard' ? (
+            <div
+              role="status"
+              data-testid="kunpeng-sky-notice"
+              data-kunpeng-hud="heard"
+              className="flex items-center gap-2 rounded-md border border-[#3B6A7A]/55 bg-[#12202B]/90 px-3.5 py-1.5 text-xs text-[#E8EEF0] shadow-md"
+            >
+              <span className="font-classical text-sm text-[#E8C067]">北冥有鸣</span>
+              <span aria-hidden="true" className="text-[#6F8F9C]">
+                ·
+              </span>
+              <span>
+                A faint cry drifts from the northern night sky — rush north &amp; look up (R)
+              </span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenKunpengNote}
+              data-testid="kunpeng-sky-notice"
+              data-kunpeng-hud="spotted"
+              className="pointer-events-auto flex items-center gap-2.5 rounded-md border border-[#E8C067]/75 bg-[#142330]/94 px-4 py-1.5 text-xs text-[#F7F3EA] shadow-md transition-colors hover:border-[#F2D59B] hover:bg-[#192D3D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2D59B]"
+            >
+              <span className="font-classical text-sm font-semibold text-[#E8C067]">鲲鹏</span>
+              <span>
+                Spotted gliding across the northern stars · <em>Apocryphal Note</em>
+              </span>
+              <BookOpen className="h-3.5 w-3.5 text-[#E8C067]" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
       {/* Bottom-left compact archival inspection card (source text, translation & link to full card) */}
       {quickInspectEntity && (
         <div className="fixed bottom-16 left-4 z-20">

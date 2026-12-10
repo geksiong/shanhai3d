@@ -25,6 +25,7 @@ export interface ExplorerAudioUpdate {
 export interface ExplorerAudioEngine {
   unlock: () => void;
   playFootstep: (elevation: number, isLeft: boolean, sprinting: boolean) => void;
+  playKunpengCry: (gain: number, pan: number) => void;
   update: (state: ExplorerAudioUpdate) => void;
   readonly lastWildlifeEvent: string;
   dispose: () => void;
@@ -467,6 +468,95 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
     lastWildlifeEvent = 'night-frog';
   };
 
+  // Distant celestial whale-horn + aerial reed cry of the Kunpeng from the northern night sky
+  const playKunpengCry = (gain: number, pan: number) => {
+    lastWildlifeEvent = 'kunpeng';
+    if (!canPlayOneShot() || !ctx || !masterGain) return;
+    const now = ctx.currentTime;
+    const clampedGain = Math.max(0.08, Math.min(0.95, gain));
+    const clampedPan = Math.max(-0.9, Math.min(0.9, pan));
+    const dur = 2.25;
+
+    const cryBus = ctx.createGain();
+    cryBus.gain.setValueAtTime(0.0001, now);
+    cryBus.gain.linearRampToValueAtTime(0.11 * clampedGain, now + 0.36);
+    cryBus.gain.exponentialRampToValueAtTime(0.058 * clampedGain, now + 1.35);
+    cryBus.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    // Distance-sensitive atmospheric warmth: faint & muffled far south, richer up north
+    const airFilter = ctx.createBiquadFilter();
+    airFilter.type = 'lowpass';
+    airFilter.frequency.setValueAtTime(360 + clampedGain * 1120, now);
+    airFilter.Q.value = 1.4;
+    cryBus.connect(airFilter);
+
+    if (typeof ctx.createStereoPanner === 'function') {
+      const panner = ctx.createStereoPanner();
+      panner.pan.setValueAtTime(clampedPan, now);
+      airFilter.connect(panner);
+      panner.connect(masterGain);
+    } else {
+      airFilter.connect(masterGain);
+    }
+
+    // Deep leviathan fundamental call
+    const fund = ctx.createOscillator();
+    fund.type = 'triangle';
+    fund.frequency.setValueAtTime(142, now);
+    fund.frequency.exponentialRampToValueAtTime(206, now + 0.68);
+    fund.frequency.exponentialRampToValueAtTime(124, now + dur);
+    const fundGain = ctx.createGain();
+    fundGain.gain.value = 0.72;
+    fund.connect(fundGain);
+    fundGain.connect(cryBus);
+    fund.start(now);
+    fund.stop(now + dur + 0.04);
+
+    // Ethereal aerial Peng overtone sweep
+    const shimmer = ctx.createOscillator();
+    shimmer.type = 'sine';
+    shimmer.frequency.setValueAtTime(284, now);
+    shimmer.frequency.exponentialRampToValueAtTime(416, now + 0.72);
+    shimmer.frequency.exponentialRampToValueAtTime(246, now + dur);
+    const shimmerGain = ctx.createGain();
+    shimmerGain.gain.value = 0.42;
+    shimmer.connect(shimmerGain);
+    shimmerGain.connect(cryBus);
+    shimmer.start(now);
+    shimmer.stop(now + dur + 0.04);
+
+    // Fifth harmonic resonance
+    const fifth = ctx.createOscillator();
+    fifth.type = 'sine';
+    fifth.frequency.setValueAtTime(426, now + 0.08);
+    fifth.frequency.exponentialRampToValueAtTime(618, now + 0.8);
+    fifth.frequency.exponentialRampToValueAtTime(368, now + dur - 0.1);
+    const fifthGain = ctx.createGain();
+    fifthGain.gain.value = 0.16;
+    fifth.connect(fifthGain);
+    fifthGain.connect(cryBus);
+    fifth.start(now + 0.08);
+    fifth.stop(now + dur);
+
+    // Soft nocturnal wind-breath swell accompanying the cry
+    if (pinkBuf) {
+      const breath = ctx.createBufferSource();
+      breath.buffer = pinkBuf;
+      const breathBp = ctx.createBiquadFilter();
+      breathBp.type = 'bandpass';
+      breathBp.frequency.setValueAtTime(520, now);
+      breathBp.frequency.exponentialRampToValueAtTime(860, now + 0.75);
+      breathBp.frequency.exponentialRampToValueAtTime(420, now + dur);
+      breathBp.Q.value = 2.4;
+      const breathGain = ctx.createGain();
+      breathGain.gain.value = 0.35;
+      breath.connect(breathBp);
+      breathBp.connect(breathGain);
+      breathGain.connect(cryBus);
+      breath.start(now, Math.random() * 0.8, dur);
+    }
+  };
+
   const update = (state: ExplorerAudioUpdate) => {
     isActive = state.active;
     isMuted = state.muted;
@@ -578,6 +668,7 @@ export function createExplorerAudioEngine(): ExplorerAudioEngine {
   return {
     unlock,
     playFootstep,
+    playKunpengCry,
     update,
     get lastWildlifeEvent() {
       return lastWildlifeEvent;

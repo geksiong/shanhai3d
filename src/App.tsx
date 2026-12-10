@@ -62,6 +62,7 @@ import { AtlasDrawer } from './components/AtlasDrawer';
 import { LoreModal } from './components/LoreModal';
 import { ExplorerHud } from './components/ExplorerHud';
 import { AboutPage } from './components/AboutPage';
+import { KunpengLoreModal } from './components/KunpengLoreModal';
 
 const VALID_ENTITY_IDS = new Set(SHAN_HAI_ENTITIES.map((e) => e.id));
 
@@ -125,6 +126,8 @@ export default function App() {
   const [activeHubId, setActiveHubId] = useState<string | null>(null);
   const [isLoreOpen, setIsLoreOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [isKunpengOpen, setIsKunpengOpen] = useState(false);
+  const [kunpengStatus, setKunpengStatus] = useState<'dormant' | 'heard' | 'spotted'>('dormant');
 
   const [drawerFilters, setDrawerFilters] = useState<AtlasFilterState>({
     searchQuery: '',
@@ -242,7 +245,9 @@ export default function App() {
           target.isContentEditable);
 
       if (e.key === 'Escape') {
-        if (isLoreOpen) {
+        if (isKunpengOpen) {
+          setIsKunpengOpen(false);
+        } else if (isLoreOpen) {
           setIsLoreOpen(false);
         } else if (isAboutOpen) {
           setIsAboutOpen(false);
@@ -263,7 +268,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isLoreOpen, isAboutOpen, quickInspectEntityId, activeDrawer, activeHubId, handleExitDive]);
+  }, [isKunpengOpen, isLoreOpen, isAboutOpen, quickInspectEntityId, activeDrawer, activeHubId, handleExitDive]);
 
   const handleDiscoverEntity = useCallback((entityId: string) => {
     setProgress((prev) => markEntityDiscovered(prev, entityId));
@@ -284,6 +289,7 @@ export default function App() {
     setActiveDrawer(null);
     setIsLoreOpen(false);
     setIsAboutOpen(false);
+    setIsKunpengOpen(false);
     setQuickInspectEntityId(null);
     setActiveHubId(null);
     setViewMode('explorer');
@@ -292,6 +298,7 @@ export default function App() {
   const handleReturnAtlas = useCallback(() => {
     setActiveDrawer(null);
     setIsAboutOpen(false);
+    setIsKunpengOpen(false);
     setQuickInspectEntityId(null);
     setViewMode('atlas');
   }, []);
@@ -300,6 +307,7 @@ export default function App() {
     setActiveDrawer(null);
     setQuickInspectEntityId(null);
     setIsLoreOpen(false);
+    setIsKunpengOpen(false);
     setIsAboutOpen((prev) => !prev);
   }, []);
 
@@ -557,11 +565,12 @@ export default function App() {
           audioMuted={audioMuted}
           bgmEnabled={bgmPrefs.enabled}
           bgmVolume={bgmPrefs.volume}
-          paused={(isLoreOpen && Boolean(selectedEntity)) || isAboutOpen}
+          paused={(isLoreOpen && Boolean(selectedEntity)) || isAboutOpen || isKunpengOpen}
           onSelectEntity={handleSelectEntity}
           onAutoDiveHub={handleAutoDiveHub}
           onDiscoverEntity={handleDiscoverEntity}
           onExplorerDiscreteChange={handleExplorerDiscreteChange}
+          onKunpengStatusChange={setKunpengStatus}
         />
       </main>
 
@@ -632,12 +641,14 @@ export default function App() {
           audioMuted={audioMuted}
           bgmEnabled={bgmPrefs.enabled}
           bgmVolume={bgmPrefs.volume}
+          kunpengStatus={kunpengStatus}
           onToggleAudio={() => setAudioMuted((prev) => !prev)}
           onToggleBgm={handleToggleBgm}
           onChangeBgmVolume={handleChangeBgmVolume}
           onInspectEntity={handleExplorerQuickInspect}
           onOpenFullCard={handleOpenFullCard}
           onCloseQuickInspect={() => setQuickInspectEntityId(null)}
+          onOpenKunpengNote={() => setIsKunpengOpen(true)}
           onExitExplorer={handleReturnAtlas}
         />
       )}
@@ -664,6 +675,10 @@ export default function App() {
           onFlyToRealm={handleFlyToRealmFromProgress}
           onFilterByClassic={handleFilterByClassicFromProgress}
           onResetProgress={handleResetProgress}
+          onOpenKunpeng={() => {
+            setActiveDrawer(null);
+            setIsKunpengOpen(true);
+          }}
         />
       )}
 
@@ -672,6 +687,14 @@ export default function App() {
         <AboutPage
           onReturnAtlas={handleReturnAtlas}
           onEnterExplorer={handleEnterExplorer}
+        />
+      )}
+
+      {/* Apocryphal Kunpeng Clarification & 3D Monograph Modal */}
+      {isKunpengOpen && (
+        <KunpengLoreModal
+          onClose={() => setIsKunpengOpen(false)}
+          onSeekInExplorer={handleEnterExplorer}
         />
       )}
 

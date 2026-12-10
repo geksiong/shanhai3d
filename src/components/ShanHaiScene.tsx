@@ -61,6 +61,14 @@ import {
 import { createExplorerAudioEngine } from '../world/explorerAudio';
 import { createBgmEngine } from '../world/bgmEngine';
 import { buildTravelerAndBoat } from '../world/travelerModel';
+import { buildKunpengModel } from '../world/models/kunpengModel';
+import {
+  computeKunpengAudioSpatial,
+  createInitialKunpengState,
+  isKunpengSpottedInView,
+  parseKunpengOverride,
+  stepKunpengState,
+} from '../world/kunpengLogic';
 
 interface CameraCommand {
   preset: CameraViewPreset;
@@ -87,6 +95,7 @@ interface ShanHaiSceneProps {
   onAutoDiveHub: (hubId: string | null) => void;
   onDiscoverEntity?: (entityId: string) => void;
   onExplorerDiscreteChange?: (snapshot: ExplorerHudSnapshot) => void;
+  onKunpengStatusChange?: (status: 'dormant' | 'heard' | 'spotted') => void;
 }
 
 // Module-level scratch vectors to prevent GC allocations inside render ticks
@@ -133,6 +142,7 @@ export function ShanHaiScene({
   onAutoDiveHub,
   onDiscoverEntity,
   onExplorerDiscreteChange,
+  onKunpengStatusChange,
 }: ShanHaiSceneProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const labelRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -151,6 +161,9 @@ export function ShanHaiScene({
 
   const onExplorerDiscreteRef = useRef(onExplorerDiscreteChange);
   onExplorerDiscreteRef.current = onExplorerDiscreteChange;
+
+  const onKunpengStatusRef = useRef(onKunpengStatusChange);
+  onKunpengStatusRef.current = onKunpengStatusChange;
 
   const stateRef = useRef({
     visibleEntityIds,
@@ -490,6 +503,13 @@ export function ShanHaiScene({
     const explorerAudio = createExplorerAudioEngine();
     const bgmEngine = createBgmEngine();
 
+    const dayNightSearch = typeof window !== 'undefined' ? window.location.search : '';
+    const hasKunpengOverride = parseKunpengOverride(dayNightSearch);
+    let kunpengState = createInitialKunpengState(hasKunpengOverride);
+    const kunpengModel = buildKunpengModel(!isSoftwareGl);
+    scene.add(kunpengModel.root);
+    let lastKunpengHudStatus: 'dormant' | 'heard' | 'spotted' = 'dormant';
+
     const setDatasetIfChanged = (
       el: HTMLElement | null | undefined,
       key: string,
@@ -570,7 +590,6 @@ export function ShanHaiScene({
     let lastDiscreteKey = '';
     let lastStepIndex = Math.floor(explorerSim.walkPhase / Math.PI);
     let footprintTracker = createFootprintStepTracker();
-    const dayNightSearch = typeof window !== 'undefined' ? window.location.search : '';
     const hasTimeOverride = parseDayNightPhaseOverride(dayNightSearch) !== null;
     let dayNightPhase = resolveInitialDayNightPhase(dayNightSearch);
     const autoDiscoveredInSession = new Set<string>();
@@ -1250,6 +1269,58 @@ export function ShanHaiScene({
           }
           camera.lookAt(_expLookCurrent);
 
+          // Step apocryphal nocturnal 鲲鹏 (Kunpeng) in northern sky, cry audio, and spotting check
+          const kunpengStep = stepKunpengState(
+            kunpengState,
+            stateRef.current.paused ? 0 : rawElapsed,
+            currentAtmosphere.nightFactor,
+            stateRef.current.paused,
+            hasKunpengOverride,
+          );
+          kunpengState = kunpengStep.state;
+          kunpengModel.update(kunpengState, animTime + flowStep);
+          if (kunpengStep.emittedCry && !stateRef.current.paused) {
+            const spatial = computeKunpengAudioSpatial(
+              explorerSim.x,
+              explorerSim.z,
+              explorerCamYaw,
+              kunpengState.x,
+              kunpengState.z,
+            );
+            explorerAudio.playKunpengCry(spatial.gain, spatial.pan);
+          }
+          if (!stateRef.current.paused && kunpengState.phase !== 'dormant') {
+            needsMoreFrames = true;
+          }
+          camera.getWorldDirection(_projVec);
+          const kunpengSpotted = isKunpengSpottedInView(
+            camera.position.x,
+            camera.position.y,
+            camera.position.z,
+            _projVec.x,
+            _projVec.y,
+            _projVec.z,
+            kunpengState,
+          );
+          const nextKunpengStatus: 'dormant' | 'heard' | 'spotted' =
+            kunpengState.opacity < 0.15
+              ? 'dormant'
+              : kunpengSpotted
+                ? 'spotted'
+                : 'heard';
+          if (nextKunpengStatus !== lastKunpengHudStatus) {
+            lastKunpengHudStatus = nextKunpengStatus;
+            onKunpengStatusRef.current?.(nextKunpengStatus);
+          }
+          const kpVp = container?.parentElement;
+          setDatasetIfChanged(kpVp, 'kunpengPhase', kunpengState.phase);
+          setDatasetIfChanged(kpVp, 'kunpengX', kunpengState.x.toFixed(1));
+          setDatasetIfChanged(kpVp, 'kunpengY', kunpengState.y.toFixed(1));
+          setDatasetIfChanged(kpVp, 'kunpengZ', kunpengState.z.toFixed(1));
+          setDatasetIfChanged(kpVp, 'kunpengOpacity', kunpengState.opacity.toFixed(2));
+          setDatasetIfChanged(kpVp, 'kunpengCryCount', String(kunpengState.cryCount));
+          setDatasetIfChanged(kpVp, 'kunpengSpotted', kunpengSpotted ? 'true' : 'false');
+
           // Diegetic golden-mist shimmer barrier when nearing the circular edge of the world
           const distFromOrigin = Math.hypot(explorerSim.x, explorerSim.z);
           const edgeProximity = Math.max(0, Math.min(1, (distFromOrigin - (WORLD_EDGE_RADIUS - 10)) / 10));
@@ -1406,6 +1477,27 @@ export function ShanHaiScene({
             elevation: 2,
             dtSec: 0,
           });
+
+          const kunpengAtlasStep = stepKunpengState(
+            kunpengState,
+            stateRef.current.paused ? 0 : rawElapsed,
+            currentAtlasAtmosphere.nightFactor,
+            stateRef.current.paused,
+            hasKunpengOverride,
+          );
+          kunpengState = kunpengAtlasStep.state;
+          kunpengModel.update(kunpengState, animTime + flowStep);
+          if (lastKunpengHudStatus !== 'dormant') {
+            lastKunpengHudStatus = 'dormant';
+            onKunpengStatusRef.current?.('dormant');
+          }
+          setDatasetIfChanged(atlasViewportEl, 'kunpengPhase', kunpengState.phase);
+          setDatasetIfChanged(atlasViewportEl, 'kunpengX', kunpengState.x.toFixed(1));
+          setDatasetIfChanged(atlasViewportEl, 'kunpengY', kunpengState.y.toFixed(1));
+          setDatasetIfChanged(atlasViewportEl, 'kunpengZ', kunpengState.z.toFixed(1));
+          setDatasetIfChanged(atlasViewportEl, 'kunpengOpacity', kunpengState.opacity.toFixed(2));
+          setDatasetIfChanged(atlasViewportEl, 'kunpengCryCount', String(kunpengState.cryCount));
+          setDatasetIfChanged(atlasViewportEl, 'kunpengSpotted', 'false');
 
           // Smooth keyboard map panning (WASD / Arrow keys)
           if (pressedKeys.size > 0 && !stateRef.current.paused) {
@@ -2022,6 +2114,7 @@ export function ShanHaiScene({
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
 
       travelerRig.dispose();
+      kunpengModel.dispose();
       skyAtmosphere.dispose();
       footprintTrail.dispose();
       explorerAudio.dispose();
